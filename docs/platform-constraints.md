@@ -1,5 +1,6 @@
 ---
 title: "Platform constraints"
+description: "The Salesforce and tooling limits you can hit with CheckR, and how CheckR behaves at each one."
 ---
 
 The Salesforce and tooling limits an admin or developer will run into with

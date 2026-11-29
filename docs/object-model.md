@@ -1,5 +1,6 @@
 ---
 title: "Object model"
+description: "As-built reference for every CheckR custom object, the settings hierarchy, and the supported-object metadata type."
 ---
 
 This is an as-built reference for the CheckR schema in

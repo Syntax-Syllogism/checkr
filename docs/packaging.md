@@ -1,5 +1,6 @@
 ---
 title: "Packaging and releases"
+description: "How the checkr package is built and versioned, and what a version needs before promotion."
 ---
 
 How the `checkr` package is built and versioned, and what a version needs
@@ -79,47 +80,41 @@ version that ships it, as was done for the auto-create fields before 0.1.0.
 One number names a release everywhere: the package version
 (`major.minor.patch` of `versionNumber`), the source tag and `package.json`
 version, the newest released changelog heading, and the `04t` that the README
-and [installation](installation.md) point at. `npm run check:versions` checks
-that they agree and runs in `npm test`. Between releases it allows
-`versionNumber` to be one version ahead of `package.json`, and the promoted
-package to be either of them.
+and [installation](installation.md) point at. The `publish` release tool
+(its `sf2gp` adapter, configured in `release.config.mjs`) keeps them in sync.
+`publish sf check` checks that they agree. It needs no Dev Hub login, and
+`publish sf beta` and `publish --package` run it before they change anything.
 
 Release in this order, one step at a time:
 
 1. **Bump.** On a branch, set `versionNumber` to the next version
-   (`0.1.3.NEXT`) and `versionName` to match (`ver 0.1.3`). Use the next patch
-   for fixes; for a minor or major bump, release the source with `-b minor` or
-   `-b major` in step 6. Merge the PR. `release:beta` refuses a `versionNumber`
-   that is already promoted.
-2. **Cut.** From updated `master`, `npm run release:beta` (see
+   (`0.1.4.NEXT`) and `versionName` to match (`ver 0.1.4`). Merge the PR.
+2. **Cut.** From updated `master`, `publish sf beta` (see
    [Cut a beta](#cut-a-beta)).
 3. **Test.** Run `install-smoke` and `install-upgrade` from the previous
    promoted `04t`, each in a fresh scratch org (see
-   [Evidence](#evidence-before-sharing-a-version)).
+   [Evidence](#evidence-before-sharing-a-version)). Commit the evidence on the
+   `chore/package-<version>` branch and merge the PR.
 4. **Promote** the beta (see [Promote a version](#promote-a-version)).
-5. **Record.** `npm run release:record -- <04t>` marks the `version.json`
-   released, points the README and installation at the new `04t`, and adds
-   the version to `[Unreleased]` in the changelog. Commit it with the evidence
-   on the `chore/package-<version>` branch and merge the PR.
-6. **Publish.** From updated `master`:
+5. **Publish.** From updated `master`:
 
    ```bash
-   npm run release:publish -- --dry-run -m "feat: release <version>"
-   npm run release:publish -- -m "feat: release <version>"
+   publish --dry-run -m "feat: release <version>" --package <04t> --push-public
+   publish -m "feat: release <version>" --package <04t> --push-public
    ```
 
-   This runs `check:versions -- --release`, which requires the promoted
-   version to be the next patch of `package.json` and its `04t` to be in
-   `[Unreleased]`, then `publish -b patch --push-public`, so the source tag
-   and changelog heading match the package.
+   `publish` confirms the version is promoted and takes the patch, minor, or
+   major bump from it. In the source release commit it marks the
+   `version.json` released, points the README and installation at the new
+   `04t`, and puts the package under the matching changelog heading.
 
-7. **Website.** The site's daily `update-product-versions` workflow reads the
+6. **Website.** The site's daily `update-product-versions` workflow reads the
    new GitHub release and its `version.json`; run it by hand to update at
    once.
 
-Changes that touch only the docs or tooling do not need a release: merge them
-to `master` and they ship with the next one. The docs site rebuilds on each
-source release.
+Changes that touch only the docs or tooling do not need a package release.
+For a source-only release, pass `--source-only` instead of `--package`. The
+docs site rebuilds on each source release.
 
 ## Cut a beta
 
@@ -127,29 +122,17 @@ From a clean checkout of a commit on `origin/master`, with the Dev Hub
 authenticated as `devHub` (or set `DEVHUB_ALIAS`):
 
 ```bash
-npm run release:beta -- --dry-run   # git checks, then prints the sf commands
-npm run release:beta                # node scripts/release/create-beta.mjs
+publish sf beta --dry-run   # git checks, then prints the sf commands
+publish sf beta
 ```
 
-The script:
-
-1. refuses a dirty tree, and a `HEAD` that is not on `origin/master` unless
-   `--allow-branch` is passed (for testing the script only, never a recorded
-   release);
-2. runs `sf package version create --package checkr --installation-key-bypass
---code-coverage --tag <commit> --wait 60`;
-3. reads the result with `sf package version report --verbose` and writes
-   `docs/evidence/releases/<version>/version.json`: the version, `04t`
-   subscriber ID, `05i` package version ID, alias, commit, coverage, whether
-   the coverage check passed, and the beta install URL
-   (`https://test.salesforce.com/packaging/installPackage.apexp?p0=<04t>`)
-   for sandboxes and scratch orgs;
-4. commits that file and the new `packageAliases` entry on a new
-   `chore/package-<version>` branch. It never pushes or promotes.
-   `--no-branch` leaves both uncommitted.
-
-`npm run test:release` tests the script with a stubbed `sf` and `git`; it is
-part of `npm test`.
+It checks the versions, creates the beta with
+`sf package version create --package checkr --installation-key-bypass
+--code-coverage`, writes `docs/evidence/releases/<version>/version.json` (the
+version, `04t`, `05i`, alias, commit, coverage, and the beta install URL for
+sandboxes and scratch orgs), and commits it with the new `packageAliases`
+entry on a new `chore/package-<version>` branch. It never pushes or promotes.
+`--no-branch` leaves the changes uncommitted.
 
 ## Evidence before sharing a version
 
@@ -185,5 +168,7 @@ sf package version promote --package <04t> --target-dev-hub devHub --no-prompt -
 sf package version report --package <04t> --target-dev-hub devHub --json  # IsReleased: true
 ```
 
-Then record it with `npm run release:record -- <04t>` (step 5 of
-[Keep versions in sync](#keep-versions-in-sync)).
+Then release it with `publish --package <04t>` (step 5 of
+[Keep versions in sync](#keep-versions-in-sync)). If a release fails after
+promotion, `publish sf record <04t>` records the version in the working tree;
+commit that before running `publish --package` again.

@@ -1,5 +1,6 @@
 ---
 title: "Reports"
+description: "The reports and dashboard CheckR ships in the CheckR Operations folder."
 ---
 
 ## Operational reporting

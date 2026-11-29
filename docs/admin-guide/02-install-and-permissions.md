@@ -1,5 +1,6 @@
 ---
 title: "Install and permission sets"
+description: "Install the package for admins, assign the CheckR permission sets, and place the components on record pages."
 ---
 
 ## Install

@@ -1,5 +1,6 @@
 ---
 title: "Security"
+description: "CheckR's access model, sharing, system-mode Apex, bypass controls, and audit protection, for security reviewers."
 ---
 
 This page answers the questions a Salesforce security reviewer asks about

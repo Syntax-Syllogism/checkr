@@ -1,5 +1,6 @@
 ---
 title: "Working a checklist"
+description: "The user's side: attaching a checklist, completing items, and what happens when a gate blocks a save."
 ---
 
 This chapter is the user's side, in brief, so you know what to tell them. Users

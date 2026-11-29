@@ -1,5 +1,6 @@
 ---
 title: "Publishing and new versions"
+description: "Publish a draft template version, publish later versions, see what happens to existing records, and retire a template."
 ---
 
 ## Publish v1

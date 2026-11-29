@@ -6,6 +6,13 @@ All notable changes to CheckR are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-11-29
+
+### Added
+
+- The docs site now publishes `llms.txt`, an index of every page for coding agents, through docs theme 0.5.0
+- Every docs page has a description, which `llms.txt` uses as its link text
+
 ## [0.1.3] - 2026-11-26
 
 ### Added

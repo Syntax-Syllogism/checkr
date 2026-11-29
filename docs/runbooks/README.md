@@ -1,5 +1,6 @@
 ---
 title: "CheckR runbooks"
+description: "Step-by-step checklists for CheckR operational incidents."
 ---
 
 Step-by-step procedures for operational incidents. Each one is a checklist you

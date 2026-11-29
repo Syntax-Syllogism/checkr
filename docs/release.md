@@ -1,5 +1,6 @@
 ---
 title: "Releases"
+description: "How CheckR package versions and source snapshots are released, and what is verified before a release."
 ---
 
 How CheckR versions reach you. Installing is covered in

@@ -1,5 +1,6 @@
 ---
 title: "Testing, gate, and CI"
+description: "How CheckR is tested without an org, how the gate and CI run the same checks, and the tool versions they need."
 ---
 
 How CheckR is verified without an org, how the gate and CI run the same checks,
@@ -24,9 +25,8 @@ in [org evidence](evidence/README.md).
    `test:release`: Node tests for the evidence harness,
    reporting metadata, the object-model doc, the admin-guide images, the
    system-mode sites table in `docs/architecture.md`, permission set class
-   access, the public-tree
-   release check, and the beta-release script (`create-beta.mjs`) against a
-   stubbed `sf` and `git`.
+   access, and the public-tree
+   release check.
 7. `npm run test:analyzer` checks analyzer command construction, optional
    plugin discovery, exit status, and engine errors using a stubbed `sf`.
 

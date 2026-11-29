@@ -1,5 +1,6 @@
 ---
 title: "Gate rules"
+description: "Write gate rules that block a parent-record field change while the record's checklist is incomplete."
 ---
 
 A gate rule blocks a change to a field on the parent record while the record's

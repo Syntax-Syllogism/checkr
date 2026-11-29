@@ -1,5 +1,6 @@
 ---
 title: "Installation, upgrade, and uninstall"
+description: "Install the checkr unlocked package, enable an object, upgrade to a new version, and uninstall."
 ---
 
 CheckR ships as the unlocked package `checkr`, with no namespace. This guide

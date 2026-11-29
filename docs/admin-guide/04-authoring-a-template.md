@@ -1,5 +1,6 @@
 ---
 title: "Authoring a template"
+description: "Create a checklist template and its draft version, and add the items users will complete."
 ---
 
 You need `CKR_Admin`. Work in the **CheckR** app.

@@ -1,5 +1,6 @@
 ---
 title: "Bypass for data loads and integrations"
+description: "Let data loads and integrations save through CheckR gates, with every bypassed save recorded."
 ---
 
 Gate bypass lets a user's saves through gates that would block them. It is off

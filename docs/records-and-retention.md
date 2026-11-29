@@ -1,5 +1,6 @@
 ---
 title: "Records and retention"
+description: "Which CheckR records hold audit and bypass history, and how working and published data are protected."
 ---
 
 `CKR_ChecklistAuditEvent__c` records checklist activity, actor, time and changes.

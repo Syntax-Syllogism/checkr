@@ -1,5 +1,6 @@
 ---
 title: "Troubleshooting"
+description: "Where to start when users report a save blocked by a CheckR gate."
 ---
 
 ## Users cannot save a record

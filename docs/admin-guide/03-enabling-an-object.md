@@ -1,5 +1,6 @@
 ---
 title: "Enabling an object"
+description: "Enable gating on an object with a supported-object record and a developer-deployed trigger shim."
 ---
 
 An object needs two things before CheckR gates it: a supported-object record,

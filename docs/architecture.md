@@ -1,5 +1,6 @@
 ---
 title: "Apex architecture"
+description: "How CheckR's Apex is structured: thin triggers and controllers, services, selectors, gateways, and ports."
 ---
 
 ## Layers and data-access seams

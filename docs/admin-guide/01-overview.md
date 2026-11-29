@@ -1,5 +1,6 @@
 ---
 title: "Overview"
+description: "What CheckR does: declarative checklists on records, completed by users, with optional Apex gates on field changes."
 ---
 
 CheckR is a checklist framework for Salesforce records. Admins define

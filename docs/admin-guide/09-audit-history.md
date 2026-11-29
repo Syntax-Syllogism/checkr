@@ -1,5 +1,6 @@
 ---
 title: "Audit history and retention"
+description: "The checklist audit trail and gate bypass events CheckR records, and how long they are kept."
 ---
 
 CheckR keeps two kinds of history.

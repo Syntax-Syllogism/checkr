@@ -1,5 +1,6 @@
 ---
 title: "Org evidence"
+description: "The manual real-org evidence harness and the latest run of each scenario."
 ---
 
 This explicit harness replaces the former scratch-org integration workflow.

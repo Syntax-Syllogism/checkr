@@ -1,5 +1,6 @@
 ---
 title: "Publishing checklist template versions"
+description: "Publish a checklist template version with the Publish Version action, and the access it needs."
 ---
 
 Use the **Publish Version** action on a Checklist Template Version record in

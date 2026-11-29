@@ -1,5 +1,6 @@
 ---
 title: "Runbook: users can't save records because of a gate"
+description: "Identify, triage, fix, and confirm a record save blocked by a CheckR gate."
 ---
 
 Use this runbook when users report that a record will not save and the error

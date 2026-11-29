@@ -1,5 +1,6 @@
 ---
 title: "CheckR admin guide"
+description: "Set up and run CheckR as a Salesforce admin: objects, templates, gate rules, publishing, access, bypass, and history."
 ---
 
 This guide is for Salesforce administrators who set up and run CheckR: enabling

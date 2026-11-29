@@ -1,5 +1,6 @@
 ---
 title: "Gate bypass operations"
+description: "Operational rules for assigning CKR_GateBypass to data-load operators and integration users."
 ---
 
 Assign `CKR_GateBypass` only to trusted data-load operators or integration users
