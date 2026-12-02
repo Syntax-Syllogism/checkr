@@ -1,15 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import {
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
-  existsSync
+  existsSync,
+  writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, runHarness } from "../harness.mjs";
+import { acquireOrgLock } from "../lib/org-lock.mjs";
 import { createSfJson, SfError, sfFailureDetail } from "../lib/sf.mjs";
 import {
   createRedactor,
@@ -26,6 +31,7 @@ import localTests, {
 } from "../scenarios/apex-local-tests.mjs";
 
 const orgId = "00D000000000001AAA";
+const orgLockName = `${orgId.slice(0, 15)}.lock`;
 function temp(t) {
   const dir = mkdtempSync(join(tmpdir(), "checkr-evidence-test-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -385,10 +391,25 @@ async function exercise(
     lowCoverage = false,
     failedLocalTests = false,
     scenarioSfError = false,
-    cleanupError = false
+    cleanupError = false,
+    lockPid
   } = {}
 ) {
-  const evidenceRoot = join(temp(t), "evidence");
+  const dir = temp(t);
+  const evidenceRoot = join(dir, "evidence");
+  const lockDirectory = join(dir, "locks");
+  const lockPath = join(lockDirectory, orgLockName);
+  if (lockPid !== undefined) {
+    mkdirSync(lockDirectory);
+    writeFileSync(
+      lockPath,
+      JSON.stringify({
+        pid: lockPid,
+        startedAt: "2026-12-01T12:00:00Z",
+        scenarios: ["bulk-200"]
+      })
+    );
+  }
   const commands = [];
   const logs = [];
   const execute = (bin, args) => {
@@ -414,6 +435,8 @@ async function exercise(
       };
     if (args.includes("query"))
       result = { records: [{ Id: orgId, OrganizationType: "Developer" }] };
+    if (args.includes("deploy"))
+      assert.equal(JSON.parse(readFileSync(lockPath)).pid, process.pid);
     if (args.includes("test"))
       result = {
         summary: {
@@ -459,7 +482,9 @@ async function exercise(
   const scenario = {
     name: "sample",
     needsOrgTests,
-    async setup() {},
+    async setup() {
+      assert.equal(JSON.parse(readFileSync(lockPath)).pid, process.pid);
+    },
     async run(ctx) {
       ctx.artifact("scenario/action.json", { token: "never-save-this" });
       if (scenarioError) throw new Error("scenario failed");
@@ -485,7 +510,7 @@ async function exercise(
       if (cleanupError) throw new Error("fixture cleanup failed");
     }
   };
-  const code = await runHarness(
+  const run = runHarness(
     {
       scenarios: ["sample"],
       keep,
@@ -496,6 +521,7 @@ async function exercise(
         ? [localTests]
         : [scenario, { ...scenario, name: "second" }],
       evidenceRoot,
+      lockDirectory,
       execute,
       runAer: () => ({
         status: 0,
@@ -506,6 +532,19 @@ async function exercise(
       env: {}
     }
   );
+  if (lockPid === process.pid) {
+    await assert.rejects(
+      run,
+      new RegExp(
+        `pid ${process.pid}, started 2026-12-01T12:00:00Z, scenarios bulk-200\\) is using org existing`
+      )
+    );
+    assert.ok(!commands.some((args) => args.includes("deploy")));
+    assert.ok(existsSync(lockPath));
+    return;
+  }
+  const code = await run;
+  assert.ok(!existsSync(lockPath));
   const folders = readdirSync(evidenceRoot).map((name) =>
     join(evidenceRoot, name)
   );
@@ -525,6 +564,79 @@ async function exercise(
     }
   }
   return { code, commands, logs, summaries, folders, cleanupCount };
+}
+
+test("org lock can be acquired, inspected and released when free", (t) => {
+  const directory = temp(t);
+  const path = join(directory, orgLockName);
+  const release = acquireOrgLock({
+    directory,
+    orgId,
+    org: "dev",
+    scenarios: ["bulk-200"],
+    log: () => {}
+  });
+  try {
+    const owner = JSON.parse(readFileSync(path));
+    assert.equal(owner.pid, process.pid);
+    assert.deepEqual(owner.scenarios, ["bulk-200"]);
+    assert.equal(owner.cwd, process.cwd());
+    assert.ok(Number.isFinite(Date.parse(owner.startedAt)));
+  } finally {
+    release();
+  }
+  assert.ok(!existsSync(path));
+});
+
+test("harness refuses a live lock before deploying through another alias", (t) =>
+  exercise(t, { reuse: true, lockPid: process.pid }));
+
+test("harness warns, takes over a dead process lock and releases it after scenario failure", async (t) => {
+  const child = spawn(process.execPath, ["-e", ""]);
+  const [exitCode] = await once(child, "exit");
+  assert.equal(exitCode, 0);
+  const result = await exercise(t, {
+    reuse: true,
+    lockPid: child.pid,
+    scenarioError: true
+  });
+  assert.equal(result.code, 1);
+  assert.ok(result.logs.some((line) => line.includes("taking over stale")));
+});
+
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143]
+]) {
+  test(
+    `org lock releases on ${signal}`,
+    { skip: process.platform === "win32", timeout: 5000 },
+    async (t) => {
+      const directory = temp(t);
+      const child = spawn(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `
+        import { acquireOrgLock } from ${JSON.stringify(new URL("../lib/org-lock.mjs", import.meta.url).href)};
+        acquireOrgLock(${JSON.stringify({ directory, orgId, org: "dev", scenarios: ["sample"] })});
+        process.send("locked");
+        setInterval(() => {}, 1000);
+      `
+        ],
+        { stdio: ["ignore", "ignore", "inherit", "ipc"] }
+      );
+      t.after(() => child.kill("SIGKILL"));
+      const exited = once(child, "exit");
+      const [message] = await Promise.race([once(child, "message"), exited]);
+      assert.equal(message, "locked");
+      assert.ok(existsSync(join(directory, orgLockName)));
+      child.kill(signal);
+      assert.deepEqual(await exited, [code, null]);
+      assert.ok(!existsSync(join(directory, orgLockName)));
+    }
+  );
 }
 
 test("explicit scratch mode deploys both source directories and deletes only its created org", async (t) => {

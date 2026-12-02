@@ -14,16 +14,42 @@ public inherited sharing class CKR_GateRuleEvaluator {
     List<CKR_ChecklistGateRule__c> rules,
     Map<Id, CKR_ChecklistInstance__c> instances
   ) {
-    if (rules == null) {
+    if (rules == null || request == null || request.newRecord == null) {
       return null;
     }
+    Map<String, Schema.SObjectField> fields =
+      request.newRecord.getSObjectType().getDescribe().fields.getMap();
     for (CKR_ChecklistGateRule__c rule : rules) {
-      if (
-        gateRuleMatchesRequest(rule, request)
-        && requiresCompletion(rule, instances)
-      ) {
-        return buildBlockedResult(request, rule);
+      if (rule == null || !requiresCompletion(rule, instances)) {
+        continue;
       }
+      CKR_ChecklistGateResult result =
+        evaluateApplicableRule(request, rule, fields);
+      if (result != null) {
+        return result;
+      }
+    }
+    return null;
+  }
+
+  private static CKR_ChecklistGateResult evaluateApplicableRule(
+    CKR_ChecklistGateRequest request,
+    CKR_ChecklistGateRule__c rule,
+    Map<String, Schema.SObjectField> fields
+  ) {
+    String fieldName = rule.CKR_TargetFieldApiName__c;
+    if (String.isBlank(fieldName) || !fields.containsKey(fieldName)) {
+      CKR_ChecklistGateResult invalid = buildBlockedResult(request, rule);
+      invalid.errorMessage =
+        'CheckR gate rule "'
+        + rule.Name
+        + '" refers to an unknown field ("'
+        + fieldName
+        + '"). Contact your CheckR administrator.';
+      return invalid;
+    }
+    if (gateRuleMatchesRequest(rule, request)) {
+      return buildBlockedResult(request, rule);
     }
     return null;
   }
@@ -48,15 +74,7 @@ public inherited sharing class CKR_GateRuleEvaluator {
     CKR_ChecklistGateRule__c gateRule,
     CKR_ChecklistGateRequest request
   ) {
-    if (gateRule == null || request == null || request.newRecord == null) {
-      return false;
-    }
-
     String fieldApiName = gateRule.CKR_TargetFieldApiName__c;
-    if (String.isBlank(fieldApiName)) {
-      return false;
-    }
-
     Object newValue = request.newRecord.get(fieldApiName);
     Object oldValue =
       request.oldRecord == null ? null : request.oldRecord.get(fieldApiName);
@@ -114,9 +132,7 @@ public inherited sharing class CKR_GateRuleEvaluator {
         ? 'Checklist gate requirements are not satisfied.'
         : gateRule.CKR_ErrorMessage__c
       );
-    result.checklistInstanceId = null;
     result.gateRuleId = gateRule.Id;
-    result.gateRuleName = gateRule.Name;
     return result;
   }
 }

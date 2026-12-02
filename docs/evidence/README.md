@@ -16,17 +16,24 @@ Every source run deploys `sfdx-source/checkr` and `sfdx-source/reference`, inclu
 the Account trigger shim. It assigns `CKR_Admin` to the caller if missing. Use a
 dedicated development org with no conflicting Account rules or automation.
 
+Run one evidence harness per org at a time. Published gate rules apply org-wide
+and Salesforce Platform licenses are limited. The harness locks the Salesforce
+org ID across aliases on the same machine using
+`<os.tmpdir()>/checkr-evidence/<15-character-org-id>.lock`. It reclaims locks
+whose process has exited. For a stale lock it cannot reclaim, confirm the prior
+run has stopped, then remove the lock or recovery file named in the error.
+
 | Scenario           | Coverage                                                            | Latest run                                               |
 | ------------------ | ------------------------------------------------------------------- | -------------------------------------------------------- |
-| `apex-local-tests` | Real Apex tests, coverage, same-source AER comparison               | [latest](2026-11-25-apex-local-tests-d67b5e5/README.md)  |
-| `gate-block-pass`  | CKR_User blocked, then allowed after checklist completion           | [latest](2026-10-20-gate-block-pass-b3c31cf/README.md)   |
-| `insert-gating`    | Before-insert baseline: inserts are not gated                       | [latest](2026-10-20-insert-gating-fd6de64-2/README.md)   |
-| `bulk-200`         | 200 updates, three rules, 100 blocked, SOQL and CPU                 | [latest](2026-10-20-bulk-200-b3c31cf/README.md)          |
-| `install-smoke`    | Clean package install, packaged metadata, shim, gate block/pass     | [latest](2026-11-26-install-smoke-ff31b1b/README.md) |
-| `install-upgrade`  | Beta-to-beta upgrade keeps checklist data; gate still enforces      | [latest](2026-11-26-install-upgrade-3ca4df6/README.md) |
-| `version-cutover`  | Version lifecycle cutover, completed v1, blocked v2, immutable rule | [latest](2026-10-20-version-cutover-fd6de64-2/README.md) |
-| `bypass`           | Permission + setting saves, source precedence, audit integrity      | [latest](2026-10-20-bypass-ef9f45b/README.md)            |
-| `audit-integrity`  | Append-only events, instance cascade guard, temporary maintenance   | [latest](2026-10-20-audit-integrity-4a7edfa/README.md)   |
+| `apex-local-tests` | Real Apex tests, coverage, same-source AER comparison               | [latest](2026-12-02-apex-local-tests-609179f/README.md) |
+| `gate-block-pass`  | CKR_User blocked, then allowed after checklist completion           | [latest](2026-12-02-gate-block-pass-609179f/README.md) |
+| `insert-gating`    | Before-insert baseline: inserts are not gated                       | [latest](2026-12-02-insert-gating-609179f/README.md) |
+| `bulk-200`         | 200 updates, three rules, 100 blocked, SOQL and CPU                 | [latest](2026-12-02-bulk-200-609179f/README.md) |
+| `install-smoke`    | Clean package install, packaged metadata, shim, gate block/pass     | [latest](2026-12-02-install-smoke-66aca79/README.md) |
+| `install-upgrade`  | Beta-to-beta upgrade keeps checklist data; gate still enforces      | [latest](2026-12-02-install-upgrade-66aca79/README.md) |
+| `version-cutover`  | Version lifecycle cutover, completed v1, blocked v2, immutable rule | [latest](2026-12-02-version-cutover-609179f/README.md) |
+| `bypass`           | Permission + setting saves, source precedence, audit integrity      | [latest](2026-12-02-bypass-609179f/README.md) |
+| `audit-integrity`  | Append-only events, instance cascade guard, temporary maintenance   | [latest](2026-12-02-audit-integrity-609179f/README.md) |
 
 ## Findings
 

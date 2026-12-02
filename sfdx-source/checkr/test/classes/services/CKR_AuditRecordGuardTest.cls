@@ -58,45 +58,6 @@ private class CKR_AuditRecordGuardTest {
   }
 
   @IsTest
-  static void bulkDeleteProtectsOnlyAuditedItems() {
-    System.runAs(new User(Id = UserInfo.getUserId())) {
-      List<CKR_ChecklistInstanceItem__c> rows =
-        new List<CKR_ChecklistInstanceItem__c>();
-      Set<Id> protectedIds = new Set<Id>();
-      for (Integer i = 1; i <= 200; i++) {
-        Id key =
-          CKR_TestRecords.fakeId(CKR_ChecklistInstanceItem__c.SObjectType, i);
-        rows.add(new CKR_ChecklistInstanceItem__c(Id = key));
-        if (Math.mod(i, 2) == 0) {
-          protectedIds.add(key);
-        }
-      }
-      CKR_Mocks.MethodRecorder recorder =
-        new CKR_Mocks.MethodRecorder().when(
-          'selectAuditedItemIds',
-          protectedIds
-        );
-      CKR_AppFactory.setMock(
-        CKR_IAuditRetentionSelector.class,
-        CKR_Mocks.stub(CKR_IAuditRetentionSelector.class, recorder)
-      );
-      CKR_AuditRecordGuard.validateItemDeletes(rows);
-      System.Assert.areEqual(1, recorder.callCount('selectAuditedItemIds'));
-      System.Assert.areEqual(
-          new Map<Id, CKR_ChecklistInstanceItem__c>(rows).keySet(),
-          (Set<Id>) recorder.lastArguments('selectAuditedItemIds')[0]
-        );
-      for (CKR_ChecklistInstanceItem__c row : rows) {
-        System.Assert.areEqual(protectedIds.contains(row.Id), row.hasErrors());
-        if (row.hasErrors()) {
-          assertBlocked(row.getErrors());
-        }
-      }
-      CKR_AppFactory.clearMocks();
-    }
-  }
-
-  @IsTest
   static void triggersAndSystemInsert_integrationHappyPath() {
     System.runAs(new User(Id = UserInfo.getUserId())) {
       CKR_ChecklistTemplate__c template =
@@ -129,7 +90,8 @@ private class CKR_AuditRecordGuardTest {
           )
         );
       }
-      insert instances;
+      CKR_TestDataFactory.insertInstanceFixture(instances[0]);
+      CKR_TestDataFactory.insertInstanceFixture(instances[1]);
       List<CKR_ChecklistInstanceItem__c> items =
         new List<CKR_ChecklistInstanceItem__c>();
       for (Integer i = 0; i < 2; i++) {
@@ -142,7 +104,7 @@ private class CKR_AuditRecordGuardTest {
           )
         );
       }
-      insert items;
+      CKR_TestDataFactory.insertItemFixtures(items);
       CKR_ChecklistAuditEvent__c event =
         new CKR_ChecklistAuditEvent__c(
           CKR_ChecklistInstance__c = instances[0].Id,
@@ -208,24 +170,9 @@ private class CKR_AuditRecordGuardTest {
           Limits.getQueries() - queries,
           'One bulk aggregate query.'
         );
-      queries = Limits.getQueries();
-      System.Assert.areEqual(
-          new Set<Id>{ items[0].Id },
-          selector.selectAuditedItemIds(
-            new Map<Id, CKR_ChecklistInstanceItem__c>(items).keySet()
-          )
-        );
-      System.Assert.areEqual(
-          1,
-          Limits.getQueries() - queries,
-          'One bulk item aggregate query.'
-        );
-      List<Database.DeleteResult> itemResults = Database.delete(items, false);
-      assertBlocked(itemResults[0].getErrors());
-      System.Assert.isTrue(
-          itemResults[1].isSuccess(),
-          'Unaudited item remains deletable.'
-        );
+      for (Database.DeleteResult result : Database.delete(items, false)) {
+        assertBlocked(result.getErrors());
+      }
       System.Assert.areEqual(
           items[0].Id,
           [

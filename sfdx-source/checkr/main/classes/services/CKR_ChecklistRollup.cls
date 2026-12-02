@@ -1,16 +1,16 @@
 /**
- * Derives checklist progress and overdue state from required template items.
+ * Derives checklist progress from required template items.
  */
 public inherited sharing class CKR_ChecklistRollup {
   /**
    * Builds the derived-field update for an existing checklist.
-   * @param instanceRecord checklist with its due date
+   * @param instanceId checklist being updated, or null for a new snapshot
    * @param requiredCount number of required template items
    * @param completedCount number of completed required template items
    * @return the checklist ID and derived field updates
    */
   public static CKR_ChecklistInstance__c buildChanges(
-    CKR_ChecklistInstance__c instanceRecord,
+    Id instanceId,
     Integer requiredCount,
     Integer completedCount
   ) {
@@ -21,15 +21,11 @@ public inherited sharing class CKR_ChecklistRollup {
       : ((Decimal) completedCount * 100) / requiredCount;
 
     return new CKR_ChecklistInstance__c(
-      Id = instanceRecord.Id,
+      Id = instanceId,
       CKR_RequiredItemCount__c = requiredCount,
       CKR_CompletedRequiredItemCount__c = completedCount,
       CKR_IsComplete__c = isComplete,
-      CKR_PercentComplete__c = percentComplete.setScale(2),
-      CKR_IsOverdue__c =
-        instanceRecord.CKR_DueDate__c != null
-        && instanceRecord.CKR_DueDate__c < Date.today()
-        && !isComplete
+      CKR_PercentComplete__c = percentComplete.setScale(2)
     );
   }
 }

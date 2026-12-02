@@ -36,7 +36,7 @@ Records; MA is Modify All Records; `-` is no access.
 | --------------------------------- | ----------- | ---------- | -------------- | ---------------- | ---------------------- |
 | `CKR_ChecklistAuditEvent__c`      | R VA        | R          | R VA           | -                | RED VA MA              |
 | `CKR_ChecklistGateRule__c`        | CRED VA MA  | R          | R VA           | -                | -                      |
-| `CKR_ChecklistInstanceItem__c`    | CRED VA MA  | CRED       | R VA           | -                | -                      |
+| `CKR_ChecklistInstanceItem__c`    | CRED VA MA  | CRE        | R VA           | -                | RED                    |
 | `CKR_ChecklistInstance__c`        | CRED VA MA  | CRE        | R VA           | -                | R                      |
 | `CKR_ChecklistTemplateItem__c`    | CRED VA MA  | R          | R VA           | -                | -                      |
 | `CKR_ChecklistTemplateVersion__c` | CRED VA MA  | R          | R VA           | -                | -                      |
@@ -49,15 +49,18 @@ Points worth noting:
 
 - No permission set grants create on either audit object. The application
   writes audit and bypass events in system mode, so users cannot forge them.
-- `CKR_User` has no View All, so sharing decides which instances a user sees.
-  It cannot delete instances. It has item delete so the viewer can remove ad
-  hoc items; the viewer refuses to remove template-derived items, but the
-  object permission itself does not distinguish them, so an API delete of a
-  template-derived item without audit history is not blocked.
-- `CKR_User` has read-only field access to the gate-driving fields
-  (`CKR_IsComplete__c`, and `CKR_Required__c`, `CKR_Completed__c`,
-  `CKR_CompletedBy__c`, `CKR_CompletedOn__c` on items). The service derives
-  them; see [system-mode sites](#user-mode-and-system-mode-sites).
+- `CKR_User` sees instances through sharing and cannot delete instances or
+  items. Direct item deletion requires the audit maintenance permission and
+  item delete access. The viewer offers ad hoc deletion only to eligible
+  maintainers.
+- The creation service checks checklist create access, the parent Id's object
+  type, active support for the object, and the caller's edit access to the
+  parent record. Only that service can insert instances. Triggers freeze the
+  template, version, parent and unique key after creation.
+- The viewer applies completion access checks, audit history and rollups for
+  item answers and assignments. Item triggers enforce this path for updates
+  and protect template snapshot fields. The unique key and derived progress
+  fields are read-only for `CKR_User`.
 - `CKR_ReadOnly` has View All on every CheckR object it covers. Assign it only
   to users who may see all checklists and audit history.
 - `CKR_ReadOnly` deliberately grants no Apex class access, so a user who holds
@@ -131,7 +134,7 @@ involved, is in [architecture: system-mode exceptions](architecture.md#system-mo
 
 1. gate evaluation reads;
 2. audit and bypass event writes;
-3. derived `CKR_IsComplete__c` writes;
+3. snapshot insertion and derived instance progress writes;
 4. gate-driving item field writes;
 5. audit retention reads before deletes.
 
@@ -183,8 +186,8 @@ without being able to bypass. See [gate bypass operations](gate-bypass.md).
 
 Audit and bypass events are append-only. Updates and deletes are rejected
 without the `CKR_Audit_Maintenance` custom permission, including system-mode
-DML. Deleting an instance or item that has audit history is blocked for
-everyone else, so master-detail cascade cannot silently remove hidden history.
+DML. Deleting an instance with audit history or directly deleting any item
+requires maintenance. Instance cascades preserve the instance-level audit guard.
 Gate rules, versions, and templates referenced by bypass events cannot be
 deleted while those events exist.
 

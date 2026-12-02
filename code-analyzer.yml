@@ -18,3 +18,13 @@ rules:
     CheckrMethodNamingConventions:
       severity: Moderate
       tags: [Recommended]
+
+suppressions:
+  sfdx-source/checkr/main/classes/dtos/CKR_AdHocItemRequest.cls:
+    - rule_selector: "pmd:AvoidBooleanMethodParameters"
+      max_suppressed_violations: 1
+      reason: Aura needs an auto-setter for the Boolean value sent by the LWC.
+  sfdx-source/checkr/main/classes/dtos/CKR_ChecklistItemUpdateRequest.cls:
+    - rule_selector: "pmd:AvoidBooleanMethodParameters"
+      max_suppressed_violations: 2
+      reason: Aura needs auto-setters for the Boolean values sent by the LWC.

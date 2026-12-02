@@ -3,16 +3,21 @@ import { soqlLiteral } from "../lib/apex.mjs";
 
 export function verifyCutover(ctx, result) {
   ctx.artifact("version-cutover.json", result);
+  const completedSaved = result.completedSaved === true;
+  const blockedByV2 =
+    result.newBlocked === true &&
+    result.errors?.some((error) =>
+      error.includes(ctx.fixtureKey + " v2 requires completion")
+    ) === true;
   ctx.check(
     "Completed v1 instance still saves after v2 publish",
-    result.completedSaved === true
+    completedSaved,
+    completedSaved ? "" : (result.completedErrors?.join("; ") ?? "")
   );
   ctx.check(
     "No-instance record is blocked by v2",
-    result.newBlocked === true &&
-      result.errors?.some((error) =>
-        error.includes(ctx.fixtureKey + " v2 requires completion")
-      )
+    blockedByV2,
+    blockedByV2 ? "" : (result.errors?.join("; ") ?? "")
   );
   ctx.check(
     "Exactly one Published version and old version Historical",
@@ -51,10 +56,12 @@ export default {
       accounts[0].Rating='Hot'; accounts[1].Rating='Hot';
       Database.SaveResult first=Database.update(accounts[0],false);
       Database.SaveResult second=Database.update(accounts[1],false);
+      List<String> completedErrors=new List<String>(); for(Database.Error error:first.getErrors()) completedErrors.add(error.getMessage());
       List<String> errors=new List<String>(); for(Database.Error error:second.getErrors()) errors.add(error.getMessage());
       rule.CKR_ErrorMessage__c='Forbidden edit'; Database.SaveResult edited=Database.update(rule,false);
       System.debug('CKR_EVIDENCE='+JSON.serialize(new Map<String,Object>{
-        'completedSaved'=>first.isSuccess(), 'newBlocked'=>!second.isSuccess(), 'errors'=>errors,
+        'completedSaved'=>first.isSuccess(), 'completedErrors'=>completedErrors,
+        'newBlocked'=>!second.isSuccess(), 'errors'=>errors,
         'publishedCount'=>[SELECT COUNT() FROM CKR_ChecklistTemplateVersion__c WHERE CKR_ChecklistTemplate__c=:template.Id AND CKR_Status__c='Published'],
         'oldStatus'=>[SELECT CKR_Status__c FROM CKR_ChecklistTemplateVersion__c WHERE Id=:v1].CKR_Status__c,
         'ruleEditRejected'=>!edited.isSuccess()}));

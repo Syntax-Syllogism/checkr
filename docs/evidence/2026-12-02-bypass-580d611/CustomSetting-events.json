@@ -1,0 +1,15 @@
+[
+  {
+    "attributes": {
+      "type": "CKR_GateBypassEvent__c",
+      "url": "/services/data/v68.0/sobjects/CKR_GateBypassEvent__c/a07jZ000008aAs5QAE"
+    },
+    "CKR_Actor__c": "005jZ0000040rr4QAA",
+    "CKR_RecordId__c": "001jZ00000Cp2LtQAJ",
+    "CKR_ObjectApiName__c": "Account",
+    "CKR_GateRule__c": "a01jZ00000CosBXQAZ",
+    "CKR_Source__c": "CustomSetting",
+    "CKR_OccurredOn__c": "2026-12-02T05:43:28.000+0000",
+    "CKR_Details__c": "CKREvidence834e078dfd27421cba30c3dc28543c9b requires completion"
+  }
+]

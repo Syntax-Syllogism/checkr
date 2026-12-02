@@ -22,11 +22,4 @@ public interface CKR_IAuditRetentionSelector {
    * @return audited instance IDs
    */
   Set<Id> selectAuditedInstanceIds(Set<Id> instanceIds);
-
-  /**
-   * Finds checklist items whose audit lookups must be retained.
-   * @param itemIds items considered for deletion
-   * @return audited item IDs
-   */
-  Set<Id> selectAuditedItemIds(Set<Id> itemIds);
 }

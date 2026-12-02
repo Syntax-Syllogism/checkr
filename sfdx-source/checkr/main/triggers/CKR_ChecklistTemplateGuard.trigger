@@ -1,3 +1,10 @@
-trigger CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate__c(before delete) {
-  CKR_AuditRecordGuard.validateGateRuleParentDeletes(Trigger.old);
+trigger CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate__c(
+  before update,
+  before delete
+) {
+  CKR_DefaultTemplateVersionService.validateTemplateChange(
+    Trigger.operationType,
+    Trigger.new,
+    Trigger.oldMap
+  );
 }

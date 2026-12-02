@@ -1,0 +1,59 @@
+{
+  "scenario": "bypass",
+  "startedAt": "2026-12-02T06:09:38.153Z",
+  "finishedAt": "2026-12-02T06:28:31.532Z",
+  "commit": "609179fea798664e29340d2ca6be3e8df02e5ccd",
+  "dirty": false,
+  "packageVersion": null,
+  "org": {
+    "edition": "Developer Edition",
+    "instanceUrl": "https://platform-nosoftware-7130-dev-ed.scratch.my.salesforce.com",
+    "apiVersion": "67.0",
+    "scratch": true,
+    "sandbox": true,
+    "type": "scratch"
+  },
+  "identities": [
+    {
+      "key": "permission-047a8772",
+      "license": "Salesforce Platform",
+      "permissionSets": [
+        "CKR_GateBypass"
+      ]
+    },
+    {
+      "key": "setting-e01b9eb7",
+      "license": "Salesforce Platform",
+      "permissionSets": []
+    }
+  ],
+  "outcome": "passed",
+  "checks": [
+    {
+      "name": "CustomPermission persists blocked update",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CustomPermission writes exactly one complete bypass event",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "No bypass switch blocks with the gate error",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CustomSetting persists blocked update",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CustomSetting writes exactly one complete bypass event",
+      "outcome": "passed",
+      "detail": ""
+    }
+  ],
+  "metrics": {}
+}

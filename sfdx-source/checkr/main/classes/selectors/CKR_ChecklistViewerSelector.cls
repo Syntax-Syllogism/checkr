@@ -5,7 +5,7 @@ public with sharing class CKR_ChecklistViewerSelector
   extends CKR_SelectorBase implements CKR_IChecklistViewerSelector {
   private static final String INSTANCES_SOQL =
     'SELECT Id, Name, Owner.Name, CKR_ParentRecordId__c, CKR_IsComplete__c, '
-    + 'CKR_IsOverdue__c, CKR_PercentComplete__c, CKR_DueDate__c, '
+    + 'CKR_Overdue__c, CKR_PercentComplete__c, CKR_DueDate__c, '
     + 'CKR_ChecklistTemplate__r.Name, '
     + 'CKR_ChecklistTemplateVersion__r.CKR_CompletionAccessMode__c, '
     + 'CKR_ChecklistTemplateVersion__r.CKR_CustomPermissionDeveloperName__c '
@@ -20,7 +20,7 @@ public with sharing class CKR_ChecklistViewerSelector
     + 'CKR_CheckboxValue__c, CKR_Explanation__c '
     + 'FROM CKR_ChecklistInstanceItem__c '
     + 'WHERE CKR_ChecklistInstance__c IN :checklistInstanceIds '
-    + 'ORDER BY CKR_Completed__c ASC, CKR_Required__c DESC, CKR_SortOrder__c ASC, CreatedDate DESC';
+    + 'ORDER BY CKR_SortOrder__c ASC NULLS LAST, CreatedDate ASC, Id ASC';
 
   /**
    * Loads the caller’s visible checklist instances for one parent record.
@@ -43,7 +43,7 @@ public with sharing class CKR_ChecklistViewerSelector
   /**
    * Loads visible items for every checklist shown on the record page.
    * @param checklistInstanceIds IDs of the checklists to display
-   * @return checklist items ordered for display
+   * @return checklist items ordered by template sort order, then by creation date and ID
    */
   public List<CKR_ChecklistInstanceItem__c> selectItemsByChecklistInstanceIds(
     Set<Id> checklistInstanceIds

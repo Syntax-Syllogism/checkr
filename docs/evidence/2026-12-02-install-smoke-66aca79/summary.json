@@ -1,0 +1,66 @@
+{
+  "scenario": "install-smoke",
+  "startedAt": "2026-12-02T09:03:22.168Z",
+  "finishedAt": "2026-12-02T09:08:27.425Z",
+  "commit": "66aca7993b86086f5547e4d7221f3a127862c724",
+  "dirty": false,
+  "packageVersion": "0.2.0.1",
+  "org": {
+    "edition": "Developer Edition",
+    "instanceUrl": "https://page-flow-5306-dev-ed.scratch.my.salesforce.com",
+    "apiVersion": "67.0",
+    "scratch": true,
+    "sandbox": true,
+    "type": "scratch"
+  },
+  "identities": [
+    {
+      "key": "worker-ce057516",
+      "license": "Salesforce",
+      "permissionSets": [
+        "CKR_User"
+      ]
+    }
+  ],
+  "outcome": "passed",
+  "checks": [
+    {
+      "name": "package version installed",
+      "outcome": "passed",
+      "detail": "0.2.0.1 04tfj000000p8pxAAA"
+    },
+    {
+      "name": "packaged permission sets exist",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "packaged LWCs exist",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CKR_SupportedObject__mdt ships the Account record",
+      "outcome": "passed",
+      "detail": "Account"
+    },
+    {
+      "name": "reference trigger shim deployed post-install",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CKR_User blocked with exact gate error",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CKR_User save succeeds after completion",
+      "outcome": "passed",
+      "detail": ""
+    }
+  ],
+  "metrics": {
+    "exactError": "CKREvidenced0557c7004074d22b6609c9c0cf35e8a requires completion"
+  }
+}

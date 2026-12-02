@@ -21,12 +21,11 @@ in [org evidence](evidence/README.md).
    in band.
 5. `npm run lint:md`: markdownlint-cli2 over all Markdown.
 6. `npm run test:org-harness`, `test:reporting`, `test:object-model`,
-   `test:docs-images`, `test:system-mode`, `test:permission-sets`, and
-   `test:release`: Node tests for the evidence harness,
+   `test:docs-images`, `test:system-mode`, `test:permission-sets`,
+   `test:aura-dtos`, and `test:release`: Node tests for the evidence harness,
    reporting metadata, the object-model doc, the admin-guide images, the
    system-mode sites table in `docs/architecture.md`, permission set class
-   access, and the public-tree
-   release check.
+   access, Aura request DTO properties, and the public-tree release check.
 7. `npm run test:analyzer` checks analyzer command construction, optional
    plugin discovery, exit status, and engine errors using a stubbed `sf`.
 
@@ -80,8 +79,9 @@ classes document their class-level exception to the PMD `runAs` rule.
 
 The gate never calls an org. Using AER requires a license: without one it stops
 at 100 test methods, and the suite has more. Set `AER_LICENSE_KEY` (never
-commit it). AER does not run in CI, because the license does not cover it, so
-run the gate before you open a pull request.
+commit it). Run the local gate before opening a pull request. CI runs the Apex
+org validation workflow only after a maintainer enables it; see
+[Apex validation](#apex-validation).
 
 ## CI: `.github/workflows/ci.yml`
 
@@ -92,15 +92,27 @@ The `lint-and-test` job runs on `ubuntu-latest` with Node 22 and the npm cache.
 3. Download afmt 1.0.0 and add it to `GITHUB_PATH`.
 4. `npm test`.
 
-CI does not run the Apex tests; they run only in the local gate.
-
 The `code-analyzer` job uses Node 22, Temurin Java 17, Salesforce CLI
 `2.158.7`, and Code Analyzer `5.13.0`. It runs `npm run analyze` after
 installing dependencies. Each pull request must pass both checks.
 
-The former scratch-org `integration.yml` was removed in `fd6de64`. Real-org
-checks run only through `npm run org:evidence`, so CI does not print
-human-readable `sf` test output and does not need DevHub secrets.
+### Apex validation
+
+`.github/workflows/apex-validation.yml` validates both package directories
+using a check-only deployment with `RunLocalTests`. The `apex-validation`
+job reports the result on the pull request or branch commit. It fails if org
+validation is disabled, skipped, or unsuccessful.
+
+To enable this check, a maintainer provisions a dedicated validation org,
+creates the protected GitHub environment `checkr-apex-validation`, and stores
+an SFDX auth URL for that org as the environment secret
+`CHECKR_VALIDATION_AUTH_URL`. Limit environment access to reviewed runs and
+trusted repository branches. Set the repository variable
+`CHECKR_ORG_VALIDATION` to `enabled`, run the workflow, and configure branch
+protection to require the `apex-validation` check. The workflow applies to
+every pull request so source changes always receive the check. For a fork pull
+request, a maintainer reviews the commit and opens a same-repository branch for
+validation. Confirm a green check on the release commit before releasing.
 
 ## Other scripts (outside the gate and CI)
 

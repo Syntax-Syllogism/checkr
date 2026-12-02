@@ -150,9 +150,10 @@ Sharing: `ReadWrite` (external `Private`). See the
 | `CKR_CompletedRequiredItemCount__c` | Number   | No       | Maintained count of completed required template-derived items.                                                |
 | `CKR_DueDate__c`                    | Date     | No       | Optional due date for reporting and overdue calculation.                                                      |
 | `CKR_IsComplete__c`                 | Checkbox | No       | Derived: all required template-derived items are complete. Drives the gate; written in system mode.           |
-| `CKR_IsOverdue__c`                  | Checkbox | No       | Derived: past due and still incomplete.                                                                       |
+| `CKR_Overdue__c`                    | Checkbox | No       | Formula: true when the due date is before today and the checklist is incomplete.                              |
+| `CKR_IsOverdue__c`                  | Checkbox | No       | Deprecated stored value. Use `CKR_Overdue__c`.                                                                |
 | `CKR_ParentObjectApiName__c`        | Text     | Yes      | API name of the parent record's object.                                                                       |
-| `CKR_ParentRecordId__c`             | Text     | Yes      | 18-character Id of the parent record.                                                                         |
+| `CKR_ParentRecordId__c`             | Text     | Yes      | 18-character Id of the parent record, indexed as a non-unique external Id.                                    |
 | `CKR_PercentComplete__c`            | Number   | No       | Derived percent complete for the UI and reports.                                                              |
 | `CKR_RequiredItemCount__c`          | Number   | No       | Maintained count of required template-derived items.                                                          |
 | `CKR_UniqueKey__c`                  | Text     | No       | Unique external Id `<parentRecordId>\|<templateId>`, set by the instance service. Blocks duplicate instances. |
@@ -247,12 +248,12 @@ deployed trigger shim; see [platform constraints](platform-constraints.md#trigge
 
 Sharing: none (custom metadata type).
 
-| Field                      | Type     | Required | Meaning                                                                   |
-| -------------------------- | -------- | -------- | ------------------------------------------------------------------------- |
-| `CKR_Active__c`            | Checkbox | No       | Object is available in admin and runtime flows. Defaults to true.         |
-| `CKR_Description__c`       | Text     | No       | Why or how the object is supported.                                       |
-| `CKR_HandlerClassName__c`  | Text     | No       | Optional Apex handler or registry key for trigger-based gate enforcement. |
-| `CKR_ObjectApiName__c`     | Text     | Yes      | Unique API name of the parent object, for example `Account`.              |
-| `CKR_ObjectLabelPlural__c` | Text     | Yes      | Plural label.                                                             |
-| `CKR_ObjectLabel__c`       | Text     | Yes      | Singular label.                                                           |
-| `CKR_SupportsGates__c`     | Checkbox | No       | Object may participate in gate enforcement.                               |
+| Field                      | Type     | Required | Meaning                                                           |
+| -------------------------- | -------- | -------- | ----------------------------------------------------------------- |
+| `CKR_Active__c`            | Checkbox | No       | Object is available in admin and runtime flows. Defaults to true. |
+| `CKR_Description__c`       | Text     | No       | Why or how the object is supported.                               |
+| `CKR_HandlerClassName__c`  | Text     | No       | Reserved for package compatibility. CheckR does not read it.      |
+| `CKR_ObjectApiName__c`     | Text     | Yes      | Unique API name of the parent object, for example `Account`.      |
+| `CKR_ObjectLabelPlural__c` | Text     | Yes      | Plural label.                                                     |
+| `CKR_ObjectLabel__c`       | Text     | Yes      | Singular label.                                                   |
+| `CKR_SupportsGates__c`     | Checkbox | No       | Object may participate in gate enforcement.                       |

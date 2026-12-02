@@ -131,19 +131,8 @@ public class CKR_TestDataFactory {
       createPublishedAccountTemplate(spec.templateName);
 
     CKR_ChecklistInstance__c instanceRecord =
-      new CKR_ChecklistInstance__c(
-        CKR_ChecklistTemplate__c = templateFixture.templateId,
-        CKR_ChecklistTemplateVersion__c = templateFixture.versionId,
-        CKR_ParentRecordId__c = account.Id,
-        CKR_ParentObjectApiName__c = 'Account',
-        CKR_DueDate__c = spec.dueDate,
-        CKR_RequiredItemCount__c = spec.requiredItemCount,
-        CKR_CompletedRequiredItemCount__c = spec.completedRequiredItemCount,
-        CKR_IsComplete__c = spec.isComplete,
-        CKR_IsOverdue__c = spec.isOverdue,
-        CKR_PercentComplete__c = spec.percentComplete
-      );
-    insert instanceRecord;
+      buildAccountChecklistInstance(spec, account.Id, templateFixture);
+    insertInstanceFixture(instanceRecord);
 
     ChecklistInstanceFixture fixture = new ChecklistInstanceFixture();
     fixture.accountId = account.Id;
@@ -151,5 +140,71 @@ public class CKR_TestDataFactory {
     fixture.versionId = templateFixture.versionId;
     fixture.instanceId = instanceRecord.Id;
     return fixture;
+  }
+
+  @TestVisible
+  private static CKR_ChecklistInstance__c buildAccountChecklistInstance(
+    ChecklistInstanceSpec spec,
+    Id accountId,
+    TemplateFixture templateFixture
+  ) {
+    return new CKR_ChecklistInstance__c(
+      CKR_ChecklistTemplate__c = templateFixture.templateId,
+      CKR_ChecklistTemplateVersion__c = templateFixture.versionId,
+      CKR_ParentRecordId__c = accountId,
+      CKR_ParentObjectApiName__c = 'Account',
+      CKR_DueDate__c = spec.dueDate,
+      CKR_RequiredItemCount__c = spec.requiredItemCount,
+      CKR_CompletedRequiredItemCount__c = spec.completedRequiredItemCount,
+      CKR_IsComplete__c = spec.isComplete == true,
+      CKR_IsOverdue__c = spec.isOverdue == true,
+      CKR_PercentComplete__c = spec.percentComplete
+    );
+  }
+
+  /**
+   * Inserts a fixture with state specified for retention or gate tests.
+   * @param instanceRecord fixture to insert
+   */
+  public static void insertInstanceFixture(
+    CKR_ChecklistInstance__c instanceRecord
+  ) {
+    if (instanceRecord.CKR_UniqueKey__c == null) {
+      instanceRecord.CKR_UniqueKey__c =
+        instanceRecord.CKR_ParentRecordId__c
+        + '|'
+        + instanceRecord.CKR_ChecklistTemplate__c;
+    }
+    CKR_DefaultChecklistInstanceService.snapshotKey =
+      instanceRecord.CKR_UniqueKey__c;
+    try {
+      insert instanceRecord;
+    } finally {
+      CKR_DefaultChecklistInstanceService.snapshotKey = null;
+    }
+  }
+
+  /**
+   * Inserts an item fixture with preconfigured state.
+   * @param item fixture to insert
+   */
+  public static void insertItemFixture(CKR_ChecklistInstanceItem__c item) {
+    insertItemFixtures(new List<CKR_ChecklistInstanceItem__c>{ item });
+  }
+
+  /**
+   * Inserts a set of preconfigured item fixtures for the same checklist.
+   * @param items fixtures with the same parent checklist
+   */
+  public static void insertItemFixtures(
+    List<CKR_ChecklistInstanceItem__c> items
+  ) {
+    CKR_DefaultChecklistInstanceService.snapshotItemParentId =
+      items[0].CKR_ChecklistInstance__c;
+    try {
+      insert items;
+    } finally {
+      CKR_DefaultChecklistInstanceService.snapshotItemParentId = null;
+    }
   }
 }

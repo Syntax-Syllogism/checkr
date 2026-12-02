@@ -11,10 +11,21 @@ private class CKR_ChecklistViewerIT {
       instanceSpec.requiredItemCount = 1;
       instanceSpec.completedRequiredItemCount = 0;
       instanceSpec.isComplete = false;
-      instanceSpec.isOverdue = true;
+      // Leave the deprecated stored value false. The formula uses the past due date.
+      instanceSpec.isOverdue = false;
       instanceSpec.percentComplete = 0;
       CKR_TestDataFactory.ChecklistInstanceFixture fixture =
         CKR_TestDataFactory.createAccountChecklistInstance(instanceSpec);
+
+      System.Assert.isTrue(
+          [
+            SELECT CKR_Overdue__c
+            FROM CKR_ChecklistInstance__c
+            WHERE Id = :fixture.instanceId
+          ]
+            .CKR_Overdue__c,
+          'A past due date marks an untouched, incomplete checklist overdue.'
+        );
 
       CKR_ChecklistInstanceItem__c itemRecord =
         new CKR_ChecklistInstanceItem__c(
@@ -28,14 +39,13 @@ private class CKR_ChecklistViewerIT {
           CKR_CheckboxValue__c = false,
           CKR_SortOrder__c = 1
         );
-      insert itemRecord;
+      CKR_TestDataFactory.insertItemFixture(itemRecord);
 
       CKR_ChecklistItemUpdateRequest actionRequest =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest.checklistItemId = itemRecord.Id;
       actionRequest.checkboxValue = true;
       actionRequest.explanation = 'Signed by approver';
-      actionRequest.explanationRequired = false;
       CKR_ChecklistViewerController.updateChecklistItem(actionRequest);
 
       CKR_ChecklistInstanceItem__c refreshedItem = [
@@ -75,7 +85,7 @@ private class CKR_ChecklistViewerIT {
         SELECT
           CKR_CompletedRequiredItemCount__c,
           CKR_IsComplete__c,
-          CKR_IsOverdue__c,
+          CKR_Overdue__c,
           CKR_PercentComplete__c
         FROM CKR_ChecklistInstance__c
         WHERE Id = :fixture.instanceId
@@ -90,7 +100,7 @@ private class CKR_ChecklistViewerIT {
           'Rollup should mark the checklist complete when all required items are done.'
         );
       System.Assert.isFalse(
-          refreshedInstance.CKR_IsOverdue__c,
+          refreshedInstance.CKR_Overdue__c,
           'Completing the final required item should clear the overdue flag.'
         );
       System.Assert.areEqual(

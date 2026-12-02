@@ -42,7 +42,6 @@ public inherited sharing class CKR_ChecklistTriggerGateway {
       request.objectApiName = objectApiName;
       request.oldRecord = oldMap == null ? null : oldMap.get(recordId);
       request.newRecord = newMap.get(recordId);
-      request.runningUserId = UserInfo.getUserId();
       requests.add(request);
     }
 

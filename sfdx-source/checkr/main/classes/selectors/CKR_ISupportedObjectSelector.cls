@@ -7,7 +7,7 @@ public interface CKR_ISupportedObjectSelector {
    * @param objectApiNames Salesforce object API names to resolve
    * @return supported-object settings keyed by object API name
    */
-  Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> selectActiveByObjectApiName(
+  Map<String, CKR_SupportedObjectConfig> selectActiveByObjectApiName(
     Set<String> objectApiNames
   );
 }

@@ -1,0 +1,64 @@
+{
+  "scenario": "audit-integrity",
+  "startedAt": "2026-12-02T05:53:38.409Z",
+  "finishedAt": "2026-12-02T06:02:05.584Z",
+  "commit": "334a4f6a3790b1b8b0f80f29fe3e0456beb93cca",
+  "dirty": false,
+  "packageVersion": null,
+  "org": {
+    "edition": "Developer Edition",
+    "instanceUrl": "https://platform-nosoftware-7130-dev-ed.scratch.my.salesforce.com",
+    "apiVersion": "67.0",
+    "scratch": true,
+    "sandbox": true,
+    "type": "scratch"
+  },
+  "identities": [
+    {
+      "key": "audit-3c5d7d5e",
+      "license": "Salesforce Platform",
+      "permissionSets": [
+        "CKR_Admin"
+      ]
+    }
+  ],
+  "outcome": "passed",
+  "checks": [
+    {
+      "name": "CKR_Admin cannot update CKR_ChecklistAuditEvent__c",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CKR_Admin cannot delete CKR_ChecklistAuditEvent__c",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CKR_Admin cannot update CKR_GateBypassEvent__c",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CKR_Admin cannot delete CKR_GateBypassEvent__c",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "Instance cascade is blocked by the integrity guard",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "Maintenance deletes both event types",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "Guard and assigned-maintenance Apex tests pass in Salesforce",
+      "outcome": "passed",
+      "detail": ""
+    }
+  ],
+  "metrics": {}
+}

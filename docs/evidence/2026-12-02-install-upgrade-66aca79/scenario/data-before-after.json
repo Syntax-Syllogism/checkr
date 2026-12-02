@@ -1,0 +1,118 @@
+{
+  "seeded": {
+    "templates": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistTemplate__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistTemplate__c/a06cU00000J9ZqPQAV"
+        },
+        "Id": "a06cU00000J9ZqPQAV",
+        "CKR_CurrentPublishedVersion__c": "a05cU00000OptVAQAZ"
+      }
+    ],
+    "versions": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistTemplateVersion__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistTemplateVersion__c/a05cU00000OptVAQAZ"
+        },
+        "Id": "a05cU00000OptVAQAZ",
+        "CKR_Status__c": "Published"
+      }
+    ],
+    "instances": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistInstance__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistInstance__c/a03cU00000h0kv9QAA"
+        },
+        "Id": "a03cU00000h0kv9QAA",
+        "CKR_IsComplete__c": true
+      }
+    ],
+    "items": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistInstanceItem__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistInstanceItem__c/a02cU00000Kjb9qQAB"
+        },
+        "Id": "a02cU00000Kjb9qQAB",
+        "CKR_Completed__c": true
+      }
+    ],
+    "auditEvents": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistAuditEvent__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistAuditEvent__c/a00cU00000V5MMGQA3"
+        },
+        "Id": "a00cU00000V5MMGQA3"
+      },
+      {
+        "attributes": {
+          "type": "CKR_ChecklistAuditEvent__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistAuditEvent__c/a00cU00000V5MMHQA3"
+        },
+        "Id": "a00cU00000V5MMHQA3"
+      }
+    ]
+  },
+  "kept": {
+    "templates": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistTemplate__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistTemplate__c/a06cU00000J9ZqPQAV"
+        },
+        "Id": "a06cU00000J9ZqPQAV",
+        "CKR_CurrentPublishedVersion__c": "a05cU00000OptVAQAZ"
+      }
+    ],
+    "versions": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistTemplateVersion__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistTemplateVersion__c/a05cU00000OptVAQAZ"
+        },
+        "Id": "a05cU00000OptVAQAZ",
+        "CKR_Status__c": "Published"
+      }
+    ],
+    "instances": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistInstance__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistInstance__c/a03cU00000h0kv9QAA"
+        },
+        "Id": "a03cU00000h0kv9QAA",
+        "CKR_IsComplete__c": true
+      }
+    ],
+    "items": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistInstanceItem__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistInstanceItem__c/a02cU00000Kjb9qQAB"
+        },
+        "Id": "a02cU00000Kjb9qQAB",
+        "CKR_Completed__c": true
+      }
+    ],
+    "auditEvents": [
+      {
+        "attributes": {
+          "type": "CKR_ChecklistAuditEvent__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistAuditEvent__c/a00cU00000V5MMGQA3"
+        },
+        "Id": "a00cU00000V5MMGQA3"
+      },
+      {
+        "attributes": {
+          "type": "CKR_ChecklistAuditEvent__c",
+          "url": "/services/data/v68.0/sobjects/CKR_ChecklistAuditEvent__c/a00cU00000V5MMHQA3"
+        },
+        "Id": "a00cU00000V5MMHQA3"
+      }
+    ]
+  }
+}

@@ -77,7 +77,7 @@ version that ships it, as was done for the auto-create fields before 0.1.0.
 
 ## Keep versions in sync
 
-One number names a release everywhere: the package version
+For a package-backed release, one number names the release everywhere: the package version
 (`major.minor.patch` of `versionNumber`), the source tag and `package.json`
 version, the newest released changelog heading, and the `04t` that the README
 and [installation](installation.md) point at. The `publish` release tool
@@ -85,10 +85,17 @@ and [installation](installation.md) point at. The `publish` release tool
 `publish sf check` checks that they agree. It needs no Dev Hub login, and
 `publish sf beta` and `publish --package` run it before they change anything.
 
+A source-only release consumes its source version in the tag, changelog, and
+`package.json`. The promoted package, its install ID, and the package
+`versionNumber` in `sfdx-project.json` may stay at the prior package version
+until work begins on the next package beta. Source-only 0.1.4 left the
+installable package at 0.1.3. The next package-backed release must use 0.1.5
+or higher, depending on the release scope.
+
 Release in this order, one step at a time:
 
 1. **Bump.** On a branch, set `versionNumber` to the next version
-   (`0.1.4.NEXT`) and `versionName` to match (`ver 0.1.4`). Merge the PR.
+   (for example `0.1.5.NEXT` for the next patch) and set `versionName` to match. Merge the PR.
 2. **Cut.** From updated `master`, `publish sf beta` (see
    [Cut a beta](#cut-a-beta)).
 3. **Test.** Run `install-smoke` and `install-upgrade` from the previous

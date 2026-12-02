@@ -5,9 +5,7 @@ public class CKR_ChecklistGateResult {
   public Id recordId;
   public Boolean allowed = true;
   public String errorMessage;
-  public Id checklistInstanceId;
   public Id gateRuleId;
-  public String gateRuleName;
 
   /**
    * Creates a blocked gate result for a parent record.

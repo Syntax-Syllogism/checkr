@@ -74,31 +74,4 @@ public inherited sharing class CKR_AuditRecordGuard {
     }
     blockUnlessMaintainer(protectedRows);
   }
-
-  /**
-   * Blocks item deletes that would clear audit lookups.
-   * @param records trigger records being checked
-   */
-  public static void validateItemDeletes(
-    List<CKR_ChecklistInstanceItem__c> records
-  ) {
-    if (FeatureManagement.checkPermission('CKR_Audit_Maintenance')) {
-      return;
-    }
-    CKR_IAuditRetentionSelector selector =
-      (CKR_IAuditRetentionSelector) CKR_AppFactory.getInstance(
-        CKR_IAuditRetentionSelector.class
-      );
-    Set<Id> protectedIds =
-      selector.selectAuditedItemIds(
-        new Map<Id, CKR_ChecklistInstanceItem__c>(records).keySet()
-      );
-    List<SObject> protectedRows = new List<SObject>();
-    for (CKR_ChecklistInstanceItem__c row : records) {
-      if (protectedIds.contains(row.Id)) {
-        protectedRows.add(row);
-      }
-    }
-    blockUnlessMaintainer(protectedRows);
-  }
 }

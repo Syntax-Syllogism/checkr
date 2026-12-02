@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { soqlLiteral } from "./apex.mjs";
 
+const BULK_COMPLETED_ACCOUNTS = 100;
+// AER measured 4 SOQL and 4 DML per snapshot, out of 100 SOQL and 150 DML.
+const SNAPSHOT_BATCH_SIZE = 20;
+// The item guard requires the viewer, measured at 5 SOQL and 6 DML per item.
+const ITEM_BATCH_SIZE = 10;
+
 export function readMetrics(result) {
   const line = result.logs
     ?.split("\n")
@@ -35,15 +41,72 @@ export function seed(ctx, { count = 1, rules = 1, ownerId } = {}) {
         CKR_TargetFieldApiName__c='Rating', CKR_TargetValue__c='Hot',
         CKR_ErrorMessage__c=key+' requires completion', CKR_SortOrder__c=i);
       ((CKR_IChecklistTemplateVersionService)CKR_AppFactory.getInstance(CKR_IChecklistTemplateVersionService.class)).publish(version.Id);
-      if (${count} == 200) {
-        List<CKR_ChecklistInstance__c> complete = new List<CKR_ChecklistInstance__c>();
-        for (Integer j=0; j<100; j++) complete.add(new CKR_ChecklistInstance__c(
-          CKR_ChecklistTemplate__c=template.Id, CKR_ChecklistTemplateVersion__c=version.Id,
-          CKR_ParentObjectApiName__c='Account', CKR_ParentRecordId__c=String.valueOf(accounts[j].Id),
-          CKR_UniqueKey__c=accounts[j].Id+'|'+template.Id, CKR_IsComplete__c=true));
-        insert complete;
-      }
     }
+  `);
+  if (count === 200) {
+    for (let rule = 0; rule < rules; rule++) {
+      seedCompletedSnapshots(ctx, soqlLiteral(`${ctx.fixtureKey}_${rule}`));
+    }
+  }
+}
+
+function seedCompletedSnapshots(ctx, templateName) {
+  for (
+    let start = 0;
+    start < BULK_COMPLETED_ACCOUNTS;
+    start += SNAPSHOT_BATCH_SIZE
+  ) {
+    const size = Math.min(SNAPSHOT_BATCH_SIZE, BULK_COMPLETED_ACCOUNTS - start);
+    const names = Array.from({ length: size }, (_, offset) =>
+      soqlLiteral(`${ctx.fixtureKey}-${start + offset}`)
+    );
+    ctx.runAnonymous(`
+      CKR_ChecklistTemplate__c template = [SELECT Id FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c=${templateName}];
+      Set<String> names = new Set<String>{${names.join(", ")}};
+      List<Account> accounts = [SELECT Id FROM Account WHERE Name IN :names];
+      System.Assert.areEqual(names.size(), accounts.size(), 'Missing bulk fixture Accounts');
+      CKR_IChecklistInstanceService service = (CKR_IChecklistInstanceService)CKR_AppFactory.getInstance(CKR_IChecklistInstanceService.class);
+      for (Account account : accounts) {
+        CKR_ChecklistInstanceCreateRequest request = new CKR_ChecklistInstanceCreateRequest();
+        request.parentRecordId = account.Id;
+        request.parentObjectApiName = 'Account';
+        request.templateId = template.Id;
+        CKR_ChecklistInstanceCreateResult created = service.createFromTemplate(request);
+        System.Assert.isTrue(created.success, String.join(created.messages, '; '));
+      }
+    `);
+  }
+
+  // Each seeded template has one required item per snapshot.
+  for (
+    let start = 0;
+    start < BULK_COMPLETED_ACCOUNTS;
+    start += ITEM_BATCH_SIZE
+  ) {
+    const size = Math.min(ITEM_BATCH_SIZE, BULK_COMPLETED_ACCOUNTS - start);
+    ctx.runAnonymous(`
+      List<CKR_ChecklistInstanceItem__c> items = [
+        SELECT Id FROM CKR_ChecklistInstanceItem__c
+        WHERE CKR_ChecklistInstance__r.CKR_ChecklistTemplate__r.CKR_DeveloperName__c=${templateName}
+          AND CKR_Required__c=true AND CKR_Completed__c=false
+        LIMIT ${size}
+      ];
+      System.Assert.areEqual(${size}, items.size(), 'Missing incomplete bulk fixture items');
+      for (CKR_ChecklistInstanceItem__c item : items) {
+        CKR_ChecklistItemUpdateRequest request = new CKR_ChecklistItemUpdateRequest();
+        request.checklistItemId = item.Id;
+        request.checkboxValue = true;
+        CKR_ChecklistViewerController.updateChecklistItem(request);
+      }
+    `);
+  }
+
+  ctx.runAnonymous(`
+    Integer completed = [
+      SELECT COUNT() FROM CKR_ChecklistInstance__c
+      WHERE CKR_ChecklistTemplate__r.CKR_DeveloperName__c=${templateName} AND CKR_IsComplete__c=true
+    ];
+    System.Assert.areEqual(${BULK_COMPLETED_ACCOUNTS}, completed, 'Bulk fixture checklists must be complete');
   `);
 }
 

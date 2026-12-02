@@ -3,6 +3,55 @@
 @IsTest
 private class CKR_DefaultChecklistGateServiceTest {
   @IsTest
+  static void invalidFieldsBlockOnlyApplicablePublishedAndHistoricalVersions() {
+    Id templateId =
+      CKR_TestRecords.fakeId(CKR_ChecklistTemplate__c.SObjectType, 1);
+    Id versionId =
+      CKR_TestRecords.fakeId(CKR_ChecklistTemplateVersion__c.SObjectType, 1);
+    CKR_ChecklistGateRule__c rule =
+      new CKR_ChecklistGateRule__c(
+        Name = 'Legacy rating gate',
+        CKR_TargetFieldApiName__c = 'MisspelledField',
+        CKR_ChecklistTemplateVersion__c = versionId,
+        CKR_ChecklistTemplateVersion__r =
+          new CKR_ChecklistTemplateVersion__c(
+            CKR_ChecklistTemplate__c = templateId,
+            CKR_Status__c = 'Published'
+          )
+      );
+    CKR_ChecklistGateRequest request = new CKR_ChecklistGateRequest();
+    request.newRecord = new Account(Name = 'Edited');
+    List<CKR_ChecklistGateRule__c> rules =
+      new List<CKR_ChecklistGateRule__c>{ rule };
+    Map<Id, CKR_ChecklistInstance__c> instances =
+      new Map<Id, CKR_ChecklistInstance__c>();
+
+    CKR_ChecklistGateResult published =
+      CKR_GateRuleEvaluator.firstBlockingResult(request, rules, instances);
+    System.Assert.isTrue(published.errorMessage.contains('Legacy rating gate'));
+    System.Assert.isTrue(published.errorMessage.contains('MisspelledField'));
+
+    rule.CKR_ChecklistTemplateVersion__r.CKR_Status__c = 'Historical';
+    System.Assert.isNull(
+        CKR_GateRuleEvaluator.firstBlockingResult(request, rules, instances)
+      );
+    instances.put(
+      templateId,
+      new CKR_ChecklistInstance__c(
+        CKR_ChecklistTemplateVersion__c = versionId,
+        CKR_IsComplete__c = false
+      )
+    );
+    CKR_ChecklistGateResult historical =
+      CKR_GateRuleEvaluator.firstBlockingResult(request, rules, instances);
+    System.Assert.areEqual(published.errorMessage, historical.errorMessage);
+    instances.get(templateId).CKR_IsComplete__c = true;
+    System.Assert.isNull(
+        CKR_GateRuleEvaluator.firstBlockingResult(request, rules, instances)
+      );
+  }
+
+  @IsTest
   static void anyFieldValueChange_blocksWhenNoCompleteChecklistExists() {
     Id accountId = CKR_TestRecords.fakeId(Account.SObjectType, 1);
     Id versionId =
@@ -483,7 +532,7 @@ private class CKR_DefaultChecklistGateServiceTest {
   }
 
   private static void installSelectorFakes(
-    Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> supportedConfigs,
+    Map<String, CKR_SupportedObjectConfig> supportedConfigs,
     Map<String, List<CKR_ChecklistGateRule__c>> gateRulesByObjectApiName,
     Map<Id, Set<Id>> completeTemplateVersionsByRecordId
   ) {
@@ -514,14 +563,12 @@ private class CKR_DefaultChecklistGateServiceTest {
     );
   }
 
-  private static Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> buildSupportedObjectConfigs() {
-    CKR_SupportedObjectSelector.SupportedObjectConfig accountConfig =
-      new CKR_SupportedObjectSelector.SupportedObjectConfig();
+  private static Map<String, CKR_SupportedObjectConfig> buildSupportedObjectConfigs() {
+    CKR_SupportedObjectConfig accountConfig = new CKR_SupportedObjectConfig();
     accountConfig.objectApiName = 'Account';
-    accountConfig.objectLabel = 'Account';
     accountConfig.supportsGates = true;
 
-    return new Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig>{
+    return new Map<String, CKR_SupportedObjectConfig>{
       'Account' => accountConfig
     };
   }

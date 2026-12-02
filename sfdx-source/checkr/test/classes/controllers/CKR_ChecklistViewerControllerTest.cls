@@ -345,6 +345,8 @@ private class CKR_ChecklistViewerControllerTest {
     CKR_Mocks.MethodRecorder audit = new CKR_Mocks.MethodRecorder();
     installMutation(item, dml, audit);
 
+    installMaintenancePermission();
+
     try {
       CKR_ChecklistViewerController.removeAdHocItem(ITEM_ID);
 
@@ -372,6 +374,8 @@ private class CKR_ChecklistViewerControllerTest {
     CKR_Mocks.MethodRecorder dml = new CKR_Mocks.MethodRecorder();
     installMutation(mutationItem(), dml, new CKR_Mocks.MethodRecorder());
 
+    installMaintenancePermission();
+
     try {
       CKR_ChecklistViewerController.removeAdHocItem(ITEM_ID);
       System.Assert.fail('Template items should not be removable as ad hoc.');
@@ -384,6 +388,13 @@ private class CKR_ChecklistViewerControllerTest {
     } finally {
       CKR_AppFactory.clearMocks();
     }
+  }
+
+  private static void installMaintenancePermission() {
+    install(
+      CKR_IParentAccessGateway.class,
+      new CKR_Mocks.MethodRecorder().when('hasCustomPermission', true)
+    );
   }
 
   @IsTest
@@ -536,7 +547,7 @@ private class CKR_ChecklistViewerControllerTest {
         'Name' => 'Fallback Name',
         'CKR_ChecklistTemplate__r.Name' => 'Account Launch',
         'CKR_IsComplete__c' => false,
-        'CKR_IsOverdue__c' => true,
+        'CKR_Overdue__c' => true,
         'CKR_PercentComplete__c' => 50,
         'CKR_DueDate__c' => Date.today().addDays(-1)
       }

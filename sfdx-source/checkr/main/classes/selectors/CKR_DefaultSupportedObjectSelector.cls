@@ -5,8 +5,7 @@
 public inherited sharing class CKR_DefaultSupportedObjectSelector
   extends CKR_SelectorBase implements CKR_ISupportedObjectSelector {
   private static final String SUPPORTED_OBJECTS_SOQL =
-    'SELECT DeveloperName, CKR_ObjectApiName__c, CKR_ObjectLabel__c, CKR_ObjectLabelPlural__c, '
-    + 'CKR_Description__c, CKR_Active__c, CKR_SupportsGates__c, CKR_HandlerClassName__c '
+    'SELECT CKR_ObjectApiName__c, CKR_SupportsGates__c '
     + 'FROM CKR_SupportedObject__mdt '
     + 'WHERE CKR_ObjectApiName__c IN :objectApiNames AND CKR_Active__c = TRUE';
 
@@ -15,11 +14,11 @@ public inherited sharing class CKR_DefaultSupportedObjectSelector
    * @param objectApiNames Salesforce object API names to resolve
    * @return supported-object settings keyed by object API name
    */
-  public Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> selectActiveByObjectApiName(
+  public Map<String, CKR_SupportedObjectConfig> selectActiveByObjectApiName(
     Set<String> objectApiNames
   ) {
-    Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> configsByObjectApiName =
-      new Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig>();
+    Map<String, CKR_SupportedObjectConfig> configsByObjectApiName =
+      new Map<String, CKR_SupportedObjectConfig>();
     if (objectApiNames == null || objectApiNames.isEmpty()) {
       return configsByObjectApiName;
     }
@@ -28,16 +27,9 @@ public inherited sharing class CKR_DefaultSupportedObjectSelector
       SUPPORTED_OBJECTS_SOQL,
       new Map<String, Object>{ 'objectApiNames' => objectApiNames }
     )) {
-      CKR_SupportedObjectSelector.SupportedObjectConfig config =
-        new CKR_SupportedObjectSelector.SupportedObjectConfig();
-      config.developerName = record.DeveloperName;
+      CKR_SupportedObjectConfig config = new CKR_SupportedObjectConfig();
       config.objectApiName = record.CKR_ObjectApiName__c;
-      config.objectLabel = record.CKR_ObjectLabel__c;
-      config.objectLabelPlural = record.CKR_ObjectLabelPlural__c;
-      config.description = record.CKR_Description__c;
-      config.active = record.CKR_Active__c;
       config.supportsGates = record.CKR_SupportsGates__c;
-      config.handlerClassName = record.CKR_HandlerClassName__c;
       configsByObjectApiName.put(config.objectApiName, config);
     }
 

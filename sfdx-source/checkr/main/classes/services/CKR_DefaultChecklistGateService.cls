@@ -20,7 +20,7 @@ public inherited sharing class CKR_DefaultChecklistGateService
 
     Set<String> objectApiNames = collectObjectApiNames(requests);
 
-    Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> configsByObjectApiName =
+    Map<String, CKR_SupportedObjectConfig> configsByObjectApiName =
       supportedObjectSelector().selectActiveByObjectApiName(objectApiNames);
 
     Map<String, List<CKR_ChecklistGateRule__c>> gateRulesByObjectApiName =
@@ -56,13 +56,13 @@ public inherited sharing class CKR_DefaultChecklistGateService
 
   private static List<CKR_ChecklistGateRule__c> eligibleRules(
     CKR_ChecklistGateRequest request,
-    Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> configsByObject,
+    Map<String, CKR_SupportedObjectConfig> configsByObject,
     Map<String, List<CKR_ChecklistGateRule__c>> rulesByObject
   ) {
     if (request == null || String.isBlank(request.objectApiName)) {
       return null;
     }
-    CKR_SupportedObjectSelector.SupportedObjectConfig config =
+    CKR_SupportedObjectConfig config =
       configsByObject.get(request.objectApiName);
     if (config == null || !config.supportsGates) {
       return null;

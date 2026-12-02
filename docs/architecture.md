@@ -30,12 +30,21 @@ normal selector query helpers.
 `CKR_ParentAccessLevel` returned by the parent access gateway. The viewer
 accepts `CKR_ChecklistItemUpdateRequest` and `CKR_AdHocItemRequest`. The
 create action reuses `CKR_ChecklistInstanceCreateRequest`. LWC callers send
-those DTOs under the `request` argument.
+those DTOs under the `request` argument. Their members are `{ get; set; }`
+properties because Aura binds properties when deserializing LWC arguments.
+`npm run test:aura-dtos` enforces this.
 
-The instance-item and template-version triggers pass `Trigger.operationType`
-to `CKR_ChecklistInstanceItemTriggerHandler` and
-`CKR_TemplateVersionTriggerHandler`. The handlers route save and delete
-operations to lifecycle checks and audit retention guards.
+The viewer's item order is set in the query, not in the LWC: `CKR_ChecklistViewerSelector` orders items by `CKR_SortOrder__c` (nulls last), then `CreatedDate` and `Id`, and `ckrChecklistViewer` does not re-sort them. Required status does not affect order. An ad hoc item takes the instance's maximum sort order plus one (`CKR_DefaultChecklistMutationSelector.selectNextAdHocSortOrder`), so it appears after template items.
+
+The instance, instance-item, and template-version triggers pass
+`Trigger.operationType` to `CKR_ChecklistInstanceTriggerHandler`,
+`CKR_ChecklistInstanceItemTriggerHandler`, and
+`CKR_TemplateVersionTriggerHandler`. The instance handler accepts inserts only
+from snapshot creation (`CKR_DefaultChecklistInstanceService.isSnapshotInsert`),
+rejects later changes to the template, version, parent, and unique key, and
+runs the audit guard (`CKR_AuditRecordGuard.validateInstanceDeletes`) before
+deletes. The handlers route save and delete operations to lifecycle checks and
+audit retention guards.
 
 ### User-mode updates
 
@@ -48,30 +57,30 @@ Everything else runs in user mode. The exceptions fall into five categories, all
 1. **Gate evaluation** (`CKR_ChecklistGateSelector`, `CKR_DefaultSupportedObjectSelector`, `CKR_DefaultChecklistGateService`, `CKR_ChecklistTriggerGateway`). All are `inherited sharing`. The gate is a control on the _parent_ object's save, so it must fire for every user, including one who has no CheckR permission set. If the gate read in user mode, a user without access to gate rules would silently bypass the gate. The supported-object read is system mode because it is non-sensitive configuration metadata.
 2. **Audit writes** go through `CKR_ISystemDmlGateway` (`CKR_SystemModeDmlGateway`). Users have no create permission on `CKR_ChecklistAuditEvent__c`, so they cannot forge audit events; the application writes them on the user's behalf. Gate bypass audits on `CKR_GateBypassEvent__c` also use this gateway from `CKR_DefaultChecklistGateService`, with all-or-none insertion. `CKR_Admin` can read all bypass events; the dedicated bypass permission set grants read-only object access.
 
-3. **Derived `CKR_IsComplete__c` writes** (`CKR_ChecklistViewerController.updateChecklistInstanceRollup` and `CKR_DefaultChecklistInstanceService.insertSnapshot`) go through `CKR_ISystemDmlGateway`. `CKR_IsComplete__c` feeds the gate (exception 1), so `CKR_User` has read-only FLS on it and the application derives it on the user's behalf.
+3. **Snapshot creation and derived progress** go through `CKR_ISystemDmlGateway`. `CKR_DefaultChecklistInstanceService.insertSnapshot` inserts the instance and its template items atomically after checking create permission and parent edit access. A transaction-scoped authorization allows the insert and the instance guard freezes the template, version, parent and unique key. `CKR_ChecklistViewerController.updateChecklistInstanceRollup` updates read-only progress fields, including `CKR_IsComplete__c`, which feeds the gate.
 
 4. **Gate-driving item fields** (`CKR_Required__c`, `CKR_Completed__c`, `CKR_CompletedBy__c`, `CKR_CompletedOn__c`) are read-only for `CKR_User`. The application writes them in system mode through `CKR_ISystemDmlGateway`: template item inserts in `CKR_DefaultChecklistInstanceService.insertSnapshot` and completion state on `updateChecklistItem`. Universally required fields (for example `CKR_SourceType__c`) cannot carry field permissions in Salesforce; they are always accessible to users with object access.
 
-5. **Audit retention reads** (`CKR_AuditRetentionSelector`, `without sharing`): a system-mode aggregate query detects all audit children before instance or item deletion, regardless of the actor's visibility. This prevents master-detail cascade from silently erasing hidden history and item deletion from clearing audit lookups. `CKR_AuditRecordGuard` exempts only `CKR_Audit_Maintenance` for instance/item deletion. The same selector checks bypass-referenced rules before template/version cascades; those parents stay protected for maintainers too, matching the bypass rule lookup Restrict constraint. Export and explicitly remove linked bypass events before deleting configuration; see [retention](records-and-retention.md).
+5. **Audit retention reads** (`CKR_AuditRetentionSelector`, `without sharing`): a system-mode aggregate query detects all audit children before instance deletion, regardless of the actor's visibility. This prevents master-detail cascade from silently erasing hidden history. `CKR_AuditRecordGuard` exempts only `CKR_Audit_Maintenance` for audited instance deletion. Direct item deletion requires the same permission for every item. The same selector checks bypass-referenced rules before template/version cascades; those parents stay protected for maintainers too, matching the bypass rule lookup Restrict constraint. Export and explicitly remove linked bypass events before deleting configuration; see [retention](records-and-retention.md).
 
 ### System-mode sites
 
 Each row is a class under `sfdx-source/checkr/main/classes` that uses a system-mode marker: `SYSTEM_MODE`, `querySystemModeWithBinds`, `systemDmlGateway()`, `CKR_ISystemDmlGateway`, or `without sharing`. Categories refer to the numbered list above; _seam_ rows are the shared plumbing the sites use.
 
-| Class                                 | Methods                                                                                                                     | Why system mode                                                                        | Covering test                             |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `CKR_ChecklistGateSelector`           | `selectActivePublishedGateRulesByObjectApiName`, `selectInstancesByRecordId`                                                | 1. The gate must read rules and instances for every user.                              | `CKR_ChecklistGateSelectorTest`           |
-| `CKR_DefaultSupportedObjectSelector`  | `selectActiveByObjectApiName`                                                                                               | 1. Non-sensitive configuration metadata that drives the gate.                          | `CKR_ChecklistSupportServicesTest`        |
-| `CKR_DefaultChecklistGateService`     | `applyBypass`                                                                                                               | 2. Users cannot create `CKR_GateBypassEvent__c`; the bypass audit is written for them. | `CKR_DefaultChecklistGateServiceTest`     |
-| `CKR_DefaultChecklistAuditService`    | `record`                                                                                                                    | 2. Users cannot create `CKR_ChecklistAuditEvent__c`, so they cannot forge audits.      | `CKR_ChecklistSupportServicesTest`        |
-| `CKR_ChecklistViewerController`       | `updateChecklistItem`, `updateChecklistInstanceRollup`                                                                      | 3 and 4. Completion state and `CKR_IsComplete__c` feed the gate.                       | `CKR_ChecklistViewerControllerTest`       |
-| `CKR_DefaultChecklistInstanceService` | `insertSnapshot`                                                                                                            | 3 and 4. Template item inserts carry `CKR_Required__c`; `CKR_IsComplete__c`.           | `CKR_DefaultChecklistInstanceServiceTest` |
-| `CKR_AuditRetentionSelector`          | `selectBypassReferencedTemplateIds`, `selectBypassReferencedVersionIds`, `selectAuditedItemIds`, `selectAuditedInstanceIds` | 5. `without sharing`: deletion guards must see audit children the actor cannot.        | `CKR_AuditRecordGuardTest`                |
-| `CKR_SelectorBase`                    | `querySystemModeWithBinds`                                                                                                  | Seam: the only system-mode query helper, used by the selectors above.                  | The selector tests above                  |
-| `CKR_ServiceBase`                     | `systemDmlGateway`                                                                                                          | Seam: resolves `CKR_ISystemDmlGateway` for services.                                   | The service tests above                   |
-| `CKR_ISystemDmlGateway`               | `doInsert`, `doUpdate`, `doDelete`                                                                                          | Seam: the system-mode DML port, separate from `CKR_IDmlGateway`.                       | `CKR_AppFactoryTest`                      |
-| `CKR_SystemModeDmlGateway`            | `doInsert`, `doUpdate`, `doDelete`                                                                                          | Seam: the only `AccessLevel.SYSTEM_MODE` DML.                                          | `CKR_DefaultDmlGatewayTest`               |
-| `CKR_AppFactory`                      | `getInstance`                                                                                                               | Seam: binds `CKR_ISystemDmlGateway` to `CKR_SystemModeDmlGateway`.                     | `CKR_AppFactoryTest`                      |
+| Class                                 | Methods                                                                                             | Why system mode                                                                        | Covering test                             |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `CKR_ChecklistGateSelector`           | `selectActivePublishedGateRulesByObjectApiName`, `selectInstancesByRecordId`                        | 1. The gate must read rules and instances for every user.                              | `CKR_ChecklistGateSelectorTest`           |
+| `CKR_DefaultSupportedObjectSelector`  | `selectActiveByObjectApiName`                                                                       | 1. Non-sensitive configuration metadata that drives the gate.                          | `CKR_ChecklistSupportServicesTest`        |
+| `CKR_DefaultChecklistGateService`     | `applyBypass`                                                                                       | 2. Users cannot create `CKR_GateBypassEvent__c`; the bypass audit is written for them. | `CKR_DefaultChecklistGateServiceTest`     |
+| `CKR_DefaultChecklistAuditService`    | `record`                                                                                            | 2. Users cannot create `CKR_ChecklistAuditEvent__c`, so they cannot forge audits.      | `CKR_ChecklistSupportServicesTest`        |
+| `CKR_ChecklistViewerController`       | `persistItemUpdate`, `updateChecklistInstanceRollup`                                                | 3 and 4. Completion state and `CKR_IsComplete__c` feed the gate.                       | `CKR_ChecklistViewerControllerTest`       |
+| `CKR_DefaultChecklistInstanceService` | `insertSnapshot`                                                                                    | 3 and 4. Snapshots carry protected identity, item configuration and derived progress.  | `CKR_DefaultChecklistInstanceServiceTest` |
+| `CKR_AuditRetentionSelector`          | `selectBypassReferencedTemplateIds`, `selectBypassReferencedVersionIds`, `selectAuditedInstanceIds` | 5. `without sharing`: deletion guards must see audit children the actor cannot.        | `CKR_AuditRecordGuardTest`                |
+| `CKR_SelectorBase`                    | `querySystemModeWithBinds`                                                                          | Seam: the only system-mode query helper, used by the selectors above.                  | The selector tests above                  |
+| `CKR_ServiceBase`                     | `systemDmlGateway`                                                                                  | Seam: resolves `CKR_ISystemDmlGateway` for services.                                   | The service tests above                   |
+| `CKR_ISystemDmlGateway`               | `doInsert`, `doUpdate`, `doDelete`                                                                  | Seam: the system-mode DML port, separate from `CKR_IDmlGateway`.                       | `CKR_AppFactoryTest`                      |
+| `CKR_SystemModeDmlGateway`            | `doInsert`, `doUpdate`, `doDelete`                                                                  | Seam: the only `AccessLevel.SYSTEM_MODE` DML.                                          | `CKR_DefaultDmlGatewayTest`               |
+| `CKR_AppFactory`                      | `getInstance`                                                                                       | Seam: binds `CKR_ISystemDmlGateway` to `CKR_SystemModeDmlGateway`.                     | `CKR_AppFactoryTest`                      |
 
 `CKR_ChecklistTriggerGateway` is part of gate evaluation (category 1) but has no row: it is `inherited sharing` and reaches system mode only through `CKR_DefaultChecklistGateService` and the gate selectors.
 
@@ -82,10 +91,10 @@ Do not add other system-mode paths without documenting them here.
 ## Permission sets
 
 - `CKR_Admin`: administration of templates and gate rules, with view-all read-only audit access. Also grants the `CKR_TemplateVersionPublishController` class, which backs the Publish Version action.
-- `CKR_User`: runtime access. Create/update checklist instances and items, delete ad hoc items, read templates and gate rules. No View All Records (sharing applies), no edit on derived rollup fields, no template or gate administration and no audit create. Grants access to the two `@AuraEnabled` controllers.
+- `CKR_User`: runtime access. Create snapshots and edit items through CheckR, edit instance due dates, and read templates and gate rules. No View All Records (sharing applies), no edit on derived rollup fields, no template or gate administration and no audit create. Grants access to the two `@AuraEnabled` controllers.
 - `CKR_ReadOnly`: read only on objects and fields. It grants no Apex class access, so it cannot call the `@AuraEnabled` controllers.
 - `CKR_GateBypass`: the `CKR_BypassGate` custom permission plus read-only access on `CKR_GateBypassEvent__c`. Operational only, not part of routine assignments; see [gate bypass operations](gate-bypass.md) and [security operations](security.md).
-- `CKR_AuditMaintenance`: temporary audit edit/delete and view/modify-all plus the maintenance custom permission. Assign separately; never routine access.
+- `CKR_AuditMaintenance`: temporary audit edit/delete and view/modify-all, item deletion, and the maintenance custom permission. Assign separately; never routine access.
 
 `CKR_Admin`, `CKR_User`, and `CKR_ReadOnly` all grant read (never edit) on the `CKR_AgeBand__c` report formula, so the viewer-run operational reports keep their age grouping for every runtime user.
 

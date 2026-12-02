@@ -1,6 +1,54 @@
 @IsTest
 private class CKR_DefaultTemplateVersionServiceTest {
   @IsTest
+  static void publishRejectsUnknownFieldAndLocksPublishedTemplateTarget_integrationHappyPath() {
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      CKR_TestDataFactory.TemplateFixture fixture =
+        CKR_TestDataFactory.createDraftAccountTemplate('Validate fields');
+      CKR_TestDataFactory.addAccountTemplateItems(fixture.versionId);
+      CKR_ChecklistGateRule__c rule =
+        new CKR_ChecklistGateRule__c(
+          Name = 'Misspelled gate',
+          CKR_ChecklistTemplateVersion__c = fixture.versionId,
+          CKR_TargetFieldApiName__c = 'Misspelled',
+          CKR_ProtectedActionType__c = 'AnyFieldValueChange',
+          CKR_ErrorMessage__c = 'Finish the checklist.'
+        );
+      insert rule;
+      try {
+        CKR_TestDataFactory.publishTemplateVersion(
+          fixture.templateId,
+          fixture.versionId
+        );
+        System.Assert.fail('Unknown gate fields prevent publication.');
+      } catch (CKR_DefaultTemplateVersionService.PublishException failure) {
+        System.Assert.isTrue(failure.getMessage().contains('Misspelled gate'));
+      }
+
+      update new CKR_ChecklistGateRule__c(
+        Id = rule.Id,
+        CKR_TargetFieldApiName__c = 'Rating'
+      );
+      CKR_TestDataFactory.publishTemplateVersion(
+        fixture.templateId,
+        fixture.versionId
+      );
+      Database.SaveResult changed =
+        Database.update(
+          new CKR_ChecklistTemplate__c(
+            Id = fixture.templateId,
+            CKR_TargetObjectApiName__c = 'Contact'
+          ),
+          false
+        );
+      System.Assert.isFalse(
+          changed.isSuccess(),
+          'A published template cannot change target object.'
+        );
+    }
+  }
+
+  @IsTest
   static void publishesAndCutsOver_integrationHappyPath() {
     System.runAs(new User(Id = UserInfo.getUserId())) {
       CKR_TestDataFactory.TemplateFixture fixture =
@@ -369,6 +417,7 @@ private class CKR_DefaultTemplateVersionServiceTest {
           )
           .when('lockTemplate', new CKR_ChecklistTemplate__c(Id = templateId))
           .when('countItems', 1)
+          .when('selectGateRules', new List<CKR_ChecklistGateRule__c>())
           .when(
             'selectPublishedVersions',
             new List<CKR_ChecklistTemplateVersion__c>{

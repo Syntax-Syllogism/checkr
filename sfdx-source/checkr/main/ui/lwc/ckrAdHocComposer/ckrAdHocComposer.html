@@ -1,0 +1,87 @@
+<template>
+  <section
+    aria-modal="true"
+    class="slds-modal slds-fade-in-open checklist-detail-modal"
+    role="dialog"
+    tabindex="-1"
+  >
+    <div class="slds-modal__container">
+      <lightning-quick-action-panel header="Add Checklist Item">
+        <div class="ad-hoc-modal">
+          <lightning-input
+            label="Item Label"
+            placeholder="New Item Label"
+            value={label}
+            disabled={saving}
+            data-field-name="label"
+            onchange={handleAdHocDraftChange}
+          ></lightning-input>
+          <div class="ad-hoc-modal__options">
+            <lightning-combobox
+              label="Explanation Type"
+              value={explanationInputType}
+              options={explanationTypes}
+              disabled={saving}
+              data-field-name="explanationInputType"
+              onchange={handleAdHocDraftChange}
+            ></lightning-combobox>
+            <lightning-input
+              type="checkbox"
+              label="Explanation Required"
+              checked={explanationRequired}
+              disabled={saving}
+              data-field-name="explanationRequired"
+              onchange={handleAdHocDraftChange}
+            ></lightning-input>
+          </div>
+          <template if:true={showPicklistOptions}>
+            <div class="composer-picklist-section">
+              <div class="composer-picklist-entry">
+                <lightning-input
+                  label="Picklist Option"
+                  placeholder="Add option"
+                  value={picklistOptionDraft}
+                  disabled={saving}
+                  data-field-name="picklistOptionDraft"
+                  onchange={handleAdHocDraftChange}
+                  onkeydown={handlePicklistOptionKeydown}
+                ></lightning-input>
+                <lightning-button-icon
+                  variant="border-filled"
+                  icon-name="utility:add"
+                  alternative-text="Add Picklist Option"
+                  title="Add Picklist Option"
+                  disabled={saving}
+                  onclick={handleAddPicklistOption}
+                ></lightning-button-icon>
+              </div>
+              <div class="composer-picklist-pills">
+                <template for:each={picklistOptions} for:item="option">
+                  <lightning-pill
+                    key={option}
+                    label={option}
+                    name={option}
+                    onremove={handleRemovePicklistOption}
+                  ></lightning-pill>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div slot="footer" class="ad-hoc-modal__footer">
+          <lightning-button
+            label="Cancel"
+            onclick={handleCancelAdHoc}
+          ></lightning-button>
+          <lightning-button
+            variant="brand"
+            label={addButtonLabel}
+            disabled={saving}
+            onclick={handleAddAdHocItem}
+          ></lightning-button>
+        </div>
+      </lightning-quick-action-panel>
+    </div>
+  </section>
+  <div class="slds-backdrop slds-backdrop_open"></div>
+</template>

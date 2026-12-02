@@ -50,7 +50,7 @@ private class CKR_AuditMaintenanceIT {
         CKR_ParentRecordId__c = '001000000000001AAA',
         CKR_UniqueKey__c = 'maintenance'
       );
-    insert instance;
+    CKR_TestDataFactory.insertInstanceFixture(instance);
     CKR_ChecklistInstanceItem__c item =
       new CKR_ChecklistInstanceItem__c(
         CKR_ChecklistInstance__c = instance.Id,
@@ -58,7 +58,7 @@ private class CKR_AuditMaintenanceIT {
         CKR_Label__c = 'Maintenance item',
         CKR_ExplanationInputType__c = 'Text'
       );
-    insert item;
+    CKR_TestDataFactory.insertItemFixture(item);
     CKR_ChecklistAuditEvent__c event =
       new CKR_ChecklistAuditEvent__c(
         CKR_ChecklistInstance__c = instance.Id,

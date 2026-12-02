@@ -6,11 +6,11 @@ public with sharing class CKR_DefaultChecklistMutationSelector
   private static final String ITEM_BY_ID_SOQL =
     'SELECT Id, CKR_ChecklistInstance__c, CKR_Required__c, CKR_SourceType__c, CKR_Label__c, '
     + 'CKR_ExplanationRequired__c, CKR_ExplanationInputType__c, CKR_ExplanationPicklistValues__c, '
-    + 'CKR_AssigneeUser__c, CKR_CheckboxValue__c, CKR_Explanation__c, CKR_Completed__c, '
+    + 'CKR_AssigneeUser__c, CKR_CheckboxValue__c, CKR_Explanation__c, CKR_Completed__c, CKR_CompletedBy__c, CKR_CompletedOn__c, '
     + 'CKR_ChecklistInstance__r.Id, CKR_ChecklistInstance__r.CKR_ParentRecordId__c, '
     + 'CKR_ChecklistInstance__r.CKR_ChecklistTemplateVersion__r.CKR_CompletionAccessMode__c, '
     + 'CKR_ChecklistInstance__r.CKR_ChecklistTemplateVersion__r.CKR_CustomPermissionDeveloperName__c '
-    + 'FROM CKR_ChecklistInstanceItem__c WHERE Id = :checklistItemId LIMIT 1';
+    + 'FROM CKR_ChecklistInstanceItem__c WHERE Id = :checklistItemId LIMIT 1 FOR UPDATE';
 
   private static final String INSTANCE_BY_ID_SOQL =
     'SELECT Id, CKR_ParentRecordId__c, '
@@ -23,7 +23,7 @@ public with sharing class CKR_DefaultChecklistMutationSelector
     + 'WHERE CKR_ChecklistInstance__c = :checklistInstanceId';
 
   private static final String INSTANCE_FOR_ROLLUP_SOQL =
-    'SELECT Id, CKR_DueDate__c FROM CKR_ChecklistInstance__c WHERE Id = :checklistInstanceId LIMIT 1';
+    'SELECT Id FROM CKR_ChecklistInstance__c WHERE Id = :checklistInstanceId LIMIT 1 FOR UPDATE';
 
   private static final String REQUIRED_COUNT_SOQL =
     'SELECT COUNT() FROM CKR_ChecklistInstanceItem__c '

@@ -1,0 +1,41 @@
+{
+  "scenario": "gate-block-pass",
+  "startedAt": "2026-12-02T06:09:38.153Z",
+  "finishedAt": "2026-12-02T06:15:03.624Z",
+  "commit": "609179fea798664e29340d2ca6be3e8df02e5ccd",
+  "dirty": false,
+  "packageVersion": null,
+  "org": {
+    "edition": "Developer Edition",
+    "instanceUrl": "https://platform-nosoftware-7130-dev-ed.scratch.my.salesforce.com",
+    "apiVersion": "67.0",
+    "scratch": true,
+    "sandbox": true,
+    "type": "scratch"
+  },
+  "identities": [
+    {
+      "key": "worker-4cb1a32a",
+      "license": "Salesforce",
+      "permissionSets": [
+        "CKR_User"
+      ]
+    }
+  ],
+  "outcome": "passed",
+  "checks": [
+    {
+      "name": "CKR_User blocked with exact gate error",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "name": "CKR_User save succeeds after completion",
+      "outcome": "passed",
+      "detail": ""
+    }
+  ],
+  "metrics": {
+    "exactError": "CKREvidence2e687c647be24266931a864870fbc448 requires completion"
+  }
+}

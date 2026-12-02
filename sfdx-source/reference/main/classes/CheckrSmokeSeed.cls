@@ -16,6 +16,11 @@ public inherited sharing class CheckrSmokeSeed {
 
   public static void run() {
     loadSmokeUsers();
+    if (!FeatureManagement.checkPermission('CKR_Smoke_Compliance_Update')) {
+      throw new SeedException(
+        'Assign CKR_Smoke_Compliance to the seed runner before creating smoke data.'
+      );
+    }
     resetData();
     createAccounts();
     createTemplates();
@@ -405,7 +410,6 @@ public inherited sharing class CheckrSmokeSeed {
       false,
       null
     );
-    recalcInstance(redwoodOnboardingId);
 
     Id bluebirdOnboardingId =
       createInstance(
@@ -420,7 +424,6 @@ public inherited sharing class CheckrSmokeSeed {
       true,
       'Sponsor confirmed, billing still pending.'
     );
-    recalcInstance(bluebirdOnboardingId);
 
     Id northstarRenewalId =
       createInstance(
@@ -442,9 +445,8 @@ public inherited sharing class CheckrSmokeSeed {
       'Yes;No',
       true,
       true,
-      'VP review scheduled.'
+      'Yes'
     );
-    recalcInstance(northstarRenewalId);
 
     Id summitComplianceId =
       createInstance(
@@ -465,7 +467,6 @@ public inherited sharing class CheckrSmokeSeed {
       true,
       'Screening completed with no findings.'
     );
-    recalcInstance(summitComplianceId);
   }
 
   private static Id createInstance(
@@ -512,32 +513,23 @@ public inherited sharing class CheckrSmokeSeed {
     String explanation
   ) {
     List<CKR_ChecklistInstanceItem__c> itemRecords = [
-      SELECT
-        Id,
-        CKR_CheckboxValue__c,
-        CKR_Explanation__c,
-        CKR_ExplanationRequired__c,
-        CKR_Completed__c
+      SELECT Id, CKR_AssigneeUser__c
       FROM CKR_ChecklistInstanceItem__c
       WHERE CKR_ChecklistInstance__c = :instanceId AND CKR_Label__c = :label
       LIMIT 1
     ];
     if (itemRecords.isEmpty()) {
-      throw new SeedException('Missing template item for label: ' + label);
+      throw new SeedException('Missing checklist item for label: ' + label);
     }
 
-    CKR_ChecklistInstanceItem__c itemRecord = itemRecords[0];
-    itemRecord.CKR_CheckboxValue__c = checkboxValue == true;
-    itemRecord.CKR_Explanation__c = explanation;
-    itemRecord.CKR_Completed__c = isComplete(itemRecord);
-    if (itemRecord.CKR_Completed__c) {
-      itemRecord.CKR_CompletedBy__c = UserInfo.getUserId();
-      itemRecord.CKR_CompletedOn__c = System.now();
-    } else {
-      itemRecord.CKR_CompletedBy__c = null;
-      itemRecord.CKR_CompletedOn__c = null;
-    }
-    update itemRecord;
+    CKR_ChecklistInstanceItem__c item = itemRecords[0];
+    CKR_ChecklistItemUpdateRequest request =
+      new CKR_ChecklistItemUpdateRequest();
+    request.checklistItemId = item.Id;
+    request.checkboxValue = checkboxValue;
+    request.explanation = explanation;
+    request.assigneeUserId = item.CKR_AssigneeUser__c;
+    CKR_ChecklistViewerController.updateChecklistItem(request);
   }
 
   private static void addAdHocItem(
@@ -549,91 +541,30 @@ public inherited sharing class CheckrSmokeSeed {
     Boolean completed,
     String explanation
   ) {
-    Decimal nextSortOrder = 1;
-    AggregateResult[] sortResults = [
-      SELECT MAX(CKR_SortOrder__c) maxSort
-      FROM CKR_ChecklistInstanceItem__c
-      WHERE CKR_ChecklistInstance__c = :instanceId
-    ];
-    if (!sortResults.isEmpty() && sortResults[0].get('maxSort') != null) {
-      nextSortOrder = ((Decimal) sortResults[0].get('maxSort')) + 1;
+    CKR_AdHocItemRequest request = new CKR_AdHocItemRequest();
+    request.checklistInstanceId = instanceId;
+    request.label = label;
+    request.explanationInputType = explanationInputType;
+    request.explanationPicklistValues = explanationPicklistValues;
+    request.explanationRequired = explanationRequired;
+    CKR_ChecklistViewerController.addAdHocItem(request);
+    if (completed) {
+      CKR_ChecklistInstanceItem__c item = [
+        SELECT Id
+        FROM CKR_ChecklistInstanceItem__c
+        WHERE CKR_ChecklistInstance__c = :instanceId AND CKR_Label__c = :label
+        LIMIT 1
+      ];
+      CKR_ChecklistItemUpdateRequest answer =
+        new CKR_ChecklistItemUpdateRequest();
+      answer.checklistItemId = item.Id;
+      answer.checkboxValue = true;
+      answer.explanation = explanation;
+      answer.explanationInputType = explanationInputType;
+      answer.explanationPicklistValues = explanationPicklistValues;
+      answer.explanationRequired = explanationRequired;
+      CKR_ChecklistViewerController.updateChecklistItem(answer);
     }
-
-    CKR_ChecklistInstanceItem__c adHocItem =
-      new CKR_ChecklistInstanceItem__c(
-        CKR_ChecklistInstance__c = instanceId,
-        CKR_SourceType__c = 'AdHoc',
-        CKR_LockedFromTemplate__c = false,
-        CKR_Label__c = label,
-        CKR_Required__c = false,
-        CKR_ExplanationRequired__c = explanationRequired,
-        CKR_ExplanationInputType__c =
-          explanationInputType == 'Picklist' ? 'Picklist' : 'Text',
-        CKR_ExplanationPicklistValues__c =
-          explanationInputType == 'Picklist' ? explanationPicklistValues : null,
-        CKR_CheckboxValue__c = completed == true,
-        CKR_Explanation__c = explanation,
-        CKR_Completed__c = completed == true,
-        CKR_SortOrder__c = nextSortOrder
-      );
-    if (adHocItem.CKR_Completed__c) {
-      adHocItem.CKR_CompletedBy__c = UserInfo.getUserId();
-      adHocItem.CKR_CompletedOn__c = System.now();
-    }
-    insert adHocItem;
-  }
-
-  private static void recalcInstance(Id instanceId) {
-    CKR_ChecklistInstance__c instanceRecord = [
-      SELECT Id, CKR_DueDate__c
-      FROM CKR_ChecklistInstance__c
-      WHERE Id = :instanceId
-      LIMIT 1
-    ];
-
-    List<CKR_ChecklistInstanceItem__c> itemRecords = [
-      SELECT CKR_SourceType__c, CKR_Required__c, CKR_Completed__c
-      FROM CKR_ChecklistInstanceItem__c
-      WHERE CKR_ChecklistInstance__c = :instanceId
-    ];
-
-    Integer requiredCount = 0;
-    Integer completedCount = 0;
-    for (CKR_ChecklistInstanceItem__c itemRecord : itemRecords) {
-      if (
-        itemRecord.CKR_SourceType__c == 'Template'
-        && itemRecord.CKR_Required__c == true
-      ) {
-        requiredCount++;
-        if (itemRecord.CKR_Completed__c == true) {
-          completedCount++;
-        }
-      }
-    }
-
-    Boolean isComplete = requiredCount == 0 || completedCount >= requiredCount;
-    Decimal percentComplete =
-      requiredCount == 0
-      ? 100
-      : (((Decimal) completedCount * 100) / requiredCount).setScale(2);
-
-    instanceRecord.CKR_RequiredItemCount__c = requiredCount;
-    instanceRecord.CKR_CompletedRequiredItemCount__c = completedCount;
-    instanceRecord.CKR_IsComplete__c = isComplete;
-    instanceRecord.CKR_PercentComplete__c = percentComplete;
-    instanceRecord.CKR_IsOverdue__c =
-      instanceRecord.CKR_DueDate__c != null
-      && instanceRecord.CKR_DueDate__c < Date.today()
-      && !isComplete;
-    update instanceRecord;
-  }
-
-  private static Boolean isComplete(CKR_ChecklistInstanceItem__c itemRecord) {
-    Boolean valueSatisfied = itemRecord.CKR_CheckboxValue__c == true;
-    Boolean explanationSatisfied =
-      itemRecord.CKR_ExplanationRequired__c != true
-      || !String.isBlank(itemRecord.CKR_Explanation__c);
-    return valueSatisfied && explanationSatisfied;
   }
 
   private static void loadSmokeUsers() {

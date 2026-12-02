@@ -56,12 +56,14 @@ private class CKR_ChecklistGateSelectorTest {
       insert parent;
       CKR_TestDataFactory.TemplateFixture fixture =
         CKR_TestDataFactory.createPublishedAccountTemplate('Gate instances');
-      insert new CKR_ChecklistInstance__c(
-        CKR_ChecklistTemplate__c = fixture.templateId,
-        CKR_ChecklistTemplateVersion__c = fixture.versionId,
-        CKR_ParentRecordId__c = parent.Id,
-        CKR_ParentObjectApiName__c = 'Account',
-        CKR_IsComplete__c = false
+      CKR_TestDataFactory.insertInstanceFixture(
+        new CKR_ChecklistInstance__c(
+          CKR_ChecklistTemplate__c = fixture.templateId,
+          CKR_ChecklistTemplateVersion__c = fixture.versionId,
+          CKR_ParentRecordId__c = parent.Id,
+          CKR_ParentObjectApiName__c = 'Account',
+          CKR_IsComplete__c = false
+        )
       );
       List<CKR_ChecklistInstance__c> instances =
         new CKR_ChecklistGateSelector().selectInstancesByRecordId(

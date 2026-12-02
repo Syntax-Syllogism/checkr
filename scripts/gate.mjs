@@ -7,7 +7,7 @@
  * shim: (1) runs `npm ci` from the committed lockfile when `node_modules` is
  * absent, (2) runs the full local suite with `npm test` (including prettier,
  * afmt, SLDS, markdownlint, Jest in both modes, and metadata/doc/harness checks),
- * (3) runs Salesforce Code Analyzer when installed, and (4) runs the no-org Apex tier with AER, matching CI.
+ * (3) runs Salesforce Code Analyzer when installed, and (4) runs the no-org Apex tier with AER.
  *
  * It must never depend on org connectivity. Real-org checks run through the explicit org evidence harness.
  */

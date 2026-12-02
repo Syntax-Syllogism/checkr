@@ -32,4 +32,18 @@ public interface CKR_IChecklistTemplateVersionSelector {
    * @return the number of items on the version
    */
   Integer countItems(Id versionId);
+
+  /**
+   * Returns configured gate rules for the version being published.
+   * @param versionId the draft version under review
+   * @return gate rules configured on that version
+   */
+  List<CKR_ChecklistGateRule__c> selectGateRules(Id versionId);
+
+  /**
+   * Returns templates with a Published or Historical version.
+   * @param templateIds templates being checked
+   * @return IDs of templates with published history
+   */
+  Set<Id> selectTemplatesWithPublishedHistory(Set<Id> templateIds);
 }

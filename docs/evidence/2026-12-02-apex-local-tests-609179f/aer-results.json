@@ -1,0 +1,927 @@
+{
+  "status": 0,
+  "tests": [
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.getRecordChecklists_mapsInstancesItemsAndPermissions",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "getRecordChecklists_mapsInstancesItemsAndPermissions",
+      "passed": true,
+      "duration": 51430771,
+      "durationMs": 51
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.getRecordChecklists_returnsEmptyForNullRecordId",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "getRecordChecklists_returnsEmptyForNullRecordId",
+      "passed": true,
+      "duration": 767813,
+      "durationMs": 0
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.updateChecklistItem_requiresCheckboxAndExplanationForCompletion",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "updateChecklistItem_requiresCheckboxAndExplanationForCompletion",
+      "passed": true,
+      "duration": 12857689,
+      "durationMs": 12
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.updateChecklistItem_storesPicklistExplanationAsExplanation",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "updateChecklistItem_storesPicklistExplanationAsExplanation",
+      "passed": true,
+      "duration": 4362103,
+      "durationMs": 4
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.updateChecklistItem_rejectsMissingItemId",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "updateChecklistItem_rejectsMissingItemId",
+      "passed": true,
+      "duration": 733721,
+      "durationMs": 0
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.updateChecklistItem_rejectsPermissionDeniedChecklist",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "updateChecklistItem_rejectsPermissionDeniedChecklist",
+      "passed": true,
+      "duration": 2718036,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.addAdHocItem_insertsOptionalItemAndAuditEvent",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "addAdHocItem_insertsOptionalItemAndAuditEvent",
+      "passed": true,
+      "duration": 3312440,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.addAdHocItem_rejectsBlankLabel",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "addAdHocItem_rejectsBlankLabel",
+      "passed": true,
+      "duration": 634723,
+      "durationMs": 0
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.removeAdHocItem_deletesOnlyAdHocItemsAndAudits",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "removeAdHocItem_deletesOnlyAdHocItemsAndAudits",
+      "passed": true,
+      "duration": 6628656,
+      "durationMs": 6
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.removeAdHocItem_rejectsTemplateItems",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "removeAdHocItem_rejectsTemplateItems",
+      "passed": true,
+      "duration": 3632643,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.updateAdHocMetadataAndReopenCompletedItem",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "updateAdHocMetadataAndReopenCompletedItem",
+      "passed": true,
+      "duration": 3952376,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_ChecklistViewerControllerTest.updateAdHocMetadataRejectsBlankLabelWithoutWriting",
+      "className": "CKR_ChecklistViewerControllerTest",
+      "methodName": "updateAdHocMetadataRejectsBlankLabelWithoutWriting",
+      "passed": true,
+      "duration": 2566323,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.invalidFieldsBlockOnlyApplicablePublishedAndHistoricalVersions",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "invalidFieldsBlockOnlyApplicablePublishedAndHistoricalVersions",
+      "passed": true,
+      "duration": 2408343,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.anyFieldValueChange_blocksWhenNoCompleteChecklistExists",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "anyFieldValueChange_blocksWhenNoCompleteChecklistExists",
+      "passed": true,
+      "duration": 16426230,
+      "durationMs": 16
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.anyFieldValueChange_allowsWhenCompleteChecklistExists",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "anyFieldValueChange_allowsWhenCompleteChecklistExists",
+      "passed": true,
+      "duration": 3034730,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.specificFieldValueChange_onlyBlocksForConfiguredValue",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "specificFieldValueChange_onlyBlocksForConfiguredValue",
+      "passed": true,
+      "duration": 4774791,
+      "durationMs": 4
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.permissionBypassAuditsBlockedSave",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "permissionBypassAuditsBlockedSave",
+      "passed": true,
+      "duration": 4053009,
+      "durationMs": 4
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.settingBypassAuditsBlockedSave",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "settingBypassAuditsBlockedSave",
+      "passed": true,
+      "duration": 3734858,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.allowedSaveDoesNotAudit",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "allowedSaveDoesNotAudit",
+      "passed": true,
+      "duration": 3049402,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.bulkBypassAuditsOnly100BlockedRecordsInOneDml",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "bulkBypassAuditsOnly100BlockedRecordsInOneDml",
+      "passed": true,
+      "duration": 72772900,
+      "durationMs": 72
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.auditFailureSurfaces",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "auditFailureSurfaces",
+      "passed": true,
+      "duration": 3757517,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.evaluationFailureIsNotBypassed",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "evaluationFailureIsNotBypassed",
+      "passed": true,
+      "duration": 2681659,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_DefaultChecklistGateServiceTest.cutoverUsesInstanceVersion",
+      "className": "CKR_DefaultChecklistGateServiceTest",
+      "methodName": "cutoverUsesInstanceVersion",
+      "passed": true,
+      "duration": 7433663,
+      "durationMs": 7
+    },
+    {
+      "testName": "CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_allowsReadAccessForReadableParent",
+      "className": "CKR_ChecklistPermissionServiceTest",
+      "methodName": "canUpdateChecklistInstances_allowsReadAccessForReadableParent",
+      "passed": true,
+      "duration": 3298545,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_deniesMissingCustomPermission",
+      "className": "CKR_ChecklistPermissionServiceTest",
+      "methodName": "canUpdateChecklistInstances_deniesMissingCustomPermission",
+      "passed": true,
+      "duration": 2001621,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_allowsGrantedCustomPermission",
+      "className": "CKR_ChecklistPermissionServiceTest",
+      "methodName": "canUpdateChecklistInstances_allowsGrantedCustomPermission",
+      "passed": true,
+      "duration": 1866261,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_requiresEditAccessForEditMode",
+      "className": "CKR_ChecklistPermissionServiceTest",
+      "methodName": "canUpdateChecklistInstances_requiresEditAccessForEditMode",
+      "passed": true,
+      "duration": 1596873,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistPermissionServiceTest.parentAccessLevel_preservesReadAndEditHierarchy",
+      "className": "CKR_ChecklistPermissionServiceTest",
+      "methodName": "parentAccessLevel_preservesReadAndEditHierarchy",
+      "passed": true,
+      "duration": 391582,
+      "durationMs": 0
+    },
+    {
+      "testName": "CKR_ChecklistCreateActionControllerTest.getCreateContext_returnsPublishedTemplates",
+      "className": "CKR_ChecklistCreateActionControllerTest",
+      "methodName": "getCreateContext_returnsPublishedTemplates",
+      "passed": true,
+      "duration": 8108343,
+      "durationMs": 8
+    },
+    {
+      "testName": "CKR_ChecklistCreateActionControllerTest.getCreateContext_returnsEmptyForUnsupportedObject",
+      "className": "CKR_ChecklistCreateActionControllerTest",
+      "methodName": "getCreateContext_returnsEmptyForUnsupportedObject",
+      "passed": true,
+      "duration": 1685885,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistCreateActionControllerTest.createChecklistAction_forwardsTheCompleteRequest",
+      "className": "CKR_ChecklistCreateActionControllerTest",
+      "methodName": "createChecklistAction_forwardsTheCompleteRequest",
+      "passed": true,
+      "duration": 1854246,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistCreateActionControllerTest.createChecklist_blocksDuplicateUniqueKeyWithoutDml",
+      "className": "CKR_ChecklistCreateActionControllerTest",
+      "methodName": "createChecklist_blocksDuplicateUniqueKeyWithoutDml",
+      "passed": true,
+      "duration": 5160755,
+      "durationMs": 5
+    },
+    {
+      "testName": "CKR_DefaultTemplateVersionServiceTest.publishRejectsUnknownFieldAndLocksPublishedTemplateTarget_integrationHappyPath",
+      "className": "CKR_DefaultTemplateVersionServiceTest",
+      "methodName": "publishRejectsUnknownFieldAndLocksPublishedTemplateTarget_integrationHappyPath",
+      "passed": true,
+      "duration": 84950840,
+      "durationMs": 84
+    },
+    {
+      "testName": "CKR_DefaultDmlGatewayTest.nullAndEmptyInputs_areIgnoredWithoutThrowing",
+      "className": "CKR_DefaultDmlGatewayTest",
+      "methodName": "nullAndEmptyInputs_areIgnoredWithoutThrowing",
+      "passed": true,
+      "duration": 1724482,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_completesItem_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_completesItem_integrationHappyPath",
+      "passed": true,
+      "duration": 273988262,
+      "durationMs": 273
+    },
+    {
+      "testName": "CKR_DefaultTemplateVersionServiceTest.publishesAndCutsOver_integrationHappyPath",
+      "className": "CKR_DefaultTemplateVersionServiceTest",
+      "methodName": "publishesAndCutsOver_integrationHappyPath",
+      "passed": true,
+      "duration": 54332194,
+      "durationMs": 54
+    },
+    {
+      "testName": "CKR_DefaultDmlGatewayTest.basicDmlPaths_integrationHappyPath_insertUpdateAndDeleteRecords",
+      "className": "CKR_DefaultDmlGatewayTest",
+      "methodName": "basicDmlPaths_integrationHappyPath_insertUpdateAndDeleteRecords",
+      "passed": true,
+      "duration": 48727459,
+      "durationMs": 48
+    },
+    {
+      "testName": "CKR_DefaultDmlGatewayTest.doInsert_partialSuccessReportsFailuresWhenNotAllOrNone",
+      "className": "CKR_DefaultDmlGatewayTest",
+      "methodName": "doInsert_partialSuccessReportsFailuresWhenNotAllOrNone",
+      "passed": true,
+      "duration": 9358985,
+      "durationMs": 9
+    },
+    {
+      "testName": "CKR_DefaultDmlGatewayTest.doInsert_allOrNoneThrowsOnFailure",
+      "className": "CKR_DefaultDmlGatewayTest",
+      "methodName": "doInsert_allOrNoneThrowsOnFailure",
+      "passed": true,
+      "duration": 6916245,
+      "durationMs": 6
+    },
+    {
+      "testName": "CKR_DefaultTemplateVersionServiceTest.emptyAndMissingVersionRejected_integrationHappyPath",
+      "className": "CKR_DefaultTemplateVersionServiceTest",
+      "methodName": "emptyAndMissingVersionRejected_integrationHappyPath",
+      "passed": true,
+      "duration": 17697784,
+      "durationMs": 17
+    },
+    {
+      "testName": "CKR_DefaultDmlGatewayTest.systemModeGateway_insertsRecords",
+      "className": "CKR_DefaultDmlGatewayTest",
+      "methodName": "systemModeGateway_insertsRecords",
+      "passed": true,
+      "duration": 2719177,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_DefaultDmlGatewayTest.systemModeGateway_partialReturnsPerRowResults",
+      "className": "CKR_DefaultDmlGatewayTest",
+      "methodName": "systemModeGateway_partialReturnsPerRowResults",
+      "passed": true,
+      "duration": 4103474,
+      "durationMs": 4
+    },
+    {
+      "testName": "CKR_DefaultDmlGatewayTest.bothGateways_nullModeRollsBackTheBatch",
+      "className": "CKR_DefaultDmlGatewayTest",
+      "methodName": "bothGateways_nullModeRollsBackTheBatch",
+      "passed": true,
+      "duration": 11934494,
+      "durationMs": 11
+    },
+    {
+      "testName": "CKR_AuditRecordGuardTest.blocksEveryRowWithoutPermission",
+      "className": "CKR_AuditRecordGuardTest",
+      "methodName": "blocksEveryRowWithoutPermission",
+      "passed": true,
+      "duration": 1960818,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_AuditRecordGuardTest.bulkDeleteProtectsOnlyAuditedInstances",
+      "className": "CKR_AuditRecordGuardTest",
+      "methodName": "bulkDeleteProtectsOnlyAuditedInstances",
+      "passed": true,
+      "duration": 23411739,
+      "durationMs": 23
+    },
+    {
+      "testName": "CKR_DefaultTemplateVersionServiceTest.directStatusAndPublishedEditsRejected_integrationHappyPath",
+      "className": "CKR_DefaultTemplateVersionServiceTest",
+      "methodName": "directStatusAndPublishedEditsRejected_integrationHappyPath",
+      "passed": true,
+      "duration": 66661378,
+      "durationMs": 66
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrReadOnly_cannotCompleteItem_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrReadOnly_cannotCompleteItem_integrationHappyPath",
+      "passed": true,
+      "duration": 117311919,
+      "durationMs": 117
+    },
+    {
+      "testName": "CKR_AuditRecordGuardTest.triggersAndSystemInsert_integrationHappyPath",
+      "className": "CKR_AuditRecordGuardTest",
+      "methodName": "triggersAndSystemInsert_integrationHappyPath",
+      "passed": true,
+      "duration": 69689915,
+      "durationMs": 69
+    },
+    {
+      "testName": "CKR_DefaultTemplateVersionServiceTest.pointerFailureRollsBack_integrationHappyPath",
+      "className": "CKR_DefaultTemplateVersionServiceTest",
+      "methodName": "pointerFailureRollsBack_integrationHappyPath",
+      "passed": true,
+      "duration": 53354505,
+      "durationMs": 53
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_cannotInsertAuditEventDirectly_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_cannotInsertAuditEventDirectly_integrationHappyPath",
+      "passed": true,
+      "duration": 43248728,
+      "durationMs": 43
+    },
+    {
+      "testName": "CKR_AuditRecordGuardTest.bulkDeleteProtectsOnlyBypassReferencedParents",
+      "className": "CKR_AuditRecordGuardTest",
+      "methodName": "bulkDeleteProtectsOnlyBypassReferencedParents",
+      "passed": true,
+      "duration": 49546825,
+      "durationMs": 49
+    },
+    {
+      "testName": "CKR_DefaultTemplateVersionServiceTest.reparentingImmutableChildrenRejected_integrationHappyPath",
+      "className": "CKR_DefaultTemplateVersionServiceTest",
+      "methodName": "reparentingImmutableChildrenRejected_integrationHappyPath",
+      "passed": true,
+      "duration": 49398158,
+      "durationMs": 49
+    },
+    {
+      "testName": "CKR_DefaultTemplateVersionServiceTest.publishesThroughMockedPorts",
+      "className": "CKR_DefaultTemplateVersionServiceTest",
+      "methodName": "publishesThroughMockedPorts",
+      "passed": true,
+      "duration": 3423085,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_TestRecordsTest.readsBackFormulaAndReadOnlyFields",
+      "className": "CKR_TestRecordsTest",
+      "methodName": "readsBackFormulaAndReadOnlyFields",
+      "passed": true,
+      "duration": 1955927,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_TestRecordsTest.readsBackTwoLevelRelationships",
+      "className": "CKR_TestRecordsTest",
+      "methodName": "readsBackTwoLevelRelationships",
+      "passed": true,
+      "duration": 3027460,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_TestRecordsTest.rejectsUnknownFieldsAndRelationships",
+      "className": "CKR_TestRecordsTest",
+      "methodName": "rejectsUnknownFieldsAndRelationships",
+      "passed": true,
+      "duration": 1068853,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_TestRecordsTest.fakeIdUsesTheTypeKeyPrefix",
+      "className": "CKR_TestRecordsTest",
+      "methodName": "fakeIdUsesTheTypeKeyPrefix",
+      "passed": true,
+      "duration": 1261985,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistTriggerGatewayTest.insertIsNotGated",
+      "className": "CKR_ChecklistTriggerGatewayTest",
+      "methodName": "insertIsNotGated",
+      "passed": true,
+      "duration": 1800275,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistTriggerGatewayTest.handleBefore_appliesBlockingErrors",
+      "className": "CKR_ChecklistTriggerGatewayTest",
+      "methodName": "handleBefore_appliesBlockingErrors",
+      "passed": true,
+      "duration": 3359006,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_ChecklistTriggerGatewayTest.handleBefore_isNullSafe",
+      "className": "CKR_ChecklistTriggerGatewayTest",
+      "methodName": "handleBefore_isNullSafe",
+      "passed": true,
+      "duration": 1066474,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistTriggerGatewayTest.handleBefore_usesDefaultErrorMessageWhenBlank",
+      "className": "CKR_ChecklistTriggerGatewayTest",
+      "methodName": "handleBefore_usesDefaultErrorMessageWhenBlank",
+      "passed": true,
+      "duration": 1729755,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.supportedObjectSelector_returnsConfiguredAccount",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "supportedObjectSelector_returnsConfiguredAccount",
+      "passed": true,
+      "duration": 4794506,
+      "durationMs": 4
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.defaultGateService_handlesSupportedAndUnsupportedObjects",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "defaultGateService_handlesSupportedAndUnsupportedObjects",
+      "passed": true,
+      "duration": 10053000,
+      "durationMs": 10
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.defaultGateService_handlesEmptyAndBlankRequests",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "defaultGateService_handlesEmptyAndBlankRequests",
+      "passed": true,
+      "duration": 2373951,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.auditService_writesThroughSystemDmlGateway",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "auditService_writesThroughSystemDmlGateway",
+      "passed": true,
+      "duration": 3322219,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.gateResultBlocked_buildsExpectedResult",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "gateResultBlocked_buildsExpectedResult",
+      "passed": true,
+      "duration": 1499933,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.requestAndResultDtos_initializeAsExpected",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "requestAndResultDtos_initializeAsExpected",
+      "passed": true,
+      "duration": 2134081,
+      "durationMs": 2
+    },
+    {
+      "testName": "CKR_AuditRecordGuardTest.referencedGateRuleDeletion_integrationHappyPath",
+      "className": "CKR_AuditRecordGuardTest",
+      "methodName": "referencedGateRuleDeletion_integrationHappyPath",
+      "passed": true,
+      "duration": 60962658,
+      "durationMs": 60
+    },
+    {
+      "testName": "CKR_AppFactoryTest.resolvesEveryProductionPort",
+      "className": "CKR_AppFactoryTest",
+      "methodName": "resolvesEveryProductionPort",
+      "passed": true,
+      "duration": 3351056,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_AppFactoryTest.resolvesExpectedDefaultImplementations",
+      "className": "CKR_AppFactoryTest",
+      "methodName": "resolvesExpectedDefaultImplementations",
+      "passed": true,
+      "duration": 1091503,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_AppFactoryTest.rejectsUnregisteredPorts",
+      "className": "CKR_AppFactoryTest",
+      "methodName": "rejectsUnregisteredPorts",
+      "passed": true,
+      "duration": 879076,
+      "durationMs": 0
+    },
+    {
+      "testName": "CKR_AppFactoryTest.mocksOverrideDefaultsUntilCleared",
+      "className": "CKR_AppFactoryTest",
+      "methodName": "mocksOverrideDefaultsUntilCleared",
+      "passed": true,
+      "duration": 1060288,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_GateBypassTest.noSwitchReturnsNull",
+      "className": "CKR_GateBypassTest",
+      "methodName": "noSwitchReturnsNull",
+      "passed": true,
+      "duration": 6184630,
+      "durationMs": 6
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.viewerAndInstanceService_returnStarterResponses",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "viewerAndInstanceService_returnStarterResponses",
+      "passed": true,
+      "duration": 40719942,
+      "durationMs": 40
+    },
+    {
+      "testName": "CKR_GateBypassTest.hierarchySettingIsCached_integrationHappyPath",
+      "className": "CKR_GateBypassTest",
+      "methodName": "hierarchySettingIsCached_integrationHappyPath",
+      "passed": true,
+      "duration": 17279555,
+      "durationMs": 17
+    },
+    {
+      "testName": "CKR_ChecklistSupportServicesTest.supportedObjectSelector_handlesEmptyInput",
+      "className": "CKR_ChecklistSupportServicesTest",
+      "methodName": "supportedObjectSelector_handlesEmptyInput",
+      "passed": true,
+      "duration": 1297566,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_GateBypassTest.profileAndUserOverrideOrg_integrationHappyPath",
+      "className": "CKR_GateBypassTest",
+      "methodName": "profileAndUserOverrideOrg_integrationHappyPath",
+      "passed": true,
+      "duration": 39164215,
+      "durationMs": 39
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_createsChecklistInstance_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_createsChecklistInstance_integrationHappyPath",
+      "passed": true,
+      "duration": 167861152,
+      "durationMs": 167
+    },
+    {
+      "testName": "CKR_TemplateVersionLifecycleServiceTest.bulkManualPublicationsAreRejected",
+      "className": "CKR_TemplateVersionLifecycleServiceTest",
+      "methodName": "bulkManualPublicationsAreRejected",
+      "passed": true,
+      "duration": 27291582,
+      "durationMs": 27
+    },
+    {
+      "testName": "CKR_TemplateVersionLifecycleServiceTest.historicalCannotBeReopenedOrEdited",
+      "className": "CKR_TemplateVersionLifecycleServiceTest",
+      "methodName": "historicalCannotBeReopenedOrEdited",
+      "passed": true,
+      "duration": 1988106,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_TemplateVersionLifecycleServiceTest.draftEditsRemainAllowed",
+      "className": "CKR_TemplateVersionLifecycleServiceTest",
+      "methodName": "draftEditsRemainAllowed",
+      "passed": true,
+      "duration": 988994,
+      "durationMs": 0
+    },
+    {
+      "testName": "CKR_ChecklistGateSelectorTest.historicalAndPublishedRules_integrationHappyPath",
+      "className": "CKR_ChecklistGateSelectorTest",
+      "methodName": "historicalAndPublishedRules_integrationHappyPath",
+      "passed": true,
+      "duration": 122989116,
+      "durationMs": 122
+    },
+    {
+      "testName": "CKR_ChecklistTriggerHandlersTest.items_protectSnapshotFieldsAndRequireMaintenanceForDelete",
+      "className": "CKR_ChecklistTriggerHandlersTest",
+      "methodName": "items_protectSnapshotFieldsAndRequireMaintenanceForDelete",
+      "passed": true,
+      "duration": 8746876,
+      "durationMs": 8
+    },
+    {
+      "testName": "CKR_ChecklistTriggerHandlersTest.versions_saveRunsLifecycleAndDeleteRunsBothGuards",
+      "className": "CKR_ChecklistTriggerHandlersTest",
+      "methodName": "versions_saveRunsLifecycleAndDeleteRunsBothGuards",
+      "passed": true,
+      "duration": 3669924,
+      "durationMs": 3
+    },
+    {
+      "testName": "CKR_TemplateVersionPublishControllerTest.delegatesToPublishService",
+      "className": "CKR_TemplateVersionPublishControllerTest",
+      "methodName": "delegatesToPublishService",
+      "passed": true,
+      "duration": 1826496,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_TemplateVersionPublishControllerTest.surfacesPublishRejection",
+      "className": "CKR_TemplateVersionPublishControllerTest",
+      "methodName": "surfacesPublishRejection",
+      "passed": true,
+      "duration": 1461155,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistCreateContextSelectorTest.selectAvailableTemplatesForObject_integrationHappyPath_returnsMatchingPublishedTemplates",
+      "className": "CKR_ChecklistCreateContextSelectorTest",
+      "methodName": "selectAvailableTemplatesForObject_integrationHappyPath_returnsMatchingPublishedTemplates",
+      "passed": true,
+      "duration": 77906150,
+      "durationMs": 77
+    },
+    {
+      "testName": "CKR_ChecklistGateSelectorTest.allInstances_integrationHappyPath",
+      "className": "CKR_ChecklistGateSelectorTest",
+      "methodName": "allInstances_integrationHappyPath",
+      "passed": true,
+      "duration": 55921211,
+      "durationMs": 55
+    },
+    {
+      "testName": "CKR_ChecklistGateSelectorTest.blankInputs",
+      "className": "CKR_ChecklistGateSelectorTest",
+      "methodName": "blankInputs",
+      "passed": true,
+      "duration": 1408367,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistCreateContextSelectorTest.selectAvailableTemplatesForObject_blankObjectApiName_returnsEmptyList",
+      "className": "CKR_ChecklistCreateContextSelectorTest",
+      "methodName": "selectAvailableTemplatesForObject_blankObjectApiName_returnsEmptyList",
+      "passed": true,
+      "duration": 32809731,
+      "durationMs": 32
+    },
+    {
+      "testName": "CKR_TestDataFactoryTest.unsetInstanceCheckboxesAreFalseBeforeInsert",
+      "className": "CKR_TestDataFactoryTest",
+      "methodName": "unsetInstanceCheckboxesAreFalseBeforeInsert",
+      "passed": true,
+      "duration": 1008081,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_snapshotsItemAssigneeAndExplanationMetadata",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_snapshotsItemAssigneeAndExplanationMetadata",
+      "passed": true,
+      "duration": 16375137,
+      "durationMs": 16
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksDuplicateByParentAndTemplate",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_blocksDuplicateByParentAndTemplate",
+      "passed": true,
+      "duration": 7874205,
+      "durationMs": 7
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_returnsValidationMessagesBeforeSelectors",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_returnsValidationMessagesBeforeSelectors",
+      "passed": true,
+      "duration": 1257416,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksUnpublishedTemplateVersion",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_blocksUnpublishedTemplateVersion",
+      "passed": true,
+      "duration": 6753075,
+      "durationMs": 6
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksInactiveTemplate",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_blocksInactiveTemplate",
+      "passed": true,
+      "duration": 7653245,
+      "durationMs": 7
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksWrongParentObject",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_blocksWrongParentObject",
+      "passed": true,
+      "duration": 7013352,
+      "durationMs": 7
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_marksZeroRequiredItemsComplete",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_marksZeroRequiredItemsComplete",
+      "passed": true,
+      "duration": 8721570,
+      "durationMs": 8
+    },
+    {
+      "testName": "CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_rejectsUnsupportedAndInaccessibleParents",
+      "className": "CKR_DefaultChecklistInstanceServiceTest",
+      "methodName": "createFromTemplate_rejectsUnsupportedAndInaccessibleParents",
+      "passed": true,
+      "duration": 5543445,
+      "durationMs": 5
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_addsEditsButCannotRemoveAuditedAdHocItem_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_addsEditsButCannotRemoveAuditedAdHocItem_integrationHappyPath",
+      "passed": true,
+      "duration": 213611483,
+      "durationMs": 213
+    },
+    {
+      "testName": "CKR_ChecklistCreateActionIT.createChecklist_createsInstanceAndTemplateItems_integrationHappyPath",
+      "className": "CKR_ChecklistCreateActionIT",
+      "methodName": "createChecklist_createsInstanceAndTemplateItems_integrationHappyPath",
+      "passed": true,
+      "duration": 178209542,
+      "durationMs": 178
+    },
+    {
+      "testName": "CKR_ChecklistViewerIT.updateChecklistItem_rollsUpParentCompletion_integrationHappyPath",
+      "className": "CKR_ChecklistViewerIT",
+      "methodName": "updateChecklistItem_rollsUpParentCompletion_integrationHappyPath",
+      "passed": true,
+      "duration": 249424755,
+      "durationMs": 249
+    },
+    {
+      "testName": "CKR_ChecklistViewerSelectorTest.selectInstancesByParentRecordId_integrationHappyPath_returnsInstancesForTheParent",
+      "className": "CKR_ChecklistViewerSelectorTest",
+      "methodName": "selectInstancesByParentRecordId_integrationHappyPath_returnsInstancesForTheParent",
+      "passed": true,
+      "duration": 76497047,
+      "durationMs": 76
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_completingItem_rollsUpInstanceStatus_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_completingItem_rollsUpInstanceStatus_integrationHappyPath",
+      "passed": true,
+      "duration": 204302433,
+      "durationMs": 204
+    },
+    {
+      "testName": "CKR_ChecklistViewerIT.addAdHocItem_createsOptionalUnlockedItem_integrationHappyPath",
+      "className": "CKR_ChecklistViewerIT",
+      "methodName": "addAdHocItem_createsOptionalUnlockedItem_integrationHappyPath",
+      "passed": true,
+      "duration": 93576750,
+      "durationMs": 93
+    },
+    {
+      "testName": "CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_integrationHappyPath_returnsItemsInSortOrder",
+      "className": "CKR_ChecklistViewerSelectorTest",
+      "methodName": "selectItemsByChecklistInstanceIds_integrationHappyPath_returnsItemsInSortOrder",
+      "passed": true,
+      "duration": 80514044,
+      "durationMs": 80
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_cannotForgeItemGateFields_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_cannotForgeItemGateFields_integrationHappyPath",
+      "passed": true,
+      "duration": 76194110,
+      "durationMs": 76
+    },
+    {
+      "testName": "CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_equalSortOrder_keepsInsertionOrder",
+      "className": "CKR_ChecklistViewerSelectorTest",
+      "methodName": "selectItemsByChecklistInstanceIds_equalSortOrder_keepsInsertionOrder",
+      "passed": true,
+      "duration": 64853055,
+      "durationMs": 64
+    },
+    {
+      "testName": "CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_blankInput_returnsEmptyList",
+      "className": "CKR_ChecklistViewerSelectorTest",
+      "methodName": "selectItemsByChecklistInstanceIds_blankInput_returnsEmptyList",
+      "passed": true,
+      "duration": 1185888,
+      "durationMs": 1
+    },
+    {
+      "testName": "CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_completingItemDoesNotReorder",
+      "className": "CKR_ChecklistViewerSelectorTest",
+      "methodName": "selectItemsByChecklistInstanceIds_completingItemDoesNotReorder",
+      "passed": true,
+      "duration": 155963796,
+      "durationMs": 155
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_cannotRewriteSnapshotsOrDeleteRequiredItems_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_cannotRewriteSnapshotsOrDeleteRequiredItems_integrationHappyPath",
+      "passed": true,
+      "duration": 84994089,
+      "durationMs": 84
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_cannotSetIsCompleteDirectly_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_cannotSetIsCompleteDirectly_integrationHappyPath",
+      "passed": true,
+      "duration": 180930393,
+      "durationMs": 180
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_dueDateEditImmediatelyChangesOverdue_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_dueDateEditImmediatelyChangesOverdue_integrationHappyPath",
+      "passed": true,
+      "duration": 73235474,
+      "durationMs": 73
+    },
+    {
+      "testName": "CKR_UserModeIT.ckrUser_canReadEverySelectorField_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "ckrUser_canReadEverySelectorField_integrationHappyPath",
+      "passed": true,
+      "duration": 42601866,
+      "durationMs": 42
+    },
+    {
+      "testName": "CKR_UserModeIT.secondEditorPreservesCompletionUntilReopened_integrationHappyPath",
+      "className": "CKR_UserModeIT",
+      "methodName": "secondEditorPreservesCompletionUntilReopened_integrationHappyPath",
+      "passed": true,
+      "duration": 205193799,
+      "durationMs": 205
+    }
+  ],
+  "stdout": "PASS CKR_ChecklistViewerControllerTest.getRecordChecklists_mapsInstancesItemsAndPermissions\nPASS CKR_ChecklistViewerControllerTest.getRecordChecklists_returnsEmptyForNullRecordId\nPASS CKR_ChecklistViewerControllerTest.updateChecklistItem_requiresCheckboxAndExplanationForCompletion\nPASS CKR_ChecklistViewerControllerTest.updateChecklistItem_storesPicklistExplanationAsExplanation\nPASS CKR_ChecklistViewerControllerTest.updateChecklistItem_rejectsMissingItemId\nPASS CKR_ChecklistViewerControllerTest.updateChecklistItem_rejectsPermissionDeniedChecklist\nPASS CKR_ChecklistViewerControllerTest.addAdHocItem_insertsOptionalItemAndAuditEvent\nPASS CKR_ChecklistViewerControllerTest.addAdHocItem_rejectsBlankLabel\nPASS CKR_ChecklistViewerControllerTest.removeAdHocItem_deletesOnlyAdHocItemsAndAudits\nPASS CKR_ChecklistViewerControllerTest.removeAdHocItem_rejectsTemplateItems\nPASS CKR_ChecklistViewerControllerTest.updateAdHocMetadataAndReopenCompletedItem\nPASS CKR_ChecklistViewerControllerTest.updateAdHocMetadataRejectsBlankLabelWithoutWriting\nPASS CKR_DefaultChecklistGateServiceTest.invalidFieldsBlockOnlyApplicablePublishedAndHistoricalVersions\nPASS CKR_DefaultChecklistGateServiceTest.anyFieldValueChange_blocksWhenNoCompleteChecklistExists\nPASS CKR_DefaultChecklistGateServiceTest.anyFieldValueChange_allowsWhenCompleteChecklistExists\nPASS CKR_DefaultChecklistGateServiceTest.specificFieldValueChange_onlyBlocksForConfiguredValue\nPASS CKR_DefaultChecklistGateServiceTest.permissionBypassAuditsBlockedSave\nPASS CKR_DefaultChecklistGateServiceTest.settingBypassAuditsBlockedSave\nPASS CKR_DefaultChecklistGateServiceTest.allowedSaveDoesNotAudit\nPASS CKR_DefaultChecklistGateServiceTest.bulkBypassAuditsOnly100BlockedRecordsInOneDml\nPASS CKR_DefaultChecklistGateServiceTest.auditFailureSurfaces\nPASS CKR_DefaultChecklistGateServiceTest.evaluationFailureIsNotBypassed\nPASS CKR_DefaultChecklistGateServiceTest.cutoverUsesInstanceVersion\nPASS CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_allowsReadAccessForReadableParent\nPASS CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_deniesMissingCustomPermission\nPASS CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_allowsGrantedCustomPermission\nPASS CKR_ChecklistPermissionServiceTest.canUpdateChecklistInstances_requiresEditAccessForEditMode\nPASS CKR_ChecklistPermissionServiceTest.parentAccessLevel_preservesReadAndEditHierarchy\nPASS CKR_ChecklistCreateActionControllerTest.getCreateContext_returnsPublishedTemplates\nPASS CKR_ChecklistCreateActionControllerTest.getCreateContext_returnsEmptyForUnsupportedObject\nPASS CKR_ChecklistCreateActionControllerTest.createChecklistAction_forwardsTheCompleteRequest\nPASS CKR_ChecklistCreateActionControllerTest.createChecklist_blocksDuplicateUniqueKeyWithoutDml\nPASS CKR_DefaultTemplateVersionServiceTest.publishRejectsUnknownFieldAndLocksPublishedTemplateTarget_integrationHappyPath\nPASS CKR_DefaultDmlGatewayTest.nullAndEmptyInputs_areIgnoredWithoutThrowing\nPASS CKR_UserModeIT.ckrUser_completesItem_integrationHappyPath\nPASS CKR_DefaultTemplateVersionServiceTest.publishesAndCutsOver_integrationHappyPath\nPASS CKR_DefaultDmlGatewayTest.basicDmlPaths_integrationHappyPath_insertUpdateAndDeleteRecords\nPASS CKR_DefaultDmlGatewayTest.doInsert_partialSuccessReportsFailuresWhenNotAllOrNone\nPASS CKR_DefaultDmlGatewayTest.doInsert_allOrNoneThrowsOnFailure\nPASS CKR_DefaultTemplateVersionServiceTest.emptyAndMissingVersionRejected_integrationHappyPath\nPASS CKR_DefaultDmlGatewayTest.systemModeGateway_insertsRecords\nPASS CKR_DefaultDmlGatewayTest.systemModeGateway_partialReturnsPerRowResults\nPASS CKR_DefaultDmlGatewayTest.bothGateways_nullModeRollsBackTheBatch\nPASS CKR_AuditRecordGuardTest.blocksEveryRowWithoutPermission\nPASS CKR_AuditRecordGuardTest.bulkDeleteProtectsOnlyAuditedInstances\nPASS CKR_DefaultTemplateVersionServiceTest.directStatusAndPublishedEditsRejected_integrationHappyPath\nPASS CKR_UserModeIT.ckrReadOnly_cannotCompleteItem_integrationHappyPath\nPASS CKR_AuditRecordGuardTest.triggersAndSystemInsert_integrationHappyPath\nPASS CKR_DefaultTemplateVersionServiceTest.pointerFailureRollsBack_integrationHappyPath\nPASS CKR_UserModeIT.ckrUser_cannotInsertAuditEventDirectly_integrationHappyPath\nPASS CKR_AuditRecordGuardTest.bulkDeleteProtectsOnlyBypassReferencedParents\nPASS CKR_DefaultTemplateVersionServiceTest.reparentingImmutableChildrenRejected_integrationHappyPath\nPASS CKR_DefaultTemplateVersionServiceTest.publishesThroughMockedPorts\nPASS CKR_TestRecordsTest.readsBackFormulaAndReadOnlyFields\nPASS CKR_TestRecordsTest.readsBackTwoLevelRelationships\nPASS CKR_TestRecordsTest.rejectsUnknownFieldsAndRelationships\nPASS CKR_TestRecordsTest.fakeIdUsesTheTypeKeyPrefix\nPASS CKR_ChecklistTriggerGatewayTest.insertIsNotGated\nPASS CKR_ChecklistTriggerGatewayTest.handleBefore_appliesBlockingErrors\nPASS CKR_ChecklistTriggerGatewayTest.handleBefore_isNullSafe\nPASS CKR_ChecklistTriggerGatewayTest.handleBefore_usesDefaultErrorMessageWhenBlank\nPASS CKR_ChecklistSupportServicesTest.supportedObjectSelector_returnsConfiguredAccount\nPASS CKR_ChecklistSupportServicesTest.defaultGateService_handlesSupportedAndUnsupportedObjects\nPASS CKR_ChecklistSupportServicesTest.defaultGateService_handlesEmptyAndBlankRequests\nPASS CKR_ChecklistSupportServicesTest.auditService_writesThroughSystemDmlGateway\nPASS CKR_ChecklistSupportServicesTest.gateResultBlocked_buildsExpectedResult\nPASS CKR_ChecklistSupportServicesTest.requestAndResultDtos_initializeAsExpected\nPASS CKR_AuditRecordGuardTest.referencedGateRuleDeletion_integrationHappyPath\nPASS CKR_AppFactoryTest.resolvesEveryProductionPort\nPASS CKR_AppFactoryTest.resolvesExpectedDefaultImplementations\nPASS CKR_AppFactoryTest.rejectsUnregisteredPorts\nPASS CKR_AppFactoryTest.mocksOverrideDefaultsUntilCleared\nPASS CKR_GateBypassTest.noSwitchReturnsNull\nPASS CKR_ChecklistSupportServicesTest.viewerAndInstanceService_returnStarterResponses\nPASS CKR_GateBypassTest.hierarchySettingIsCached_integrationHappyPath\nPASS CKR_ChecklistSupportServicesTest.supportedObjectSelector_handlesEmptyInput\nPASS CKR_GateBypassTest.profileAndUserOverrideOrg_integrationHappyPath\nPASS CKR_UserModeIT.ckrUser_createsChecklistInstance_integrationHappyPath\nPASS CKR_TemplateVersionLifecycleServiceTest.bulkManualPublicationsAreRejected\nPASS CKR_TemplateVersionLifecycleServiceTest.historicalCannotBeReopenedOrEdited\nPASS CKR_TemplateVersionLifecycleServiceTest.draftEditsRemainAllowed\nPASS CKR_ChecklistGateSelectorTest.historicalAndPublishedRules_integrationHappyPath\nPASS CKR_ChecklistTriggerHandlersTest.items_protectSnapshotFieldsAndRequireMaintenanceForDelete\nPASS CKR_ChecklistTriggerHandlersTest.versions_saveRunsLifecycleAndDeleteRunsBothGuards\nPASS CKR_TemplateVersionPublishControllerTest.delegatesToPublishService\nPASS CKR_TemplateVersionPublishControllerTest.surfacesPublishRejection\nPASS CKR_ChecklistCreateContextSelectorTest.selectAvailableTemplatesForObject_integrationHappyPath_returnsMatchingPublishedTemplates\nPASS CKR_ChecklistGateSelectorTest.allInstances_integrationHappyPath\nPASS CKR_ChecklistGateSelectorTest.blankInputs\nPASS CKR_ChecklistCreateContextSelectorTest.selectAvailableTemplatesForObject_blankObjectApiName_returnsEmptyList\nPASS CKR_TestDataFactoryTest.unsetInstanceCheckboxesAreFalseBeforeInsert\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_snapshotsItemAssigneeAndExplanationMetadata\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksDuplicateByParentAndTemplate\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_returnsValidationMessagesBeforeSelectors\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksUnpublishedTemplateVersion\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksInactiveTemplate\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_blocksWrongParentObject\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_marksZeroRequiredItemsComplete\nPASS CKR_DefaultChecklistInstanceServiceTest.createFromTemplate_rejectsUnsupportedAndInaccessibleParents\nPASS CKR_UserModeIT.ckrUser_addsEditsButCannotRemoveAuditedAdHocItem_integrationHappyPath\nPASS CKR_ChecklistCreateActionIT.createChecklist_createsInstanceAndTemplateItems_integrationHappyPath\nPASS CKR_ChecklistViewerIT.updateChecklistItem_rollsUpParentCompletion_integrationHappyPath\nPASS CKR_ChecklistViewerSelectorTest.selectInstancesByParentRecordId_integrationHappyPath_returnsInstancesForTheParent\nPASS CKR_UserModeIT.ckrUser_completingItem_rollsUpInstanceStatus_integrationHappyPath\nPASS CKR_ChecklistViewerIT.addAdHocItem_createsOptionalUnlockedItem_integrationHappyPath\nPASS CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_integrationHappyPath_returnsItemsInSortOrder\nPASS CKR_UserModeIT.ckrUser_cannotForgeItemGateFields_integrationHappyPath\nPASS CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_equalSortOrder_keepsInsertionOrder\nPASS CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_blankInput_returnsEmptyList\nPASS CKR_ChecklistViewerSelectorTest.selectItemsByChecklistInstanceIds_completingItemDoesNotReorder\nPASS CKR_UserModeIT.ckrUser_cannotRewriteSnapshotsOrDeleteRequiredItems_integrationHappyPath\nPASS CKR_UserModeIT.ckrUser_cannotSetIsCompleteDirectly_integrationHappyPath\nPASS CKR_UserModeIT.ckrUser_dueDateEditImmediatelyChangesOverdue_integrationHappyPath\nPASS CKR_UserModeIT.ckrUser_canReadEverySelectorField_integrationHappyPath\nPASS CKR_UserModeIT.secondEditorPreservesCompletionUntilReopened_integrationHappyPath\n\nRan 115 tests: 115 passed, 0 failed\n",
+  "stderr": "startup: type checking classes...\nstartup: initializing storage...\n\nA new version of aer is available: v1.6.30 (current: v1.6.23)\nRun `aer upgrade` to install the latest version.\n"
+}

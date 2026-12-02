@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createSfJson, createSfJsonAsync } from "./lib/sf.mjs";
@@ -8,6 +9,7 @@ import { createApex } from "./lib/apex.mjs";
 import { runAer as executeAer } from "./lib/aer.mjs";
 import { ensureAdminPermset } from "./lib/permsets.mjs";
 import { createIdentities } from "./lib/identities.mjs";
+import { acquireOrgLock, OrgLockError } from "./lib/org-lock.mjs";
 import {
   updateCatalog,
   createRedactor,
@@ -85,6 +87,7 @@ export async function runHarness(
     runAer = executeAer,
     root = fileURLToPath(new URL("../../", import.meta.url)),
     evidenceRoot = join(root, "docs/evidence"),
+    lockDirectory = join(tmpdir(), "checkr-evidence"),
     git = (args) =>
       execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim(),
     log = console.log,
@@ -112,6 +115,7 @@ export async function runHarness(
   const artifacts = [];
   const startedAt = new Date().toISOString();
   let created = false;
+  let releaseOrgLock;
   let orgInfo = {
     edition: null,
     instanceUrl: null,
@@ -145,6 +149,13 @@ export async function runHarness(
       const organization = apex.soql(
         "SELECT Id, OrganizationType, IsSandbox FROM Organization"
       )[0];
+      releaseOrgLock = acquireOrgLock({
+        directory: lockDirectory,
+        orgId: organization.Id,
+        org,
+        scenarios: selected.map((scenario) => scenario.name),
+        log
+      });
       orgInfo = {
         ...orgInfo,
         edition: organization.OrganizationType,
@@ -191,6 +202,7 @@ export async function runHarness(
       }
       orgInfo.id = organization.Id;
     } catch (error) {
+      if (error instanceof OrgLockError) throw error;
       initError = error;
     }
 
@@ -312,20 +324,24 @@ export async function runHarness(
       summary.finishedAt = new Date().toISOString();
     }
   } finally {
-    if (created && !options.keep) {
-      try {
-        sf(["org", "delete", "scratch", "--target-org", org, "--no-prompt"]);
-      } catch (error) {
-        for (const summary of summaries) {
-          summary.outcome = "error";
-          summary.checks.push({
-            name: "Scratch org cleanup",
-            outcome: "failed",
-            detail: error.message
-          });
+    try {
+      if (created && !options.keep) {
+        try {
+          sf(["org", "delete", "scratch", "--target-org", org, "--no-prompt"]);
+        } catch (error) {
+          for (const summary of summaries) {
+            summary.outcome = "error";
+            summary.checks.push({
+              name: "Scratch org cleanup",
+              outcome: "failed",
+              detail: error.message
+            });
+          }
+          log(`Scratch org cleanup failed; alias: ${org}`);
         }
-        log(`Scratch org cleanup failed; alias: ${org}`);
       }
+    } finally {
+      releaseOrgLock?.();
     }
   }
   if (created && options.keep) log(`Kept scratch org alias: ${org}`);

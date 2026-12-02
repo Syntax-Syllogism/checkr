@@ -7,8 +7,6 @@ private class CKR_DefaultChecklistInstanceServiceTest {
   private static final Id VERSION_ID =
     CKR_TestRecords.fakeId(CKR_ChecklistTemplateVersion__c.SObjectType, 1);
 
-  private static CKR_Mocks.MethodRecorder itemDml;
-
   @IsTest
   static void createFromTemplate_snapshotsItemAssigneeAndExplanationMetadata() {
     CKR_ChecklistTemplateItem__c templateItem = templateItem();
@@ -20,7 +18,6 @@ private class CKR_DefaultChecklistInstanceServiceTest {
     try {
       CKR_ChecklistInstanceCreateRequest request = validRequest();
       Integer queriesBefore = Limits.getQueries();
-      Integer dmlBefore = Limits.getDmlStatements();
 
       CKR_ChecklistInstanceCreateResult result =
         new CKR_DefaultChecklistInstanceService().createFromTemplate(request);
@@ -30,24 +27,14 @@ private class CKR_DefaultChecklistInstanceServiceTest {
           Limits.getQueries(),
           'Stubbed selectors should keep the unit test off the database.'
         );
-      System.Assert.areEqual(
-          dmlBefore,
-          Limits.getDmlStatements(),
-          'Stubbed DML should keep the unit test off the database.'
-        );
       System.Assert.isTrue(
           result.success,
           'Published templates should create instances.'
         );
       System.Assert.areEqual(
-          1,
+          2,
           dml.callCount('doInsert'),
-          'The service should insert the instance in user mode.'
-        );
-      System.Assert.areEqual(
-          1,
-          itemDml.callCount('doInsert'),
-          'The service should insert template items in system mode.'
+          'Both snapshots use system-mode inserts.'
         );
       System.Assert.areEqual(
           CKR_DmlMode.ALL_OR_NONE,
@@ -56,7 +43,7 @@ private class CKR_DefaultChecklistInstanceServiceTest {
         );
       System.Assert.areEqual(
           CKR_DmlMode.ALL_OR_NONE,
-          itemDml.argumentsAt('doInsert', 0)[1],
+          dml.argumentsAt('doInsert', 1)[1],
           'Item inserts should be all-or-none.'
         );
       CKR_ChecklistInstance__c inserted =
@@ -71,8 +58,7 @@ private class CKR_DefaultChecklistInstanceServiceTest {
           'The unique key should no longer include an assignee segment.'
         );
 
-      List<SObject> items =
-        (List<SObject>) itemDml.argumentsAt('doInsert', 0)[0];
+      List<SObject> items = (List<SObject>) dml.argumentsAt('doInsert', 1)[0];
       System.Assert.areEqual(
           1,
           items.size(),
@@ -241,7 +227,7 @@ private class CKR_DefaultChecklistInstanceServiceTest {
           'Templates should only create instances for their configured parent object.'
         );
       System.Assert.areEqual(
-          'The selected checklist template does not support the requested parent object.',
+          'The parent record does not match the requested object.',
           result.messages[0],
           'Wrong-object requests should return the expected message.'
         );
@@ -257,12 +243,6 @@ private class CKR_DefaultChecklistInstanceServiceTest {
     optionalItem.CKR_Required__c = false;
     installSelector(selector(templateVersion(), optionalItem));
     CKR_Mocks.MethodRecorder dml = installDml();
-    CKR_Mocks.MethodRecorder systemDml = new CKR_Mocks.MethodRecorder();
-    CKR_AppFactory.setMock(
-      CKR_ISystemDmlGateway.class,
-      CKR_Mocks.stub(CKR_ISystemDmlGateway.class, systemDml)
-    );
-
     try {
       CKR_ChecklistInstanceCreateRequest request = validRequest();
       request.dueDate = Date.today().addDays(-1);
@@ -278,26 +258,14 @@ private class CKR_DefaultChecklistInstanceServiceTest {
           result.success,
           'Templates with no required items should still create instances.'
         );
-      System.Assert.isFalse(
-          inserted.CKR_IsComplete__c == true,
-          'The user-mode insert must not carry the derived complete flag.'
-        );
-      CKR_ChecklistInstance__c completed =
-        (CKR_ChecklistInstance__c) (
-          (List<SObject>) systemDml.argumentsAt('doUpdate', 0)[0]
-        )[0];
       System.Assert.isTrue(
-          completed.CKR_IsComplete__c,
-          'Instances with no required items should start complete, set in system mode.'
+          inserted.CKR_IsComplete__c,
+          'Instances with no required items should start complete.'
         );
       System.Assert.areEqual(
           100,
           inserted.CKR_PercentComplete__c,
           'Instances with no required items should start at 100 percent.'
-        );
-      System.Assert.isFalse(
-          inserted.CKR_IsOverdue__c,
-          'Complete instances should not be marked overdue even when due date is past.'
         );
     } finally {
       CKR_AppFactory.clearMocks();
@@ -329,15 +297,74 @@ private class CKR_DefaultChecklistInstanceServiceTest {
     CKR_Mocks.MethodRecorder dml =
       new CKR_Mocks.MethodRecorder().assignsIds('doInsert');
     CKR_AppFactory.setMock(
-      CKR_IDmlGateway.class,
-      CKR_Mocks.stub(CKR_IDmlGateway.class, dml)
-    );
-    itemDml = new CKR_Mocks.MethodRecorder().assignsIds('doInsert');
-    CKR_AppFactory.setMock(
       CKR_ISystemDmlGateway.class,
-      CKR_Mocks.stub(CKR_ISystemDmlGateway.class, itemDml)
+      CKR_Mocks.stub(CKR_ISystemDmlGateway.class, dml)
+    );
+    installParentAccess(
+      new Map<Id, CKR_ParentAccess>{
+        validRequest().parentRecordId => new CKR_ParentAccess(
+          CKR_ParentAccessLevel.EDIT
+        )
+      }
+    );
+    installSupportedObjects(
+      new Map<String, CKR_SupportedObjectConfig>{
+        'Account' => new CKR_SupportedObjectConfig()
+      }
     );
     return dml;
+  }
+
+  @IsTest
+  static void createFromTemplate_rejectsUnsupportedAndInaccessibleParents() {
+    installDml();
+    installSupportedObjects(new Map<String, CKR_SupportedObjectConfig>());
+    CKR_DefaultChecklistInstanceService service =
+      new CKR_DefaultChecklistInstanceService();
+    CKR_ChecklistInstanceCreateResult unsupported =
+      service.createFromTemplate(validRequest());
+    System.Assert.isFalse(unsupported.success);
+    System.Assert.isTrue(
+        unsupported.messages[0].contains('not actively supported')
+      );
+
+    installSupportedObjects(
+      new Map<String, CKR_SupportedObjectConfig>{
+        'Account' => new CKR_SupportedObjectConfig()
+      }
+    );
+    installParentAccess(new Map<Id, CKR_ParentAccess>());
+    CKR_ChecklistInstanceCreateResult inaccessible =
+      service.createFromTemplate(validRequest());
+    System.Assert.isFalse(inaccessible.success);
+    System.Assert.isTrue(inaccessible.messages[0].contains('need edit access'));
+  }
+
+  private static void installSupportedObjects(
+    Map<String, CKR_SupportedObjectConfig> objectsByName
+  ) {
+    CKR_AppFactory.setMock(
+      CKR_ISupportedObjectSelector.class,
+      CKR_Mocks.stub(
+        CKR_ISupportedObjectSelector.class,
+        new CKR_Mocks.MethodRecorder().when(
+          'selectActiveByObjectApiName',
+          objectsByName
+        )
+      )
+    );
+  }
+
+  private static void installParentAccess(
+    Map<Id, CKR_ParentAccess> accessById
+  ) {
+    CKR_AppFactory.setMock(
+      CKR_IParentAccessGateway.class,
+      CKR_Mocks.stub(
+        CKR_IParentAccessGateway.class,
+        new CKR_Mocks.MethodRecorder().when('loadParentAccess', accessById)
+      )
+    );
   }
 
   private static CKR_ChecklistTemplateVersion__c templateVersion() {

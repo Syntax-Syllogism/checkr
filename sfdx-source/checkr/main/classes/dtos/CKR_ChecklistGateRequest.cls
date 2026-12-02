@@ -6,5 +6,4 @@ public class CKR_ChecklistGateRequest {
   public String objectApiName;
   public SObject oldRecord;
   public SObject newRecord;
-  public Id runningUserId;
 }

@@ -14,11 +14,20 @@ Follow the [gate-blocking-saves runbook](../runbooks/gate-blocking-saves.md).
 | The object has no trigger shim.                                                                 | A developer deploys one; see [Enabling an object](03-enabling-an-object.md#2-the-trigger-shim).           |
 | The save was an insert.                                                                         | Expected: inserts are not gated. See [Gate rules](05-gate-rules.md#what-is-not-gated).                    |
 | The version is still Draft and the record has no checklist.                                     | Publish it.                                                                                               |
-| The rule is inactive, or the field API name is misspelled.                                      | Fix it in a new Draft version and publish.                                                                |
+| The rule is inactive.                                                                           | Fix it in a new Draft version and publish.                                                                |
 | `SpecificFieldValueChange` with a label instead of the API value.                               | Use the stored API value. See [Gate rules](05-gate-rules.md#fields).                                      |
 | The record's checklist is from an older version that has no such rule.                          | Expected. See [Publishing](06-publishing-and-new-versions.md#what-happens-to-existing-records).           |
 | The user is a System Administrator in an org where the install's profile grant was not removed. | Remove it; see [Installation](../installation.md#remove-the-admin-profiles-bypass-and-audit-maintenance). |
 | The user or integration has bypass.                                                             | Check for a recent Gate Bypass Event, `CKR_GateBypass` assignments, and CheckR Settings rows.             |
+
+## CheckR reports an unknown gate field
+
+Publishing checks every gate rule's field against the template's target object.
+A legacy rule with an unknown field blocks saves when its version applies and
+the required checklist is missing or incomplete. The message names the rule
+and field. An existing checklist continues to use its own version. Complete
+that checklist or use an authorized, audited bypass for urgent saves. For
+records without an attached checklist, publish a corrected Draft version.
 
 ## A retired template still blocks saves
 
@@ -40,6 +49,8 @@ version with no gate rules; see
 - The template has no Published version, or the template is inactive.
 - The template targets a different object (its Target Object API Name).
 
+Creating a checklist requires edit access to the parent record.
+
 Attaching a second checklist from the same template to one record fails: there
 is at most one per record and template.
 
@@ -56,7 +67,9 @@ It is Published or Historical, so it is frozen. Create a new Draft version. See
 
 ## I cannot delete a checklist, item, rule, or template
 
-It has audit or bypass history. See [Audit history](09-audit-history.md#append-only).
+Direct item deletion requires CheckR Audit Maintenance and item delete access.
+Instance, rule, and template deletion can be blocked by audit or bypass history.
+See [Audit history](09-audit-history.md#append-only).
 
 ## The bypass report does not show a blocked save
 

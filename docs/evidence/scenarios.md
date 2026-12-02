@@ -50,15 +50,17 @@ instance on Account A through the application service and viewer controller.
 Publishes v2 with a stricter rule (any Rating change). Verifies that updating A
 succeeds, updating Account B without an instance is blocked by the exact v2 gate
 error, v1 is Historical and exactly one version is Published. Also verifies that
-an API edit to the Published v2 rule fails. Fixture cleanup removes the entire
+an API edit to the Published v2 rule fails. Evidence records save errors for
+both Account updates. Fixture cleanup removes the entire
 scoped template graph through master-detail cascade after removing instances.
 
 ## bulk-200
 
 Seeds 200 Accounts and three active rules on separate Published versions.
-Indexes 0-99 have complete instance snapshots for all three versions; indexes
-100-199 have none. These system-mode fixtures do not prove the item completion
-API in bulk. Changes all 200 ratings from Cold to Hot in one
+For each template, setup creates snapshots for indexes 0-99 through the
+instance service in batches of 20 and completes their required items through
+the viewer in batches of 10. Indexes 100-199 have no snapshots.
+Changes all 200 ratings from Cold to Hot in one
 `Database.update(changes, false)`.
 
 Records every ID, input index, expected allowance, actual success and exact
@@ -101,7 +103,9 @@ AER does not resolve the dynamic custom-permission assignment.
 
 ## audit-integrity
 
-Uses one Standard Platform User with CKR_Admin. System-authored audit inserts
+Uses one Standard Platform User with CKR_Admin. Setup creates the instance
+through the instance service and transfers ownership to that user.
+System-authored audit inserts
 succeed; API audit/bypass updates and deletes fail, and audited instance deletion
 fails with the guard message. A temporary CKR_AuditMaintenance assignment permits
 audit and bypass updates/deletes, then is removed. Fixtures are cleaned with a

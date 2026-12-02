@@ -21,7 +21,15 @@ The checklist viewer on the record page shows each checklist in an accordion,
 with its progress. Users check items off; items that need an explanation ask
 for one as text or from a picklist. Users can also add their own ad hoc items;
 these never count toward completion. Every change is recorded in the audit
-history.
+history. A checked item with a required explanation stays incomplete until an
+explanation is entered. The viewer's item details dialog uses the same save
+rules as the row. The due date is evaluated each time the checklist is viewed.
+
+An operator with CheckR Audit Maintenance and item delete access can remove an
+ad hoc item. Export the item and its history first.
+
+Items keep their place in the template's sort order as users work, with new
+ad hoc items placed after existing items that have a sort order.
 
 ![The checklist viewer on an Account with an incomplete checklist](../images/admin-guide/record-viewer.png)
 

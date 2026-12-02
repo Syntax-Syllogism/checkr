@@ -23,13 +23,15 @@
             <property
         name="useMockData"
         type="Boolean"
-        label="Use Mock Data"
+        label="Deprecated: Use Mock Data"
+        description="Ignored. The viewer always uses live record data."
         default="false"
       />
             <property
         name="showMockDataToggle"
         type="Boolean"
-        label="Show Mock Data Toggle"
+        label="Deprecated: Show Mock Data Toggle"
+        description="Ignored. The viewer always uses live record data."
         default="false"
       />
         </targetConfig>

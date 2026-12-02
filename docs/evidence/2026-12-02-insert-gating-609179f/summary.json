@@ -1,0 +1,29 @@
+{
+  "scenario": "insert-gating",
+  "startedAt": "2026-12-02T06:09:38.153Z",
+  "finishedAt": "2026-12-02T06:16:05.979Z",
+  "commit": "609179fea798664e29340d2ca6be3e8df02e5ccd",
+  "dirty": false,
+  "packageVersion": null,
+  "org": {
+    "edition": "Developer Edition",
+    "instanceUrl": "https://platform-nosoftware-7130-dev-ed.scratch.my.salesforce.com",
+    "apiVersion": "67.0",
+    "scratch": true,
+    "sandbox": true,
+    "type": "scratch"
+  },
+  "identities": [],
+  "outcome": "passed",
+  "checks": [
+    {
+      "name": "Inserts remain ungated by design (D3)",
+      "outcome": "passed",
+      "detail": "{\"recordId\":\"001jZ00000CpXO1QAN\",\"errors\":[],\"blocked\":false}"
+    }
+  ],
+  "metrics": {
+    "insertBlocked": false,
+    "exactErrors": []
+  }
+}

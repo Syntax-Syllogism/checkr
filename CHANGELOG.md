@@ -6,6 +6,30 @@ All notable changes to CheckR are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Added
+
+- Promote package version 0.2.0 (`checkr@0.2.0-1`)
+  Subscriber package version: `04tfj000000p8pxAAA` with 94% code coverage.
+  Install link: <https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000p8pxAAA> (use `test.salesforce.com` for a sandbox)
+- Add an org-backed Apex validation workflow for trusted branches
+- Index the parent record Id used by gate and viewer queries
+
+### Changed
+
+- Create snapshots only through CheckR after verifying edit access to the parent record. The template, version, parent, and unique key stay fixed after creation
+- Route item edits through the audited CheckR editor and restrict direct item deletion to audit maintainers
+- Validate gate fields at publication and identify invalid legacy rules in gate errors
+- Use current due dates for overdue status and server completion for viewer counts. Preserve completion attribution on subsequent edits
+- Render live data even on Lightning pages that still carry deprecated mock settings
+
+### Fixed
+
+- Restore saves when ticking or editing a checklist item, adding an ad hoc item, or creating a checklist from the record page. Since 0.1.2, Aura left the request DTO fields empty. The DTOs now use `@AuraEnabled` properties, and a no-org test checks each Aura request DTO
+- Keep checklist viewer items in template order when users check them off. Required and optional items appear where the template author placed them
+- Resolve internal tech debt findings across the codebase
+
 ## [0.1.4] - 2026-11-29
 
 ### Added

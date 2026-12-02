@@ -11,7 +11,7 @@ The public repository is
 
 ## Status
 
-CheckR 0.1.3 is a released package version and installs in production,
+CheckR 0.2.0 is a released package version and installs in production,
 sandboxes, and scratch orgs. Until 1.0, the data model and Apex APIs may still
 change between minor versions; the [changelog](CHANGELOG.md) lists each version
 and its changes. Feedback is welcome; see [Feedback](#feedback).
@@ -34,8 +34,9 @@ and its changes. Feedback is welcome; see [Feedback](#feedback).
   published version it was created from. A record can have several instances,
   shown in an accordion on the record page.
 - **Items.** Every item is a checkbox. An item can require an explanation,
-  entered as text or chosen from a picklist. Users can add and remove ad hoc
-  items on an instance. Only required template items count toward completion.
+  entered as text or chosen from a picklist. Users can add ad hoc items on an
+  instance; removing one is limited to maintainers. Only required template items
+  count toward completion.
 - **Ownership and assignment.** A checklist instance is owned through its
   standard `OwnerId`. Each item can be assigned to one user
   (`CKR_AssigneeUser__c`).
@@ -63,12 +64,12 @@ in the [object model](docs/object-model.md).
 ## Install
 
 CheckR installs as the unlocked package `checkr`, with no namespace. The
-current version is 0.1.3 (`04tfj000000nuPFAAY`); each version's `04t` ID is in
+current version is 0.2.0 (`04tfj000000p8pxAAA`); each version's `04t` ID is in
 the [changelog](CHANGELOG.md). Open the install link while logged in to the
 target org:
 
 ```text
-https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000nuPFAAY
+https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000p8pxAAA
 ```
 
 For a sandbox, use `test.salesforce.com` in place of `login.salesforce.com`.
@@ -76,7 +77,7 @@ For a sandbox, use `test.salesforce.com` in place of `login.salesforce.com`.
 or install with the CLI:
 
 ```bash
-sf package install --package 04tfj000000nuPFAAY --target-org <your-org-alias> --security-type AdminsOnly --wait 20 --json
+sf package install --package 04tfj000000p8pxAAA --target-org <your-org-alias> --security-type AdminsOnly --wait 20 --json
 ```
 
 Installing for admins grants the System Administrator profile gate bypass and
@@ -97,7 +98,7 @@ source as described in [Development](#development).
 | Permission set         | Grants                                                                                                                                                                                   |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CKR_Admin`            | Template, version, item, and gate rule administration; the Publish Version action; read-only audit and bypass history.                                                                   |
-| `CKR_User`             | Create checklist instances, work and assign items, add and remove ad hoc items, and use the viewer and create action. Sharing applies.                                                   |
+| `CKR_User`             | Create checklist instances, work and assign items, add ad hoc items (maintainers remove), and use the viewer and create action. Sharing applies.                                         |
 | `CKR_ReadOnly`         | Read access with View All to every CheckR object except gate bypass events. No Apex class access, so it cannot load the record-page viewer on its own; see [security](docs/security.md). |
 | `CKR_GateBypass`       | Audited gate bypass for data loads and incident fixes. Assign it only for the window that needs it; see [security](docs/security.md#gate-bypass).                                        |
 | `CKR_AuditMaintenance` | Temporary edit and delete on audit and bypass history, for approved maintenance only. Export first; see [records and retention](docs/records-and-retention.md).                          |
@@ -162,7 +163,8 @@ sf project deploy start --target-org <alias> --source-dir sfdx-source/checkr --s
 
 [Testing, gate, and CI](docs/testing.md) describes each command, the hooks, and
 the toolchain pins. The local AER preview runs as `CKR_Admin` against an empty
-database; set `useMockData` on `ckrChecklistViewer` to render fixture data. For
+database. Viewer fixture data lives in the Jest tests, not in a component mode;
+`useMockData` and `showMockDataToggle` are deprecated and ignored. For
 record-page and quick-action checks, use Live Preview against an org with
 `npm run dev:lwc:checkr -- --target-org <alias>`; the scratch definition in
 `config/project-scratch-def.json` enables it. See

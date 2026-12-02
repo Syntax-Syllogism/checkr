@@ -42,12 +42,18 @@ public with sharing class CKR_DefaultTemplateVersionService
     if (version == null) {
       throw new PublishException('Select an existing draft version.');
     }
-    if (selector.lockTemplate(version.CKR_ChecklistTemplate__c) == null) {
+    CKR_ChecklistTemplate__c template =
+      selector.lockTemplate(version.CKR_ChecklistTemplate__c);
+    if (template == null) {
       throw new PublishException('The template is unavailable.');
     }
     // Re-read after obtaining the shared parent lock: another publisher may have won.
     version = selector.selectVersion(templateVersionId);
     validatePublishable(selector, version);
+    validateGateFields(
+      selector.selectGateRules(version.Id),
+      template.CKR_TargetObjectApiName__c
+    );
     return version;
   }
 
@@ -60,6 +66,85 @@ public with sharing class CKR_DefaultTemplateVersionService
     }
     if (selector.countItems(version.Id) == 0) {
       throw new PublishException('Add at least one item before publishing.');
+    }
+  }
+
+  private static void validateGateFields(
+    List<CKR_ChecklistGateRule__c> rules,
+    String objectName
+  ) {
+    if (rules.isEmpty()) {
+      return;
+    }
+    Schema.SObjectType objectType = Schema.getGlobalDescribe().get(objectName);
+    Map<String, Schema.SObjectField> fields =
+      objectType == null
+      ? new Map<String, Schema.SObjectField>()
+      : objectType.getDescribe().fields.getMap();
+    for (CKR_ChecklistGateRule__c rule : rules) {
+      if (
+        String.isBlank(rule.CKR_TargetFieldApiName__c)
+        || !fields.containsKey(rule.CKR_TargetFieldApiName__c)
+      ) {
+        throw new PublishException(
+          'Gate rule "'
+          + rule.Name
+          + '" refers to an unknown field "'
+          + rule.CKR_TargetFieldApiName__c
+          + '" on '
+          + objectName
+          + '.'
+        );
+      }
+    }
+  }
+
+  /**
+   * Protects published template targets and rules linked by audit history.
+   * @param operation current template trigger operation
+   * @param records incoming templates on update
+   * @param oldMap previous templates keyed by ID
+   */
+  public static void validateTemplateChange(
+    System.TriggerOperation operation,
+    List<CKR_ChecklistTemplate__c> records,
+    Map<Id, CKR_ChecklistTemplate__c> oldMap
+  ) {
+    if (operation == System.TriggerOperation.BEFORE_DELETE) {
+      CKR_AuditRecordGuard.validateGateRuleParentDeletes(oldMap.values());
+      return;
+    }
+    validateTemplateTargets(records, oldMap);
+  }
+
+  private static void validateTemplateTargets(
+    List<CKR_ChecklistTemplate__c> records,
+    Map<Id, CKR_ChecklistTemplate__c> oldMap
+  ) {
+    Set<Id> changedIds = new Set<Id>();
+    for (CKR_ChecklistTemplate__c record : records) {
+      if (
+        record.CKR_TargetObjectApiName__c
+        != oldMap.get(record.Id).CKR_TargetObjectApiName__c
+      ) {
+        changedIds.add(record.Id);
+      }
+    }
+    if (changedIds.isEmpty()) {
+      return;
+    }
+    CKR_IChecklistTemplateVersionSelector selector =
+      (CKR_IChecklistTemplateVersionSelector) CKR_AppFactory.getInstance(
+        CKR_IChecklistTemplateVersionSelector.class
+      );
+    Set<Id> publishedIds =
+      selector.selectTemplatesWithPublishedHistory(changedIds);
+    for (CKR_ChecklistTemplate__c record : records) {
+      if (publishedIds.contains(record.Id)) {
+        record.addError(
+          'A template with published history cannot change its target object.'
+        );
+      }
     }
   }
 
@@ -113,6 +198,7 @@ public with sharing class CKR_DefaultTemplateVersionService
       Database.rollback(checkpoint);
       throw failure;
     } finally {
+      Database.releaseSavepoint(checkpoint);
       lifecycleWrites.clear();
     }
   }

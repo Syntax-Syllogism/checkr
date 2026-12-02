@@ -49,7 +49,12 @@ public inherited sharing class CKR_ChecklistItemAuditBuilder {
       );
     }
 
-    if (oldItemRecord.CKR_Explanation__c != newItemRecord.CKR_Explanation__c) {
+    if (
+      CKR_ChecklistItemMutation.textChanged(
+        oldItemRecord.CKR_Explanation__c,
+        newItemRecord.CKR_Explanation__c
+      )
+    ) {
       auditEvents.add(
         buildAuditEvent(
           'ExplanationChanged',

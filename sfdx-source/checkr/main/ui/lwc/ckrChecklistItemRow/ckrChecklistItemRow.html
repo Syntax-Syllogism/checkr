@@ -1,0 +1,87 @@
+<template>
+  <div
+    class={item.rowClass}
+    data-item-id={item.checklistItemId}
+    data-item-label={item.label}
+  >
+    <div class="checklist-item__grid">
+      <div class="checklist-item__status">
+        <lightning-input
+          type="checkbox"
+          label="Complete"
+          variant="label-hidden"
+          checked={item.checkboxValue}
+          disabled={item.isDisabled}
+          data-item-id={item.checklistItemId}
+          onchange={handleCheckboxChange}
+        ></lightning-input>
+        <template if:true={item.showStatusIcon}>
+          <lightning-icon
+            icon-name={item.statusIconName}
+            variant={item.statusIconVariant}
+            size="x-small"
+          ></lightning-icon>
+        </template>
+      </div>
+      <div class="checklist-item__meta">
+        <lightning-button
+          class={item.labelClass}
+          variant="base"
+          label={item.label}
+          title={item.label}
+          data-item-id={item.checklistItemId}
+          onclick={handleOpenItemDetails}
+        ></lightning-button>
+        <p class="checklist-item__required-label">{item.requiredLabel}</p>
+        <template if:true={item.missingExplanation}>
+          <p class="slds-text-color_error">Explanation required</p>
+        </template>
+        <template if:true={item.isSaving}>
+          <p class="slds-text-color_weak slds-m-top_x-small">
+            {item.saveStatusText}
+          </p>
+        </template>
+      </div>
+      <div class="checklist-item__interaction">
+        <template if:true={item.usesTextExplanation}>
+          <lightning-input
+            type="text"
+            label="Explanation"
+            variant="label-hidden"
+            value={item.explanation}
+            placeholder={item.explanationPlaceholder}
+            disabled={item.isDisabled}
+            data-item-id={item.checklistItemId}
+            onblur={handleExplanationBlur}
+          ></lightning-input>
+        </template>
+        <template if:true={item.usesPicklistExplanation}>
+          <lightning-combobox
+            label="Explanation"
+            variant="label-hidden"
+            value={item.explanation}
+            options={item.explanationPicklistOptions}
+            placeholder="Select an option"
+            disabled={item.isDisabled}
+            data-item-id={item.checklistItemId}
+            onchange={handleExplanationPicklistChange}
+          ></lightning-combobox>
+        </template>
+        <div class="checklist-item__action">
+          <div class={item.deleteShadeClass} title={item.deleteTitle}>
+            <lightning-button-icon
+              class={item.deleteButtonClass}
+              icon-name="utility:delete"
+              variant={item.deleteButtonVariant}
+              alternative-text={item.deleteTitle}
+              title={item.deleteTitle}
+              disabled={item.deleteDisabled}
+              data-item-id={item.checklistItemId}
+              onclick={handleRemoveAdHocItem}
+            ></lightning-button-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

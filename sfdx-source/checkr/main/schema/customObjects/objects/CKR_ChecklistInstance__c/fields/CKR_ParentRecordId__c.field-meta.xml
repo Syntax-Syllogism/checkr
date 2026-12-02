@@ -3,7 +3,7 @@
     <fullName>CKR_ParentRecordId__c</fullName>
     <description
   >Identifier of the parent business record to which this checklist is attached.</description>
-    <externalId>false</externalId>
+    <externalId>true</externalId>
     <label>Parent Record Id</label>
     <length>18</length>
     <required>true</required>

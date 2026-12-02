@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CKR_Overdue__c</fullName>
+    <description
+  >Current overdue status for an incomplete checklist with a past due date.</description>
+    <formula
+  >AND(NOT(CKR_IsComplete__c), NOT(ISBLANK(CKR_DueDate__c)), CKR_DueDate__c &lt; TODAY())</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <label>Overdue</label>
+    <type>Checkbox</type>
+</CustomField>

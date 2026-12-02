@@ -1,0 +1,341 @@
+{
+  "classes": [
+    {
+      "name": "CKR_DmlMode",
+      "coveredLines": 0,
+      "totalLines": 0,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistTemplateVersionSelector",
+      "coveredLines": 36,
+      "totalLines": 36,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistItemMutation",
+      "coveredLines": 80,
+      "totalLines": 81,
+      "percent": 98.76543209876543
+    },
+    {
+      "name": "CKR_AppFactoryException",
+      "coveredLines": 0,
+      "totalLines": 0,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistInstanceCreateResult",
+      "coveredLines": 3,
+      "totalLines": 3,
+      "percent": 100
+    },
+    {
+      "name": "CKR_AppFactory",
+      "coveredLines": 35,
+      "totalLines": 35,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ParentAccess",
+      "coveredLines": 7,
+      "totalLines": 7,
+      "percent": 100
+    },
+    {
+      "name": "CKR_DefaultChecklistGateService",
+      "coveredLines": 85,
+      "totalLines": 86,
+      "percent": 98.83720930232558
+    },
+    {
+      "name": "CKR_ChecklistCreateActionController",
+      "coveredLines": 43,
+      "totalLines": 45,
+      "percent": 95.55555555555556
+    },
+    {
+      "name": "CKR_DefaultParentAccessGateway",
+      "coveredLines": 22,
+      "totalLines": 26,
+      "percent": 84.61538461538461
+    },
+    {
+      "name": "CKR_SystemModeDmlGateway",
+      "coveredLines": 12,
+      "totalLines": 21,
+      "percent": 57.142857142857146
+    },
+    {
+      "name": "CKR_DefaultChecklistInstanceSelector",
+      "coveredLines": 27,
+      "totalLines": 27,
+      "percent": 100
+    },
+    {
+      "name": "CKR_TemplateVersionLifecycleService",
+      "coveredLines": 34,
+      "totalLines": 34,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistInstanceTriggerHandler",
+      "coveredLines": 27,
+      "totalLines": 27,
+      "percent": 100
+    },
+    {
+      "name": "CKR_GateBypass",
+      "coveredLines": 11,
+      "totalLines": 11,
+      "percent": 100
+    },
+    {
+      "name": "CKR_TemplateVersionPublishController",
+      "coveredLines": 7,
+      "totalLines": 7,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ParentAccessLevel",
+      "coveredLines": 0,
+      "totalLines": 0,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistInstanceItemTriggerHandler",
+      "coveredLines": 47,
+      "totalLines": 58,
+      "percent": 81.03448275862068
+    },
+    {
+      "name": "CKR_SupportedObjectConfig",
+      "coveredLines": 0,
+      "totalLines": 0,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistViewerSelector",
+      "coveredLines": 15,
+      "totalLines": 16,
+      "percent": 93.75
+    },
+    {
+      "name": "CKR_DefaultSupportedObjectSelector",
+      "coveredLines": 16,
+      "totalLines": 16,
+      "percent": 100
+    },
+    {
+      "name": "CKR_DefaultDmlGateway",
+      "coveredLines": 21,
+      "totalLines": 21,
+      "percent": 100
+    },
+    {
+      "name": "CKR_DefaultChecklistMutationSelector",
+      "coveredLines": 47,
+      "totalLines": 47,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistItemAuditBuilder",
+      "coveredLines": 50,
+      "totalLines": 51,
+      "percent": 98.03921568627452
+    },
+    {
+      "name": "CKR_DefaultTemplateVersionService",
+      "coveredLines": 105,
+      "totalLines": 107,
+      "percent": 98.13084112149532
+    },
+    {
+      "name": "CKR_DefaultChecklistPermissionService",
+      "coveredLines": 55,
+      "totalLines": 65,
+      "percent": 84.61538461538461
+    },
+    {
+      "name": "CKR_DefaultChecklistAuditService",
+      "coveredLines": 25,
+      "totalLines": 26,
+      "percent": 96.15384615384616
+    },
+    {
+      "name": "CKR_ChecklistGateResult",
+      "coveredLines": 7,
+      "totalLines": 7,
+      "percent": 100
+    },
+    {
+      "name": "CKR_AuditRetentionSelector",
+      "coveredLines": 33,
+      "totalLines": 35,
+      "percent": 94.28571428571429
+    },
+    {
+      "name": "CKR_ChecklistViewerController",
+      "coveredLines": 182,
+      "totalLines": 195,
+      "percent": 93.33333333333333
+    },
+    {
+      "name": "CKR_SelectorBase",
+      "coveredLines": 6,
+      "totalLines": 6,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistTriggerGateway",
+      "coveredLines": 36,
+      "totalLines": 36,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistCreateContextSelector",
+      "coveredLines": 8,
+      "totalLines": 8,
+      "percent": 100
+    },
+    {
+      "name": "CKR_DefaultChecklistInstanceService",
+      "coveredLines": 161,
+      "totalLines": 171,
+      "percent": 94.15204678362574
+    },
+    {
+      "name": "CKR_ChecklistInstanceCreateRequest",
+      "coveredLines": 5,
+      "totalLines": 5,
+      "percent": 100
+    },
+    {
+      "name": "CheckrSmokeSeed",
+      "coveredLines": 458,
+      "totalLines": 479,
+      "percent": 95.61586638830897
+    },
+    {
+      "name": "CKR_GateRuleEvaluator",
+      "coveredLines": 71,
+      "totalLines": 73,
+      "percent": 97.26027397260275
+    },
+    {
+      "name": "CKR_AuditRecordGuard",
+      "coveredLines": 34,
+      "totalLines": 35,
+      "percent": 97.14285714285714
+    },
+    {
+      "name": "CKR_ChecklistItemUpdateRequest",
+      "coveredLines": 8,
+      "totalLines": 8,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ServiceBase",
+      "coveredLines": 17,
+      "totalLines": 20,
+      "percent": 85
+    },
+    {
+      "name": "CKR_ChecklistItemRemoval",
+      "coveredLines": 53,
+      "totalLines": 59,
+      "percent": 89.83050847457628
+    },
+    {
+      "name": "CKR_TemplateVersionTriggerHandler",
+      "coveredLines": 10,
+      "totalLines": 10,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistGateSelector",
+      "coveredLines": 34,
+      "totalLines": 34,
+      "percent": 100
+    },
+    {
+      "name": "CKR_AdHocItemRequest",
+      "coveredLines": 6,
+      "totalLines": 6,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistRollup",
+      "coveredLines": 12,
+      "totalLines": 12,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistGateRequest",
+      "coveredLines": 0,
+      "totalLines": 0,
+      "percent": 100
+    },
+    {
+      "name": "CheckrSmokeUserSeed",
+      "coveredLines": 117,
+      "totalLines": 127,
+      "percent": 92.1259842519685
+    },
+    {
+      "name": "CKR_ChecklistTemplateVersionTrigger",
+      "coveredLines": 4,
+      "totalLines": 4,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistGateRuleTrigger",
+      "coveredLines": 3,
+      "totalLines": 3,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistTemplateGuard",
+      "coveredLines": 4,
+      "totalLines": 4,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistTemplateItemTrigger",
+      "coveredLines": 3,
+      "totalLines": 3,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistAuditEventGuard",
+      "coveredLines": 2,
+      "totalLines": 2,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistInstanceItemTrigger",
+      "coveredLines": 4,
+      "totalLines": 4,
+      "percent": 100
+    },
+    {
+      "name": "CKR_ChecklistInstanceGuard",
+      "coveredLines": 4,
+      "totalLines": 4,
+      "percent": 100
+    },
+    {
+      "name": "CKR_GateBypassEventGuard",
+      "coveredLines": 2,
+      "totalLines": 2,
+      "percent": 100
+    },
+    {
+      "name": "CKR_AccountTrigger",
+      "coveredLines": 4,
+      "totalLines": 4,
+      "percent": 100
+    }
+  ],
+  "overall": 94
+}

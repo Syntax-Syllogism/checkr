@@ -3,7 +3,7 @@
 @IsTest
 private class CKR_ChecklistTriggerHandlersTest {
   @IsTest
-  static void items_updateProtectsSourceTypeAndDeleteProtectsAudit() {
+  static void items_protectSnapshotFieldsAndRequireMaintenanceForDelete() {
     Id itemId =
       CKR_TestRecords.fakeId(CKR_ChecklistInstanceItem__c.SObjectType, 1);
     CKR_ChecklistInstanceItem__c beforeEdit =
@@ -18,30 +18,19 @@ private class CKR_ChecklistTriggerHandlersTest {
       );
     Map<Id, CKR_ChecklistInstanceItem__c> oldMap =
       new Map<Id, CKR_ChecklistInstanceItem__c>{ itemId => beforeEdit };
-    CKR_Mocks.MethodRecorder retention =
-      installRetention('selectAuditedItemIds', itemId);
-    try {
-      CKR_ChecklistInstanceItemTriggerHandler.handle(
-        System.TriggerOperation.BEFORE_UPDATE,
-        new List<CKR_ChecklistInstanceItem__c>{ afterEdit },
-        oldMap
-      );
-      System.Assert.isTrue(afterEdit.hasErrors());
-      System.Assert.areEqual(0, retention.callCount('selectAuditedItemIds'));
+    CKR_ChecklistInstanceItemTriggerHandler.handle(
+      System.TriggerOperation.BEFORE_UPDATE,
+      new List<CKR_ChecklistInstanceItem__c>{ afterEdit },
+      oldMap
+    );
+    System.Assert.isTrue(afterEdit.hasErrors());
 
-      CKR_ChecklistInstanceItemTriggerHandler.handle(
-        System.TriggerOperation.BEFORE_DELETE,
-        null,
-        oldMap
-      );
-      System.Assert.isTrue(beforeEdit.hasErrors());
-      System.Assert.areEqual(
-          new Set<Id>{ itemId },
-          (Set<Id>) retention.lastArguments('selectAuditedItemIds')[0]
-        );
-    } finally {
-      CKR_AppFactory.clearMocks();
-    }
+    CKR_ChecklistInstanceItemTriggerHandler.handle(
+      System.TriggerOperation.BEFORE_DELETE,
+      null,
+      oldMap
+    );
+    System.Assert.isTrue(beforeEdit.hasErrors());
   }
 
   @IsTest

@@ -1,0 +1,11 @@
+{
+  "ruleEditRejected": true,
+  "oldStatus": "Historical",
+  "publishedCount": 1,
+  "errors": [
+    "CKREvidencec7e12ded79744d8ba6c4e2f0fa924478 v2 requires completion"
+  ],
+  "newBlocked": true,
+  "completedErrors": [],
+  "completedSaved": true
+}

@@ -1,0 +1,122 @@
+{
+  "status": 0,
+  "result": {
+    "summary": {
+      "failRate": "0%",
+      "failing": 0,
+      "hostname": "https://platform-nosoftware-7130-dev-ed.scratch.my.salesforce.com",
+      "orgId": "00DjZ000004CnCLUA0",
+      "outcome": "Passed",
+      "passRate": "100%",
+      "passing": 6,
+      "skipped": 0,
+      "testRunId": "707jZ000008aAOW",
+      "testStartTime": "2026-12-02T06:00:08.000Z",
+      "testsRan": 6,
+      "userId": "005jZ000003zDBFQA2",
+      "username": "[REDACTED]",
+      "commandTime": "181 ms",
+      "testExecutionTime": "5044 ms",
+      "testTotalTime": "5044 ms"
+    },
+    "tests": [
+      {
+        "Id": "07MjZ000003mxQiUAI",
+        "QueueItemId": "709jZ000005wy5lQAA",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "707jZ000008aAOWQA2",
+        "MethodName": "blocksEveryRowWithoutPermission",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "01pjZ000007jQ0pQAE",
+          "Name": "CKR_AuditRecordGuardTest",
+          "NamespacePrefix": null
+        },
+        "RunTime": 31,
+        "FullName": "CKR_AuditRecordGuardTest.blocksEveryRowWithoutPermission"
+      },
+      {
+        "Id": "07MjZ000003mxQjUAI",
+        "QueueItemId": "709jZ000005wy5lQAA",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "707jZ000008aAOWQA2",
+        "MethodName": "bulkDeleteProtectsOnlyAuditedInstances",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "01pjZ000007jQ0pQAE",
+          "Name": "CKR_AuditRecordGuardTest",
+          "NamespacePrefix": null
+        },
+        "RunTime": 138,
+        "FullName": "CKR_AuditRecordGuardTest.bulkDeleteProtectsOnlyAuditedInstances"
+      },
+      {
+        "Id": "07MjZ000003mxQkUAI",
+        "QueueItemId": "709jZ000005wy5lQAA",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "707jZ000008aAOWQA2",
+        "MethodName": "bulkDeleteProtectsOnlyBypassReferencedParents",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "01pjZ000007jQ0pQAE",
+          "Name": "CKR_AuditRecordGuardTest",
+          "NamespacePrefix": null
+        },
+        "RunTime": 70,
+        "FullName": "CKR_AuditRecordGuardTest.bulkDeleteProtectsOnlyBypassReferencedParents"
+      },
+      {
+        "Id": "07MjZ000003mxQlUAI",
+        "QueueItemId": "709jZ000005wy5lQAA",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "707jZ000008aAOWQA2",
+        "MethodName": "referencedGateRuleDeletion_integrationHappyPath",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "01pjZ000007jQ0pQAE",
+          "Name": "CKR_AuditRecordGuardTest",
+          "NamespacePrefix": null
+        },
+        "RunTime": 773,
+        "FullName": "CKR_AuditRecordGuardTest.referencedGateRuleDeletion_integrationHappyPath"
+      },
+      {
+        "Id": "07MjZ000003mxQmUAI",
+        "QueueItemId": "709jZ000005wy5lQAA",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "707jZ000008aAOWQA2",
+        "MethodName": "triggersAndSystemInsert_integrationHappyPath",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "01pjZ000007jQ0pQAE",
+          "Name": "CKR_AuditRecordGuardTest",
+          "NamespacePrefix": null
+        },
+        "RunTime": 611,
+        "FullName": "CKR_AuditRecordGuardTest.triggersAndSystemInsert_integrationHappyPath"
+      },
+      {
+        "Id": "07MjZ000003nEJUUA2",
+        "QueueItemId": "709jZ000005wy5mQAA",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "707jZ000008aAOWQA2",
+        "MethodName": "assignedMaintenanceAllowsChanges_integrationHappyPath",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "01pjZ000007jQ0nQAE",
+          "Name": "CKR_AuditMaintenanceIT",
+          "NamespacePrefix": null
+        },
+        "RunTime": 3421,
+        "FullName": "CKR_AuditMaintenanceIT.assignedMaintenanceAllowsChanges_integrationHappyPath"
+      }
+    ]
+  },
+  "warnings": []
+}

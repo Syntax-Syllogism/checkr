@@ -64,5 +64,19 @@ test.describe("checklist viewer", () => {
     await expect(
       viewer.getByText(newAdHocLabel, { exact: true })
     ).toBeVisible();
+
+    await page.reload();
+    const viewerAfter = await findChecklistViewer(page, checklistName);
+    await maybeOpenAccordionSection(viewerAfter, checklistName);
+    const rowAfter = viewerAfter
+      .locator(".checklist-item")
+      .filter({ hasText: explanationItemLabel })
+      .first();
+    await expect(
+      rowAfter.getByRole("textbox", { name: "Explanation" })
+    ).toHaveValue(updatedExplanation);
+    await expect(
+      viewerAfter.getByText(newAdHocLabel, { exact: true })
+    ).toBeVisible();
   });
 });

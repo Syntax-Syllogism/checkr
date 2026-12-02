@@ -8,6 +8,7 @@ import { updateCatalog } from "../lib/evidence.mjs";
 import {
   readMetrics,
   cleanup,
+  seed,
   withAuditMaintenance
 } from "../lib/fixtures.mjs";
 import { compareTests, runAer } from "../lib/aer.mjs";
@@ -140,6 +141,39 @@ test("bulk verifier rejects wrong identities, non-gate errors, missing rows and 
       ctx.artifacts["bulk-results.json"].outcomes.length,
       rows.length
     );
+  }
+});
+
+test("bulk seed creates and completes the first 100 snapshots for each rule in bounded transactions", () => {
+  const calls = [];
+  const ctx = { runAnonymous: (apex) => calls.push(apex) };
+  seed(ctx, { count: 200, rules: 3 });
+  assert.ok(!calls[0].includes("CKR_ChecklistInstance__c"));
+  for (let rule = 0; rule < 3; rule++) {
+    const scoped = calls.filter((apex) =>
+      apex.includes(`'${ctx.fixtureKey}_${rule}'`)
+    );
+    const creates = scoped.filter((apex) =>
+      apex.includes(".createFromTemplate(")
+    );
+    assert.equal(creates.length, 5);
+    const indexes = creates.flatMap((apex) => {
+      const batch = [
+        ...apex.matchAll(new RegExp(`'${ctx.fixtureKey}-(\\d+)'`, "g"))
+      ].map((match) => Number(match[1]));
+      assert.equal(batch.length, 20);
+      return batch;
+    });
+    assert.deepEqual(
+      indexes,
+      Array.from({ length: 100 }, (_, index) => index)
+    );
+    const completes = scoped.filter((apex) =>
+      apex.includes(".updateChecklistItem(")
+    );
+    assert.equal(completes.length, 10);
+    assert.ok(completes.every((apex) => apex.includes("LIMIT 10")));
+    assert.match(scoped.at(-1), /Assert\.areEqual\(100, completed/);
   }
 });
 
@@ -352,6 +386,39 @@ test("cutover evidence rejects absent or divergent results", () => {
   }
 });
 
+test("cutover evidence includes errors for both failed checks", () => {
+  const ctx = context();
+  verifyCutover(ctx, {
+    completedSaved: false,
+    completedErrors: ["v1 save failed", "unexpected gate"],
+    newBlocked: true,
+    errors: ["unrelated validation"]
+  });
+  assert.equal(ctx.checks[0].passed, false);
+  assert.equal(ctx.checks[0].detail, "v1 save failed; unexpected gate");
+  assert.equal(ctx.checks[1].passed, false);
+  assert.equal(ctx.checks[1].detail, "unrelated validation");
+});
+
+test("audit integrity setup creates a snapshot through the service and transfers it to the actor", () => {
+  const calls = [];
+  const ctx = context();
+  ctx.soql = () => [{ Id: "actor-id" }];
+  ctx.runAnonymous = (apex) => calls.push(apex);
+  auditIntegrity.setup(ctx);
+  assert.equal(calls.length, 2);
+  assert.match(calls[1], /createFromTemplate\(request\)/);
+  assert.match(
+    calls[1],
+    /update new CKR_ChecklistInstance__c\(Id=created\.checklistInstanceId, OwnerId='actor-id'\)/
+  );
+  assert.match(
+    calls[1],
+    /CKR_ChecklistInstance__c=created\.checklistInstanceId/
+  );
+  assert.doesNotMatch(calls.join("\n"), /insert[^\n]*CKR_ChecklistInstance__c/);
+});
+
 test("bypass evidence rejects missing, extra, or incomplete audit rows", () => {
   const expected = {
     recordId: "record",
@@ -477,12 +544,12 @@ test("temporary maintenance is revoked after failures and existing grants are pr
   }
 });
 
-test("audit integrity verification requires all seven Apex tests to pass", () => {
+test("audit integrity verification requires all six Apex tests to pass", () => {
   for (const [summary, expected] of [
-    [{ outcome: "Passed", testsRan: 7 }, true],
-    [{ outcome: "Passed", testsRan: "7" }, true],
+    [{ outcome: "Passed", testsRan: 6 }, true],
+    [{ outcome: "Passed", testsRan: "6" }, true],
     [{ outcome: "Passed", testsRan: 5 }, false],
-    [{ outcome: "Failed", testsRan: 7 }, false],
+    [{ outcome: "Failed", testsRan: 6 }, false],
     [undefined, false]
   ]) {
     const ctx = context();

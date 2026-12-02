@@ -2,6 +2,27 @@
  * Loads checklist summaries and applies edits from the record-page viewer.
  */
 public with sharing class CKR_ChecklistViewerController {
+  private static Id editingItemId;
+  private static Id adHocParentId;
+
+  /**
+   * Identifies the checklist receiving an ad hoc item from the viewer.
+   * @param instanceId item parent
+   * @return true while an authorized add is in progress
+   */
+  public static Boolean isAdHocItemInsert(Id instanceId) {
+    return adHocParentId != null && adHocParentId == instanceId;
+  }
+
+  /**
+   * Identifies the item currently being written by the authorized editor.
+   * @param itemId item ID from the before-update trigger
+   * @return true while the editor is writing this item
+   */
+  public static Boolean isItemEditorWrite(Id itemId) {
+    return editingItemId != null && editingItemId == itemId;
+  }
+
   /**
    * Groups all visible checklist instances for the requested parent record.
    */
@@ -64,6 +85,8 @@ public with sharing class CKR_ChecklistViewerController {
     public String assigneeName;
     @AuraEnabled
     public Boolean canEdit;
+    @AuraEnabled
+    public Boolean canDelete;
     @AuraEnabled
     public Boolean isAdHoc;
     @AuraEnabled
@@ -173,7 +196,9 @@ public with sharing class CKR_ChecklistViewerController {
     CKR_ChecklistInstanceItem__c oldItemRecord =
       itemRecord.clone(true, false, false, false);
 
-    enforceChecklistPermission(itemRecord.CKR_ChecklistInstance__r);
+    CKR_ChecklistItemMutation.enforceChecklistPermission(
+      itemRecord.CKR_ChecklistInstance__r
+    );
     CKR_ChecklistItemMutation.applyUpdate(itemRecord, request);
 
     List<CKR_ChecklistAuditEvent__c> auditEvents =
@@ -182,6 +207,26 @@ public with sharing class CKR_ChecklistViewerController {
         itemRecord
       );
 
+    Savepoint checkpoint = Database.setSavepoint();
+    Id previousEditingItemId = editingItemId;
+    try {
+      editingItemId = itemRecord.Id;
+      persistItemUpdate(itemRecord);
+      editingItemId = previousEditingItemId;
+      auditService().record(auditEvents);
+      updateChecklistInstanceRollup(itemRecord.CKR_ChecklistInstance__c);
+    } catch (Exception failure) {
+      Database.rollback(checkpoint);
+      throw failure;
+    } finally {
+      Database.releaseSavepoint(checkpoint);
+      editingItemId = previousEditingItemId;
+    }
+  }
+
+  private static void persistItemUpdate(
+    CKR_ChecklistInstanceItem__c itemRecord
+  ) {
     dmlGateway()
       .doUpdate(
         new List<SObject>{ CKR_ChecklistItemMutation.itemChanges(itemRecord) },
@@ -201,8 +246,6 @@ public with sharing class CKR_ChecklistViewerController {
         },
         CKR_DmlMode.ALL_OR_NONE
       );
-    auditService().record(auditEvents);
-    updateChecklistInstanceRollup(itemRecord.CKR_ChecklistInstance__c);
   }
 
   /**
@@ -222,21 +265,36 @@ public with sharing class CKR_ChecklistViewerController {
       );
     }
 
-    enforceChecklistPermission(instanceRecord);
+    CKR_ChecklistItemMutation.enforceChecklistPermission(instanceRecord);
 
     Decimal nextSortOrder =
       selector.selectNextAdHocSortOrder(request.checklistInstanceId);
 
     CKR_ChecklistInstanceItem__c newItem =
       CKR_ChecklistItemMutation.buildAdHocItem(request, nextSortOrder);
-    dmlGateway()
-      .doInsert(new List<SObject>{ newItem }, CKR_DmlMode.ALL_OR_NONE);
+    Savepoint checkpoint = Database.setSavepoint();
+    Id previousAdHocParentId = adHocParentId;
+    try {
+      adHocParentId = request.checklistInstanceId;
+      dmlGateway()
+        .doInsert(new List<SObject>{ newItem }, CKR_DmlMode.ALL_OR_NONE);
+      adHocParentId = previousAdHocParentId;
+      auditAdHocAddition(newItem);
+    } catch (Exception failure) {
+      Database.rollback(checkpoint);
+      throw failure;
+    } finally {
+      Database.releaseSavepoint(checkpoint);
+      adHocParentId = previousAdHocParentId;
+    }
+  }
 
+  private static void auditAdHocAddition(CKR_ChecklistInstanceItem__c newItem) {
     auditService()
       .record(
         new List<CKR_ChecklistAuditEvent__c>{
           new CKR_ChecklistAuditEvent__c(
-            CKR_ChecklistInstance__c = request.checklistInstanceId,
+            CKR_ChecklistInstance__c = newItem.CKR_ChecklistInstance__c,
             CKR_ChecklistInstanceItem__c = newItem.Id,
             CKR_EventType__c = 'AdHocItemAdded',
             CKR_NewValue__c = newItem.CKR_Label__c,
@@ -252,49 +310,7 @@ public with sharing class CKR_ChecklistViewerController {
    */
   @AuraEnabled
   public static void removeAdHocItem(Id checklistItemId) {
-    if (checklistItemId == null) {
-      throw new AuraHandledException('A checklist item is required.');
-    }
-
-    CKR_ChecklistInstanceItem__c itemRecord =
-      mutationSelector().selectChecklistItemById(checklistItemId);
-    if (itemRecord == null) {
-      throw new AuraHandledException(
-        'The requested checklist item was not found.'
-      );
-    }
-
-    if (itemRecord.CKR_SourceType__c != 'AdHoc') {
-      throw new AuraHandledException(
-        'Only ad hoc checklist items can be removed.'
-      );
-    }
-
-    enforceChecklistPermission(itemRecord.CKR_ChecklistInstance__r);
-    auditService()
-      .record(
-        new List<CKR_ChecklistAuditEvent__c>{
-          new CKR_ChecklistAuditEvent__c(
-            CKR_ChecklistInstance__c = itemRecord.CKR_ChecklistInstance__c,
-            CKR_ChecklistInstanceItem__c = itemRecord.Id,
-            CKR_EventType__c = 'AdHocItemRemoved',
-            CKR_OldValue__c = String.valueOf(itemRecord.Id),
-            CKR_Details__c = 'Ad hoc item removed'
-          )
-        }
-      );
-    dmlGateway()
-      .doDelete(new List<SObject>{ itemRecord }, CKR_DmlMode.ALL_OR_NONE);
-  }
-
-  private static void enforceChecklistPermission(
-    CKR_ChecklistInstance__c instanceRecord
-  ) {
-    if (!permissionService().canUpdateChecklistInstance(instanceRecord)) {
-      throw new AuraHandledException(
-        'You do not have permission to update checklist items for this checklist.'
-      );
-    }
+    CKR_ChecklistItemRemoval.removeAdHocItem(checklistItemId);
   }
 
   private static ChecklistSummary toChecklistSummary(
@@ -310,7 +326,7 @@ public with sharing class CKR_ChecklistViewerController {
     summary.ownerName =
       instanceRecord.Owner == null ? 'Unassigned' : instanceRecord.Owner.Name;
     summary.isComplete = instanceRecord.CKR_IsComplete__c;
-    summary.isOverdue = instanceRecord.CKR_IsOverdue__c;
+    summary.isOverdue = instanceRecord.CKR_Overdue__c;
     summary.percentComplete = instanceRecord.CKR_PercentComplete__c;
     summary.dueDate = instanceRecord.CKR_DueDate__c;
     summary.canEditItems = canEditByInstanceId.get(instanceRecord.Id) == true;
@@ -345,6 +361,8 @@ public with sharing class CKR_ChecklistViewerController {
     item.assigneeName = null;
     item.canEdit = summary.canEditItems;
     item.isAdHoc = itemRecord.CKR_SourceType__c == 'AdHoc';
+    item.canDelete =
+      item.isAdHoc && item.canEdit && CKR_ChecklistItemRemoval.canDeleteItems();
     item.explanationRequired = itemRecord.CKR_ExplanationRequired__c;
     return item;
   }
@@ -373,7 +391,7 @@ public with sharing class CKR_ChecklistViewerController {
       .doUpdate(
         new List<SObject>{
           CKR_ChecklistRollup.buildChanges(
-            instanceRecord,
+            instanceRecord.Id,
             requiredCount,
             completedCount
           )

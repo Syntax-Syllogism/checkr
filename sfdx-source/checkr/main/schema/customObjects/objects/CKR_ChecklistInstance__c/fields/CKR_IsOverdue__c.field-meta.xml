@@ -3,7 +3,7 @@
     <fullName>CKR_IsOverdue__c</fullName>
     <defaultValue>false</defaultValue>
     <description
-  >Derived flag indicating that the checklist is overdue and still incomplete.</description>
+  >Deprecated stored value. Use CKR_Overdue__c for current overdue status.</description>
     <label>Is Overdue</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

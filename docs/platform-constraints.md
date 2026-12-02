@@ -125,3 +125,14 @@ runtime. It is fast and needs no org, but it is not Salesforce:
 Behavior AER cannot confirm is covered by `npm run org:evidence`; see
 [org evidence](evidence/README.md) and
 [architecture: test tiers](architecture.md#test-tiers).
+
+## Parent record lookup selectivity
+
+`CKR_ParentRecordId__c` is a non-unique external ID. Salesforce can use its
+index for the gate and viewer instance lookups. The optimizer chooses a plan
+based on org volume and filter selectivity. After deploying to a dedicated
+large-volume org, use Query Plan on the instance lookup in
+`CKR_ChecklistGateSelector` with realistic parent Id and template Id sets.
+Record the object cardinality, selected operation, estimated cardinality and
+relative cost for single-parent and bulk saves. Large-volume measurements are
+pending.

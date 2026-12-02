@@ -9,17 +9,14 @@ private class CKR_ChecklistCreateActionControllerTest {
     Id versionId =
       CKR_TestRecords.fakeId(CKR_ChecklistTemplateVersion__c.SObjectType, 1);
 
-    CKR_SupportedObjectSelector.SupportedObjectConfig accountConfig =
-      new CKR_SupportedObjectSelector.SupportedObjectConfig();
+    CKR_SupportedObjectConfig accountConfig = new CKR_SupportedObjectConfig();
     accountConfig.objectApiName = 'Account';
     accountConfig.supportsGates = true;
 
     CKR_Mocks.MethodRecorder supported =
       new CKR_Mocks.MethodRecorder().when(
         'selectActiveByObjectApiName',
-        new Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig>{
-          'Account' => accountConfig
-        }
+        new Map<String, CKR_SupportedObjectConfig>{ 'Account' => accountConfig }
       );
     CKR_Mocks.MethodRecorder context =
       new CKR_Mocks.MethodRecorder().when(
@@ -110,7 +107,7 @@ private class CKR_ChecklistCreateActionControllerTest {
     CKR_Mocks.MethodRecorder supported =
       new CKR_Mocks.MethodRecorder().when(
         'selectActiveByObjectApiName',
-        new Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig>()
+        new Map<String, CKR_SupportedObjectConfig>()
       );
     CKR_Mocks.MethodRecorder context = new CKR_Mocks.MethodRecorder();
     CKR_AppFactory.setMock(
@@ -252,15 +249,40 @@ private class CKR_ChecklistCreateActionControllerTest {
       CKR_Mocks.stub(CKR_IChecklistInstanceSelector.class, selector)
     );
     CKR_AppFactory.setMock(
-      CKR_IDmlGateway.class,
-      CKR_Mocks.stub(CKR_IDmlGateway.class, dml)
+      CKR_ISystemDmlGateway.class,
+      CKR_Mocks.stub(CKR_ISystemDmlGateway.class, dml)
     );
 
+    Id parentId = CKR_TestRecords.fakeId(Account.SObjectType, 41);
+    CKR_AppFactory.setMock(
+      CKR_IParentAccessGateway.class,
+      CKR_Mocks.stub(
+        CKR_IParentAccessGateway.class,
+        new CKR_Mocks.MethodRecorder().when(
+          'loadParentAccess',
+          new Map<Id, CKR_ParentAccess>{
+            parentId => new CKR_ParentAccess(CKR_ParentAccessLevel.EDIT)
+          }
+        )
+      )
+    );
+    CKR_AppFactory.setMock(
+      CKR_ISupportedObjectSelector.class,
+      CKR_Mocks.stub(
+        CKR_ISupportedObjectSelector.class,
+        new CKR_Mocks.MethodRecorder().when(
+          'selectActiveByObjectApiName',
+          new Map<String, CKR_SupportedObjectConfig>{
+            'Account' => new CKR_SupportedObjectConfig()
+          }
+        )
+      )
+    );
     try {
       CKR_ChecklistInstanceCreateRequest request =
         new CKR_ChecklistInstanceCreateRequest();
       request.templateId = templateId;
-      request.parentRecordId = CKR_TestRecords.fakeId(Account.SObjectType, 41);
+      request.parentRecordId = parentId;
       request.parentObjectApiName = 'Account';
 
       CKR_ChecklistInstanceCreateResult result =

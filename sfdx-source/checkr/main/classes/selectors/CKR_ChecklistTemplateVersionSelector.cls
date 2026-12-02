@@ -24,7 +24,7 @@ public with sharing class CKR_ChecklistTemplateVersionSelector
   public CKR_ChecklistTemplate__c lockTemplate(Id templateId) {
     List<CKR_ChecklistTemplate__c> templates =
       (List<CKR_ChecklistTemplate__c>) queryWithBinds(
-        'SELECT Id FROM CKR_ChecklistTemplate__c WHERE Id = :templateId FOR UPDATE',
+        'SELECT Id, CKR_TargetObjectApiName__c FROM CKR_ChecklistTemplate__c WHERE Id = :templateId FOR UPDATE',
         new Map<String, Object>{ 'templateId' => templateId }
       );
     return templates.isEmpty() ? null : templates[0];
@@ -65,5 +65,33 @@ public with sharing class CKR_ChecklistTemplateVersionSelector
       'SELECT COUNT() FROM CKR_ChecklistTemplateItem__c WHERE CKR_ChecklistTemplateVersion__c = :versionId',
       new Map<String, Object>{ 'versionId' => versionId }
     );
+  }
+
+  /**
+   * Returns configured gate rules for the version being published.
+   * @param versionId the draft version under review
+   * @return gate rules configured on that version
+   */
+  public List<CKR_ChecklistGateRule__c> selectGateRules(Id versionId) {
+    return (List<CKR_ChecklistGateRule__c>) queryWithBinds(
+      'SELECT Name, CKR_TargetFieldApiName__c FROM CKR_ChecklistGateRule__c WHERE CKR_ChecklistTemplateVersion__c = :versionId',
+      new Map<String, Object>{ 'versionId' => versionId }
+    );
+  }
+
+  /**
+   * Returns templates with a Published or Historical version.
+   * @param templateIds templates being checked
+   * @return IDs of templates with published history
+   */
+  public Set<Id> selectTemplatesWithPublishedHistory(Set<Id> templateIds) {
+    Set<Id> publishedTemplateIds = new Set<Id>();
+    for (AggregateResult row : (List<AggregateResult>) queryWithBinds(
+      'SELECT CKR_ChecklistTemplate__c FROM CKR_ChecklistTemplateVersion__c WHERE CKR_ChecklistTemplate__c IN :templateIds AND CKR_Status__c IN (\'Published\', \'Historical\') GROUP BY CKR_ChecklistTemplate__c',
+      new Map<String, Object>{ 'templateIds' => templateIds }
+    )) {
+      publishedTemplateIds.add((Id) row.get('CKR_ChecklistTemplate__c'));
+    }
+    return publishedTemplateIds;
   }
 }

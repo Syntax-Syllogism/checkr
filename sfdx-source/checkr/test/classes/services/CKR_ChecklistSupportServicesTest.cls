@@ -3,26 +3,22 @@ private class CKR_ChecklistSupportServicesTest {
   @IsTest
   static void supportedObjectSelector_returnsConfiguredAccount() {
     System.runAs(new User(Id = UserInfo.getUserId())) {
-      Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> configs =
-        CKR_SupportedObjectSelector.selectActiveByObjectApiName(
-          new Set<String>{ 'Account' }
-        );
+      Map<String, CKR_SupportedObjectConfig> configs =
+        (
+          (CKR_ISupportedObjectSelector) CKR_AppFactory.getInstance(
+            CKR_ISupportedObjectSelector.class
+          )
+        ).selectActiveByObjectApiName(new Set<String>{ 'Account' });
 
       System.Assert.isTrue(
           configs.containsKey('Account'),
           'The supported-object selector should return the Account metadata fixture.'
         );
-      CKR_SupportedObjectSelector.SupportedObjectConfig accountConfig =
-        configs.get('Account');
+      CKR_SupportedObjectConfig accountConfig = configs.get('Account');
       System.Assert.areEqual(
           'Account',
           accountConfig.objectApiName,
           'The Account supported-object config should preserve the object API name.'
-        );
-      System.Assert.areEqual(
-          'Account',
-          accountConfig.objectLabel,
-          'The Account supported-object config should preserve the object label.'
         );
       System.Assert.isTrue(
           accountConfig.supportsGates,
@@ -171,7 +167,6 @@ private class CKR_ChecklistSupportServicesTest {
       CKR_ChecklistGateRequest gateRequest = new CKR_ChecklistGateRequest();
       gateRequest.recordId = CKR_TestRecords.fakeId(Account.SObjectType, 1);
       gateRequest.objectApiName = 'Account';
-      gateRequest.runningUserId = UserInfo.getUserId();
 
       System.Assert.areEqual(
           CKR_TestRecords.fakeId(Account.SObjectType, 1),
@@ -182,11 +177,6 @@ private class CKR_ChecklistSupportServicesTest {
           'Account',
           gateRequest.objectApiName,
           'Gate request DTO should preserve the assigned object API name.'
-        );
-      System.Assert.areEqual(
-          UserInfo.getUserId(),
-          gateRequest.runningUserId,
-          'Gate request DTO should preserve the assigned running user id.'
         );
 
       CKR_ChecklistInstanceCreateRequest createRequest =
@@ -274,9 +264,12 @@ private class CKR_ChecklistSupportServicesTest {
     System.runAs(new User(Id = UserInfo.getUserId())) {
       System.Assert.areEqual(
           0,
-          CKR_SupportedObjectSelector.selectActiveByObjectApiName(
-              new Set<String>()
+          (
+              (CKR_ISupportedObjectSelector) CKR_AppFactory.getInstance(
+                CKR_ISupportedObjectSelector.class
+              )
             )
+            .selectActiveByObjectApiName(new Set<String>())
             .size(),
           'The supported-object selector should return an empty result for an empty input set.'
         );

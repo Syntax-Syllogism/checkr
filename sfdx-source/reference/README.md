@@ -18,6 +18,11 @@ Contents:
 - `user/permissionsets/CKR_Smoke_Compliance.permissionset-meta.xml`
   Reference permission set that grants the compliance smoke custom permission.
 
+Run the smoke seed in a fresh disposable org with `CKR_Admin` and
+`CKR_Smoke_Compliance` assigned to the seed runner. Initial item answers use
+the same access checks, completion rules, rollups and audit history as the
+viewer.
+
 Smoke seed run order:
 
 - Run `scripts/seedSmokeUsers.apex` first.

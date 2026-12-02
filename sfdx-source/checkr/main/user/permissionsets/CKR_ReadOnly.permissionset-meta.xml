@@ -144,6 +144,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>CKR_ChecklistInstance__c.CKR_Overdue__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>CKR_ChecklistInstance__c.CKR_IsOverdue__c</field>
         <readable>true</readable>
     </fieldPermissions>

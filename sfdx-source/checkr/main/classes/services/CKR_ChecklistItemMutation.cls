@@ -83,16 +83,29 @@ public inherited sharing class CKR_ChecklistItemMutation {
    * @param itemRecord item holding the values to apply or persist
    */
   private static void stampCompletion(CKR_ChecklistInstanceItem__c itemRecord) {
+    Boolean wasComplete = itemRecord.CKR_Completed__c == true;
     itemRecord.CKR_Completed__c = isItemComplete(itemRecord);
 
     if (itemRecord.CKR_Completed__c) {
-      itemRecord.CKR_CompletedBy__c = UserInfo.getUserId();
-      itemRecord.CKR_CompletedOn__c = System.now();
+      if (!wasComplete) {
+        itemRecord.CKR_CompletedBy__c = UserInfo.getUserId();
+        itemRecord.CKR_CompletedOn__c = System.now();
+      }
       return;
     }
 
     itemRecord.CKR_CompletedBy__c = null;
     itemRecord.CKR_CompletedOn__c = null;
+  }
+
+  /**
+   * Compares item text case-sensitively, including missing values.
+   * @param previous stored text
+   * @param current incoming text
+   * @return true when the text changed
+   */
+  public static Boolean textChanged(String previous, String current) {
+    return previous == null ? current != null : !previous.equals(current);
   }
 
   /**
@@ -115,6 +128,24 @@ public inherited sharing class CKR_ChecklistItemMutation {
       || !String.isBlank(itemRecord.CKR_Explanation__c);
     return valueSatisfied && explanationSatisfied;
   }
+  /**
+   * Rejects edits disallowed by the checklist's completion access mode.
+   * @param instanceRecord associated checklist and permission context
+   */
+  public static void enforceChecklistPermission(
+    CKR_ChecklistInstance__c instanceRecord
+  ) {
+    CKR_IChecklistPermissionService permissions =
+      (CKR_IChecklistPermissionService) CKR_AppFactory.getInstance(
+        CKR_IChecklistPermissionService.class
+      );
+    if (!permissions.canUpdateChecklistInstance(instanceRecord)) {
+      throw new AuraHandledException(
+        'You do not have permission to update checklist items for this checklist.'
+      );
+    }
+  }
+
   /**
    * Checks the checklist and label before doing record lookups.
    * @param request incoming values for the ad hoc item

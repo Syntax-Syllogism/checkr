@@ -46,74 +46,111 @@ private class CKR_ChecklistViewerSelectorTest {
   }
 
   @IsTest
-  static void selectItemsByChecklistInstanceIds_integrationHappyPath_returnsSortedItems() {
+  static void selectItemsByChecklistInstanceIds_integrationHappyPath_returnsItemsInSortOrder() {
     System.runAs(new User(Id = UserInfo.getUserId())) {
-      CKR_TestDataFactory.ChecklistInstanceSpec instanceSpec =
-        new CKR_TestDataFactory.ChecklistInstanceSpec();
-      instanceSpec.accountName = 'Viewer Items Parent';
-      instanceSpec.templateName = 'Viewer Items Template';
-      instanceSpec.requiredItemCount = 0;
-      instanceSpec.completedRequiredItemCount = 0;
-      instanceSpec.isComplete = false;
-      instanceSpec.isOverdue = false;
-      instanceSpec.percentComplete = 0;
-      CKR_TestDataFactory.ChecklistInstanceFixture fixture =
-        CKR_TestDataFactory.createAccountChecklistInstance(instanceSpec);
+      Id instanceId = createItemsChecklist();
+      CKR_ChecklistInstanceItem__c completed =
+        viewerItem(instanceId, 'Completed first', 1);
+      completed.CKR_Completed__c = true;
+      completed.CKR_CheckboxValue__c = true;
+      CKR_ChecklistInstanceItem__c required =
+        viewerItem(instanceId, 'Required third', 3);
+      required.CKR_Required__c = true;
+      CKR_TestDataFactory.insertItemFixtures(
+        new List<CKR_ChecklistInstanceItem__c>{
+          viewerItem(instanceId, 'Unordered', null),
+          required,
+          viewerItem(instanceId, 'Optional second', 2),
+          completed
+        }
+      );
 
-      insert new List<CKR_ChecklistInstanceItem__c>{
-        new CKR_ChecklistInstanceItem__c(
-          CKR_ChecklistInstance__c = fixture.instanceId,
-          CKR_SourceType__c = 'Template',
-          CKR_Label__c = 'Required pending',
-          CKR_ExplanationInputType__c = 'Text',
-          CKR_Required__c = true,
-          CKR_Completed__c = false,
-          CKR_SortOrder__c = 2
-        ),
-        new CKR_ChecklistInstanceItem__c(
-          CKR_ChecklistInstance__c = fixture.instanceId,
-          CKR_SourceType__c = 'Template',
-          CKR_Label__c = 'Optional pending',
-          CKR_ExplanationInputType__c = 'Picklist',
-          CKR_Required__c = false,
-          CKR_Completed__c = false,
-          CKR_SortOrder__c = 1
-        ),
-        new CKR_ChecklistInstanceItem__c(
-          CKR_ChecklistInstance__c = fixture.instanceId,
-          CKR_SourceType__c = 'AdHoc',
-          CKR_Label__c = 'Completed item',
-          CKR_ExplanationInputType__c = 'Text',
-          CKR_Required__c = false,
-          CKR_Completed__c = true,
-          CKR_SortOrder__c = 1
-        )
-      };
-
-      List<CKR_ChecklistInstanceItem__c> items =
-        new CKR_ChecklistViewerSelector().selectItemsByChecklistInstanceIds(
-          new Set<Id>{ fixture.instanceId }
+      List<String> labels =
+        itemLabels(
+          new CKR_ChecklistViewerSelector().selectItemsByChecklistInstanceIds(
+            new Set<Id>{ instanceId }
+          )
         );
 
       System.Assert.areEqual(
-          3,
-          items.size(),
-          'The selector should return all checklist items for the requested instance.'
+          new List<String>{
+            'Completed first',
+            'Optional second',
+            'Required third',
+            'Unordered'
+          },
+          labels,
+          'Template order takes precedence over completion and required state, with null sort orders last.'
         );
+    }
+  }
+
+  @IsTest
+  static void selectItemsByChecklistInstanceIds_completingItemDoesNotReorder() {
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      Id instanceId = createItemsChecklist();
+      CKR_ChecklistInstanceItem__c first = viewerItem(instanceId, 'First', 1);
+      CKR_TestDataFactory.insertItemFixtures(
+        new List<CKR_ChecklistInstanceItem__c>{
+          first,
+          viewerItem(instanceId, 'Second', 2),
+          viewerItem(instanceId, 'Third', 3)
+        }
+      );
+      CKR_ChecklistViewerSelector selector = new CKR_ChecklistViewerSelector();
+      Set<Id> instanceIds = new Set<Id>{ instanceId };
+      List<String> beforeLabels =
+        itemLabels(selector.selectItemsByChecklistInstanceIds(instanceIds));
+
+      // Item answers are only writable through the viewer controller.
+      CKR_ChecklistItemUpdateRequest completion =
+        new CKR_ChecklistItemUpdateRequest();
+      completion.checklistItemId = first.Id;
+      completion.checkboxValue = true;
+      completion.explanation = 'Done';
+      completion.explanationRequired = false;
+      CKR_ChecklistViewerController.updateChecklistItem(completion);
+      List<CKR_ChecklistInstanceItem__c> afterItems =
+        selector.selectItemsByChecklistInstanceIds(instanceIds);
+
       System.Assert.areEqual(
-          'Required pending',
-          items[0].CKR_Label__c,
-          'Incomplete required items should sort before other incomplete items.'
+          beforeLabels,
+          itemLabels(afterItems),
+          'Completing the first item should preserve the sequence on reload.'
         );
-      System.Assert.areEqual(
-          'Optional pending',
-          items[1].CKR_Label__c,
-          'Incomplete optional items should follow incomplete required items.'
+      System.Assert.isTrue(
+          afterItems[0].CKR_Completed__c,
+          'The first item should reflect the saved completion.'
         );
+    }
+  }
+
+  @IsTest
+  static void selectItemsByChecklistInstanceIds_equalSortOrder_keepsInsertionOrder() {
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      Id instanceId = createItemsChecklist();
+      CKR_ChecklistInstanceItem__c newer = viewerItem(instanceId, 'Newer', 1);
+      CKR_ChecklistInstanceItem__c itemA = viewerItem(instanceId, 'A', 1);
+      CKR_ChecklistInstanceItem__c itemB = viewerItem(instanceId, 'B', 1);
+      CKR_TestDataFactory.insertItemFixtures(
+        new List<CKR_ChecklistInstanceItem__c>{ newer, itemA, itemB }
+      );
+      Datetime earlierDate = Datetime.newInstanceGmt(2026, 1, 1, 0, 0, 0);
+      Test.setCreatedDate(newer.Id, earlierDate.addDays(1));
+      Test.setCreatedDate(itemA.Id, earlierDate);
+      Test.setCreatedDate(itemB.Id, earlierDate);
+
+      List<String> labels =
+        itemLabels(
+          new CKR_ChecklistViewerSelector().selectItemsByChecklistInstanceIds(
+            new Set<Id>{ instanceId }
+          )
+        );
+
       System.Assert.areEqual(
-          'Completed item',
-          items[2].CKR_Label__c,
-          'Completed items should sort after incomplete items.'
+          new List<String>{ 'A', 'B', 'Newer' },
+          labels,
+          'Equal sort orders tie by creation date first, then by ID for items created together.'
         );
     }
   }
@@ -139,5 +176,42 @@ private class CKR_ChecklistViewerSelectorTest {
           'An empty checklist instance id set should return no items.'
         );
     }
+  }
+
+  private static Id createItemsChecklist() {
+    CKR_TestDataFactory.ChecklistInstanceSpec spec =
+      new CKR_TestDataFactory.ChecklistInstanceSpec();
+    spec.accountName = 'Viewer Items Parent';
+    spec.templateName = 'Viewer Items Template';
+    spec.requiredItemCount = 0;
+    spec.completedRequiredItemCount = 0;
+    spec.isComplete = false;
+    spec.isOverdue = false;
+    spec.percentComplete = 0;
+    return CKR_TestDataFactory.createAccountChecklistInstance(spec).instanceId;
+  }
+
+  private static CKR_ChecklistInstanceItem__c viewerItem(
+    Id instanceId,
+    String label,
+    Integer sortOrder
+  ) {
+    return new CKR_ChecklistInstanceItem__c(
+      CKR_ChecklistInstance__c = instanceId,
+      CKR_SourceType__c = 'Template',
+      CKR_Label__c = label,
+      CKR_ExplanationInputType__c = 'Text',
+      CKR_SortOrder__c = sortOrder
+    );
+  }
+
+  private static List<String> itemLabels(
+    List<CKR_ChecklistInstanceItem__c> items
+  ) {
+    List<String> labels = new List<String>();
+    for (CKR_ChecklistInstanceItem__c item : items) {
+      labels.add(item.CKR_Label__c);
+    }
+    return labels;
   }
 }

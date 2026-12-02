@@ -30,11 +30,17 @@ export default {
     ctx.auditActor = { username, ...actor };
     seed(ctx, { ownerId: actor.Id });
     ctx.runAnonymous(`
-      CKR_ChecklistTemplateVersion__c version=[SELECT Id, CKR_ChecklistTemplate__c FROM CKR_ChecklistTemplateVersion__c WHERE CKR_ChecklistTemplate__r.CKR_DeveloperName__c=${soqlLiteral(ctx.fixtureKey + "_0")}];
+      CKR_ChecklistTemplate__c template=[SELECT Id FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c=${soqlLiteral(ctx.fixtureKey + "_0")}];
       Account parent=[SELECT Id FROM Account WHERE Name=${soqlLiteral(ctx.fixtureKey + "-0")}];
-      CKR_ChecklistInstance__c instance=new CKR_ChecklistInstance__c(OwnerId=${soqlLiteral(actor.Id)}, CKR_ChecklistTemplate__c=version.CKR_ChecklistTemplate__c, CKR_ChecklistTemplateVersion__c=version.Id, CKR_ParentRecordId__c=parent.Id, CKR_ParentObjectApiName__c='Account', CKR_UniqueKey__c=parent.Id+'|'+version.CKR_ChecklistTemplate__c);
-      insert instance;
-      ((CKR_IChecklistAuditService)CKR_AppFactory.getInstance(CKR_IChecklistAuditService.class)).record(new List<CKR_ChecklistAuditEvent__c>{new CKR_ChecklistAuditEvent__c(CKR_ChecklistInstance__c=instance.Id, CKR_EventType__c='ItemCompleted')});
+      CKR_ChecklistInstanceCreateRequest request = new CKR_ChecklistInstanceCreateRequest();
+      request.parentRecordId = parent.Id;
+      request.parentObjectApiName = 'Account';
+      request.templateId = template.Id;
+      CKR_IChecklistInstanceService service = (CKR_IChecklistInstanceService)CKR_AppFactory.getInstance(CKR_IChecklistInstanceService.class);
+      CKR_ChecklistInstanceCreateResult created = service.createFromTemplate(request);
+      System.Assert.isTrue(created.success, String.join(created.messages, '; '));
+      update new CKR_ChecklistInstance__c(Id=created.checklistInstanceId, OwnerId=${soqlLiteral(actor.Id)});
+      ((CKR_IChecklistAuditService)CKR_AppFactory.getInstance(CKR_IChecklistAuditService.class)).record(new List<CKR_ChecklistAuditEvent__c>{new CKR_ChecklistAuditEvent__c(CKR_ChecklistInstance__c=created.checklistInstanceId, CKR_EventType__c='ItemCompleted')});
       insert new CKR_GateBypassEvent__c(CKR_RecordId__c=parent.Id, CKR_ObjectApiName__c='Account', CKR_Source__c='CustomPermission', CKR_Actor__c=${soqlLiteral(actor.Id)}, CKR_OccurredOn__c=System.now());
     `);
   },
@@ -137,7 +143,7 @@ export default {
     ctx.check(
       "Guard and assigned-maintenance Apex tests pass in Salesforce",
       result.result.summary?.outcome === "Passed" &&
-        Number(result.result.summary?.testsRan) === 7
+        Number(result.result.summary?.testsRan) === 6
     );
   },
   cleanup(ctx) {

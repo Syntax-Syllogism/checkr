@@ -44,7 +44,7 @@ private class CKR_UserModeIT {
         CKR_CheckboxValue__c = false,
         CKR_SortOrder__c = 1
       );
-    insert itemRecord;
+    CKR_TestDataFactory.insertItemFixture(itemRecord);
     return itemRecord;
   }
 
@@ -172,7 +172,17 @@ private class CKR_UserModeIT {
       actionRequest3.templateId = templateFixture.templateId;
       actionRequest3.parentRecordId = account.Id;
       actionRequest3.parentObjectApiName = 'Account';
-      actionRequest3.dueDate = Date.today().addDays(7);
+      actionRequest3.dueDate = Date.today();
+      CKR_ChecklistInstance__c direct =
+        new CKR_ChecklistInstance__c(
+          CKR_ChecklistTemplate__c = templateFixture.templateId,
+          CKR_ChecklistTemplateVersion__c = templateFixture.versionId,
+          CKR_ParentRecordId__c = account.Id,
+          CKR_ParentObjectApiName__c = 'Account'
+        );
+      System.Assert.isFalse(
+          Database.insert(direct, false, AccessLevel.USER_MODE).isSuccess()
+        );
       result =
         CKR_ChecklistCreateActionController.createChecklistAction(
           actionRequest3
@@ -268,15 +278,12 @@ private class CKR_UserModeIT {
         'The item has linked history before removal.'
       );
     System.runAs(runner) {
-      Savepoint requestStart = Database.setSavepoint();
       try {
         CKR_ChecklistViewerController.removeAdHocItem(adHoc.Id);
         System.Assert.fail('Audited item deletion must require maintenance.');
-      } catch (DmlException error) {
-        // Simulate the failed Aura request's transaction rollback after catching it here.
-        Database.rollback(requestStart);
+      } catch (AuraHandledException error) {
         System.Assert.isTrue(
-            error.getMessage().contains(CKR_AuditRecordGuard.MESSAGE)
+            error.getMessage().contains('CheckR Audit Maintenance')
           );
       }
     }
@@ -457,6 +464,194 @@ private class CKR_UserModeIT {
   }
 
   @IsTest
+  static void ckrUser_cannotRewriteSnapshotsOrDeleteRequiredItems_integrationHappyPath() {
+    CKR_TestDataFactory.ChecklistInstanceSpec spec =
+      new CKR_TestDataFactory.ChecklistInstanceSpec();
+    spec.accountName = 'Protected snapshot';
+    spec.templateName = 'Protected snapshot';
+    CKR_TestDataFactory.ChecklistInstanceFixture fixture =
+      CKR_TestDataFactory.createAccountChecklistInstance(spec);
+    CKR_ChecklistInstanceItem__c item = insertItem(fixture.instanceId);
+    CKR_TestDataFactory.TemplateFixture other =
+      CKR_TestDataFactory.createDraftAccountTemplate('Other version');
+    User runner = userWith('CKR_User', 'ckrsnap');
+    update new Account(Id = fixture.accountId, OwnerId = runner.Id);
+    update new CKR_ChecklistInstance__c(
+      Id = fixture.instanceId,
+      OwnerId = runner.Id
+    );
+
+    System.runAs(runner) {
+      Database.SaveResult changed =
+        Database.update(
+          new CKR_ChecklistInstance__c(
+            Id = fixture.instanceId,
+            CKR_ChecklistTemplateVersion__c = other.versionId
+          ),
+          false,
+          AccessLevel.USER_MODE
+        );
+      System.Assert.isFalse(
+          changed.isSuccess(),
+          'The originating version must be immutable.'
+        );
+      Database.SaveResult answered =
+        Database.update(
+          new CKR_ChecklistInstanceItem__c(
+            Id = item.Id,
+            CKR_CheckboxValue__c = true
+          ),
+          false,
+          AccessLevel.USER_MODE
+        );
+      System.Assert.isFalse(
+          answered.isSuccess(),
+          'Direct answers must go through the editor.'
+        );
+      Database.DeleteResult removed =
+        Database.delete(item.Id, false, AccessLevel.USER_MODE);
+      System.Assert.isFalse(
+          removed.isSuccess(),
+          'An untouched required item must remain in the checklist.'
+        );
+    }
+  }
+
+  @IsTest
+  static void ckrUser_dueDateEditImmediatelyChangesOverdue_integrationHappyPath() {
+    CKR_TestDataFactory.ChecklistInstanceSpec spec =
+      new CKR_TestDataFactory.ChecklistInstanceSpec();
+    spec.accountName = 'Due date';
+    spec.templateName = 'Due date';
+    spec.dueDate = Date.today();
+    spec.isComplete = false;
+    CKR_TestDataFactory.ChecklistInstanceFixture fixture =
+      CKR_TestDataFactory.createAccountChecklistInstance(spec);
+    User runner = userWith('CKR_User', 'ckrdue');
+    update new CKR_ChecklistInstance__c(
+      Id = fixture.instanceId,
+      OwnerId = runner.Id
+    );
+    System.runAs(runner) {
+      // TODAY() follows the runner's time zone, so set "today" as the runner.
+      update as user new CKR_ChecklistInstance__c(
+        Id = fixture.instanceId,
+        CKR_DueDate__c = Date.today()
+      );
+      System.Assert.isFalse(
+          [
+            SELECT CKR_Overdue__c
+            FROM CKR_ChecklistInstance__c
+            WHERE Id = :fixture.instanceId
+          ]
+            .CKR_Overdue__c
+        );
+      update as user new CKR_ChecklistInstance__c(
+        Id = fixture.instanceId,
+        CKR_DueDate__c = Date.today().addDays(-1)
+      );
+      System.Assert.isTrue(
+          [
+            SELECT CKR_Overdue__c
+            FROM CKR_ChecklistInstance__c
+            WHERE Id = :fixture.instanceId
+          ]
+            .CKR_Overdue__c
+        );
+      update as user new CKR_ChecklistInstance__c(
+        Id = fixture.instanceId,
+        CKR_DueDate__c = Date.today().addDays(1)
+      );
+      System.Assert.isFalse(
+          [
+            SELECT CKR_Overdue__c
+            FROM CKR_ChecklistInstance__c
+            WHERE Id = :fixture.instanceId
+          ]
+            .CKR_Overdue__c
+        );
+    }
+  }
+
+  @IsTest
+  static void secondEditorPreservesCompletionUntilReopened_integrationHappyPath() {
+    CKR_TestDataFactory.ChecklistInstanceSpec spec =
+      new CKR_TestDataFactory.ChecklistInstanceSpec();
+    spec.accountName = 'Completion stamps';
+    spec.templateName = 'Completion stamps';
+    CKR_TestDataFactory.ChecklistInstanceFixture fixture =
+      CKR_TestDataFactory.createAccountChecklistInstance(spec);
+    CKR_ChecklistInstanceItem__c item = insertItem(fixture.instanceId);
+    User runner = userWith('CKR_User', 'ckrstamp');
+    CKR_ChecklistItemUpdateRequest request =
+      new CKR_ChecklistItemUpdateRequest();
+    request.checklistItemId = item.Id;
+    request.checkboxValue = true;
+    request.explanation = 'Original';
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      CKR_ChecklistViewerController.updateChecklistItem(request);
+    }
+    CKR_ChecklistInstanceItem__c initial = [
+      SELECT CKR_CompletedBy__c, CKR_CompletedOn__c
+      FROM CKR_ChecklistInstanceItem__c
+      WHERE Id = :item.Id
+    ];
+    update new Account(Id = fixture.accountId, OwnerId = runner.Id);
+    update new CKR_ChecklistInstance__c(
+      Id = fixture.instanceId,
+      OwnerId = runner.Id
+    );
+
+    System.runAs(runner) {
+      request.explanation = 'original';
+      CKR_ChecklistViewerController.updateChecklistItem(request);
+      CKR_ChecklistInstanceItem__c edited = [
+        SELECT CKR_CompletedBy__c, CKR_CompletedOn__c, CKR_Explanation__c
+        FROM CKR_ChecklistInstanceItem__c
+        WHERE Id = :item.Id
+      ];
+      System.Assert.isTrue('original'.equals(edited.CKR_Explanation__c));
+      System.Assert.areEqual(
+          2,
+          [
+            SELECT COUNT()
+            FROM CKR_ChecklistAuditEvent__c
+            WHERE
+              CKR_ChecklistInstanceItem__c = :item.Id
+              AND CKR_EventType__c = 'ExplanationChanged'
+          ]
+        );
+      System.Assert.areEqual(
+          initial.CKR_CompletedBy__c,
+          edited.CKR_CompletedBy__c
+        );
+      System.Assert.areEqual(
+          initial.CKR_CompletedOn__c,
+          edited.CKR_CompletedOn__c
+        );
+
+      request.checkboxValue = false;
+      CKR_ChecklistViewerController.updateChecklistItem(request);
+      CKR_ChecklistInstanceItem__c reopened = [
+        SELECT CKR_CompletedBy__c, CKR_CompletedOn__c, CKR_Completed__c
+        FROM CKR_ChecklistInstanceItem__c
+        WHERE Id = :item.Id
+      ];
+      System.Assert.isNull(reopened.CKR_CompletedBy__c);
+      System.Assert.isNull(reopened.CKR_CompletedOn__c);
+      System.Assert.isFalse(reopened.CKR_Completed__c);
+      System.Assert.isFalse(
+          [
+            SELECT CKR_IsComplete__c
+            FROM CKR_ChecklistInstance__c
+            WHERE Id = :fixture.instanceId
+          ]
+            .CKR_IsComplete__c
+        );
+    }
+  }
+
+  @IsTest
   static void ckrUser_canReadEverySelectorField_integrationHappyPath() {
     Map<String, List<String>> selectorFields =
       new Map<String, List<String>>{
@@ -471,6 +666,8 @@ private class CKR_UserModeIT {
           'CKR_CheckboxValue__c',
           'CKR_Explanation__c',
           'CKR_Completed__c',
+          'CKR_CompletedBy__c',
+          'CKR_CompletedOn__c',
           'CKR_SortOrder__c'
         },
         'CKR_ChecklistInstance__c' => new List<String>{
@@ -478,7 +675,7 @@ private class CKR_UserModeIT {
           'CKR_ChecklistTemplate__c',
           'CKR_ChecklistTemplateVersion__c',
           'CKR_IsComplete__c',
-          'CKR_IsOverdue__c',
+          'CKR_Overdue__c',
           'CKR_PercentComplete__c',
           'CKR_DueDate__c',
           'CKR_UniqueKey__c'

@@ -7,11 +7,18 @@ private class CKR_SmokeSeedIT {
     System.runAs(new User(Id = UserInfo.getUserId())) {
       provisionSmokePersonas();
       CheckrSmokeUserSeed.run();
+      insert new PermissionSetAssignment(
+        AssigneeId = UserInfo.getUserId(),
+        PermissionSetId =
+          [SELECT Id FROM PermissionSet WHERE Name = 'CKR_Smoke_Compliance'].Id
+      );
     }
 
-    Test.startTest();
-    CheckrSmokeSeed.run();
-    Test.stopTest();
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      Test.startTest();
+      CheckrSmokeSeed.run();
+      Test.stopTest();
+    }
 
     Id adminUserId = UserInfo.getUserId();
     System.Assert.isTrue(

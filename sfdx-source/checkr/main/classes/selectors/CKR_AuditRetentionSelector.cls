@@ -53,25 +53,6 @@ public without sharing class CKR_AuditRetentionSelector
   }
 
   /**
-   * Identifies items whose lookup is referenced by audit history.
-   * @param itemIds item IDs considered for deletion
-   * @return item IDs with audit events
-   */
-  public Set<Id> selectAuditedItemIds(Set<Id> itemIds) {
-    Set<Id> result = new Set<Id>();
-    if (itemIds.isEmpty()) {
-      return result;
-    }
-    for (SObject row : querySystemModeWithBinds(
-      'SELECT CKR_ChecklistInstanceItem__c FROM CKR_ChecklistAuditEvent__c WHERE CKR_ChecklistInstanceItem__c IN :itemIds GROUP BY CKR_ChecklistInstanceItem__c',
-      new Map<String, Object>{ 'itemIds' => itemIds }
-    )) {
-      result.add((Id) row.get('CKR_ChecklistInstanceItem__c'));
-    }
-    return result;
-  }
-
-  /**
    * Identifies instances whose deletion would cascade to audit history.
    * @param instanceIds checklist instance IDs
    * @return instance IDs with audit events

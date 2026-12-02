@@ -38,14 +38,13 @@ bypass history exists. This also applies to maintainers. Export the rule and
 linked history first; a maintainer must explicitly delete the linked bypass
 events before deleting otherwise deletable configuration. Rules without bypass
 history retain their existing lifecycle deletion behavior.
-Deleting an audited checklist item also requires maintenance. An item
-before-delete guard checks all linked audit events in one system-mode aggregate
-query and rejects deletion before Salesforce can clear the
-`CKR_ChecklistInstanceItem__c` SetNull lookup. This includes ad hoc items created
-through the viewer, which already have an `AdHocItemAdded` event: ordinary users
-can edit them but must ask a maintainer to remove them. Items without linked
-audit events remain deletable. With maintenance, item deletion retains the audit
-event and clears its item lookup; export the item and linked history first.
+Directly deleting any checklist item requires `CKR_Audit_Maintenance` and
+item delete access, including untouched template items. The viewer offers
+ad hoc removal to maintainers who can edit the checklist. Salesforce retains
+the audit event and clears its item lookup on deletion. Export the item and
+linked history first. Instance cascades follow the instance deletion rule
+above.
+
 Instance and item deletion behaviors are verified by the five passing Apex methods in the
 [2026-10-20 Salesforce evidence run](evidence/2026-10-20-audit-integrity-4e93bc7/README.md).
 

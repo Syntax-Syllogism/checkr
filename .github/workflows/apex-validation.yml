@@ -1,0 +1,59 @@
+name: Apex validation
+
+on:
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: vars.CHECKR_ORG_VALIDATION == 'enabled' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment: checkr-apex-validation
+    steps:
+      - name: Check out the commit under test
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@2.158.7
+
+      - name: Compile source and run local Apex tests
+        env:
+          CHECKR_VALIDATION_AUTH_URL: ${{ secrets.CHECKR_VALIDATION_AUTH_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$CHECKR_VALIDATION_AUTH_URL"
+          printf '%s\n' "$CHECKR_VALIDATION_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin --alias checkr-validation --json > "$RUNNER_TEMP/checkr-org-auth.json"
+          sf project deploy start --dry-run --source-dir sfdx-source/checkr --source-dir sfdx-source/reference --test-level RunLocalTests --wait 60 --target-org checkr-validation --json | tee "$RUNNER_TEMP/checkr-org-deploy.json"
+          node -e 'const { result } = require(process.argv[1]); if (result?.status !== "Succeeded") process.exit(1)' "$RUNNER_TEMP/checkr-org-deploy.json"
+
+  apex-validation:
+    if: always()
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      VALIDATION_ENABLED: ${{ vars.CHECKR_ORG_VALIDATION }}
+      VALIDATION_RESULT: ${{ needs.validate.result }}
+    steps:
+      - name: Require successful org validation
+        run: |
+          if [ "$VALIDATION_ENABLED" != enabled ]; then
+            echo "Configure checkr-apex-validation and enable CHECKR_ORG_VALIDATION before requiring this check."
+            exit 1
+          fi
+          if [ "$VALIDATION_RESULT" != success ]; then
+            echo "Apex validation requires a trusted repository branch and a successful org run."
+            exit 1
+          fi

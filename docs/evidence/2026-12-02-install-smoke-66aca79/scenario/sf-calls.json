@@ -1,0 +1,806 @@
+[
+  {
+    "command": [
+      "org",
+      "display",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "id": "00DcU00000MN1iKUAT",
+      "devHubId": "[REDACTED USER]",
+      "apiVersion": "68.0",
+      "accessToken": "[REDACTED]",
+      "instanceUrl": "https://page-flow-5306-dev-ed.scratch.my.salesforce.com",
+      "username": "[REDACTED]",
+      "clientId": "PlatformCLI",
+      "status": "Active",
+      "expirationDate": "2026-12-09",
+      "createdBy": "[REDACTED USER]",
+      "edition": "Developer",
+      "orgName": "Syntax & Syllogism",
+      "createdDate": "2026-12-02T08:55:54.000+0000",
+      "signupUsername": "[REDACTED]",
+      "alias": "checkr-install"
+    },
+    "warnings": [
+      "Secrets are now hidden from 'sf org display' command output. Use the 'sf org auth' commands instead. As a temporary workaround, you can set SF_TEMP_SHOW_SECRETS=true to render these secrets. This workaround will be removed in an upcoming release."
+    ]
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "Organization",
+            "url": "/services/data/v68.0/sobjects/Organization/00DcU00000MN1iKUAT"
+          },
+          "Id": "00DcU00000MN1iKUAT",
+          "OrganizationType": "Developer Edition",
+          "IsSandbox": true
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "package",
+      "install",
+      "--package"
+    ],
+    "status": 0,
+    "result": {
+      "attributes": {
+        "type": "PackageInstallRequest",
+        "url": "/services/data/v68.0/tooling/sobjects/PackageInstallRequest/0HfcU000003xi8ASAQ"
+      },
+      "Id": "0HfcU000003xi8ASAQ",
+      "IsDeleted": false,
+      "CreatedDate": "2026-12-02T09:03:46.000+0000",
+      "CreatedById": "005cU00000OpGpnQAF",
+      "LastModifiedDate": "2026-12-02T09:03:46.000+0000",
+      "LastModifiedById": "005cU00000OpGpnQAF",
+      "SystemModstamp": "2026-12-02T09:03:46.000+0000",
+      "SubscriberPackageVersionKey": "04tfj000000p8pxAAA",
+      "NameConflictResolution": "Block",
+      "SecurityType": "None",
+      "PackageInstallSource": "U",
+      "ProfileMappings": null,
+      "Password": "[REDACTED]",
+      "EnableRss": false,
+      "UpgradeType": "mixed-mode",
+      "ApexCompileType": "all",
+      "SkipHandlers": null,
+      "Status": "SUCCESS",
+      "Errors": null
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "org",
+      "display",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "id": "00DcU00000MN1iKUAT",
+      "devHubId": "[REDACTED USER]",
+      "apiVersion": "68.0",
+      "accessToken": "[REDACTED]",
+      "instanceUrl": "https://page-flow-5306-dev-ed.scratch.my.salesforce.com",
+      "username": "[REDACTED]",
+      "clientId": "PlatformCLI",
+      "status": "Active",
+      "expirationDate": "2026-12-09",
+      "createdBy": "[REDACTED USER]",
+      "edition": "Developer",
+      "orgName": "Syntax & Syllogism",
+      "createdDate": "2026-12-02T08:55:54.000+0000",
+      "signupUsername": "[REDACTED]",
+      "alias": "checkr-install"
+    },
+    "warnings": [
+      "Secrets are now hidden from 'sf org display' command output. Use the 'sf org auth' commands instead. As a temporary workaround, you can set SF_TEMP_SHOW_SECRETS=true to render these secrets. This workaround will be removed in an upcoming release."
+    ]
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "PermissionSetAssignment",
+            "url": "/services/data/v68.0/sobjects/PermissionSetAssignment/0PacU00000LzgzkSAB"
+          },
+          "PermissionSet": {
+            "attributes": {
+              "type": "PermissionSet",
+              "url": "/services/data/v68.0/sobjects/PermissionSet/0PScU00000Bpc89WAB"
+            },
+            "Name": "CKR_Admin"
+          }
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "Profile",
+            "url": "/services/data/v68.0/sobjects/Profile/00ecU00000AVKOfQAP"
+          },
+          "Id": "00ecU00000AVKOfQAP",
+          "UserLicense": {
+            "attributes": {
+              "type": "UserLicense",
+              "url": "/services/data/v68.0/sobjects/UserLicense/100cU00000V4ZmxQAF"
+            },
+            "Name": "Salesforce"
+          }
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [],
+      "totalSize": 0,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "org",
+      "create",
+      "user"
+    ],
+    "status": 0,
+    "result": {
+      "orgId": "00DcU00000MN1iKUAT",
+      "permissionSetAssignments": [],
+      "fields": {
+        "id": "005cU00000Oq5twQAB",
+        "username": "[REDACTED]",
+        "alias": "ckrevid",
+        "email": "[REDACTED]",
+        "emailencodingkey": "UTF-8",
+        "languagelocalekey": "en_US",
+        "localesidkey": "en_US",
+        "profileid": "00ecU00000AVKOfQAP",
+        "lastname": "Checkr Evidence",
+        "timezonesidkey": "America/New_York"
+      }
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "org",
+      "display",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "id": "00DcU00000MN1iKUAT",
+      "apiVersion": "68.0",
+      "accessToken": "[REDACTED]",
+      "instanceUrl": "https://page-flow-5306-dev-ed.scratch.my.salesforce.com",
+      "username": "[REDACTED]",
+      "clientId": "PlatformCLI",
+      "connectedStatus": "Connected"
+    },
+    "warnings": [
+      "Secrets are now hidden from 'sf org display' command output. Use the 'sf org auth' commands instead. As a temporary workaround, you can set SF_TEMP_SHOW_SECRETS=true to render these secrets. This workaround will be removed in an upcoming release."
+    ]
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [],
+      "totalSize": 0,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "org",
+      "assign",
+      "permset"
+    ],
+    "status": 0,
+    "result": {
+      "successes": [
+        {
+          "name": "[REDACTED]",
+          "value": "CKR_User"
+        }
+      ],
+      "failures": []
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "package",
+      "installed",
+      "list"
+    ],
+    "status": 0,
+    "result": [
+      {
+        "Id": "0A3cU000003m2LySAI",
+        "SubscriberPackageId": "033fj000000mueDAAQ",
+        "SubscriberPackageName": "checkr",
+        "SubscriberPackageNamespace": null,
+        "SubscriberPackageVersionId": "04tfj000000p8pxAAA",
+        "SubscriberPackageVersionName": "ver 0.2.0",
+        "SubscriberPackageVersionNumber": "0.2.0.1",
+        "VersionSettings": ""
+      }
+    ],
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "PermissionSet",
+            "url": "/services/data/v68.0/sobjects/PermissionSet/0PScU00000Bpc89WAB"
+          },
+          "Name": "CKR_Admin"
+        },
+        {
+          "attributes": {
+            "type": "PermissionSet",
+            "url": "/services/data/v68.0/sobjects/PermissionSet/0PScU00000Bpc8AWAR"
+          },
+          "Name": "CKR_AuditMaintenance"
+        },
+        {
+          "attributes": {
+            "type": "PermissionSet",
+            "url": "/services/data/v68.0/sobjects/PermissionSet/0PScU00000Bpc8BWAR"
+          },
+          "Name": "CKR_GateBypass"
+        },
+        {
+          "attributes": {
+            "type": "PermissionSet",
+            "url": "/services/data/v68.0/sobjects/PermissionSet/0PScU00000Bpc8CWAR"
+          },
+          "Name": "CKR_ReadOnly"
+        },
+        {
+          "attributes": {
+            "type": "PermissionSet",
+            "url": "/services/data/v68.0/sobjects/PermissionSet/0PScU00000Bpc8DWAR"
+          },
+          "Name": "CKR_User"
+        }
+      ],
+      "totalSize": 5,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--use-tooling-api"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "LightningComponentBundle",
+            "url": "/services/data/v68.0/tooling/sobjects/LightningComponentBundle/0RbcU00000987aESAQ"
+          },
+          "DeveloperName": "ckrChecklistCreateAction"
+        },
+        {
+          "attributes": {
+            "type": "LightningComponentBundle",
+            "url": "/services/data/v68.0/tooling/sobjects/LightningComponentBundle/0RbcU00000987aGSAQ"
+          },
+          "DeveloperName": "ckrChecklistViewer"
+        },
+        {
+          "attributes": {
+            "type": "LightningComponentBundle",
+            "url": "/services/data/v68.0/tooling/sobjects/LightningComponentBundle/0RbcU00000987aHSAQ"
+          },
+          "DeveloperName": "ckrPublishTemplateVersion"
+        }
+      ],
+      "totalSize": 3,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "CKR_SupportedObject__mdt",
+            "url": "/services/data/v68.0/sobjects/CKR_SupportedObject__mdt/m00cU00000V5PaEQAV"
+          },
+          "DeveloperName": "Account"
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "project",
+      "deploy",
+      "start"
+    ],
+    "status": 0,
+    "result": {
+      "checkOnly": false,
+      "completedDate": "2026-12-02T09:06:07.000Z",
+      "createdBy": "005cU00000OpGpn",
+      "createdByName": "User User",
+      "createdDate": "2026-12-02T09:06:05.000Z",
+      "details": {
+        "componentSuccesses": [
+          {
+            "changed": true,
+            "componentType": "ApexTrigger",
+            "created": true,
+            "createdDate": "2026-12-02T09:06:06.000Z",
+            "deleted": false,
+            "fileName": "triggers/CKR_AccountTrigger.trigger",
+            "fullName": "CKR_AccountTrigger",
+            "id": "01qcU00000AkxgrQAB",
+            "success": true
+          },
+          {
+            "changed": true,
+            "componentType": "",
+            "created": false,
+            "createdDate": "2026-12-02T09:06:06.000Z",
+            "deleted": false,
+            "fileName": "package.xml",
+            "fullName": "package.xml",
+            "success": true
+          }
+        ],
+        "runTestResult": {
+          "numFailures": 0,
+          "numTestsRun": 0,
+          "totalTime": 0,
+          "codeCoverage": [],
+          "codeCoverageWarnings": [],
+          "failures": [],
+          "flowCoverage": [],
+          "flowCoverageWarnings": [],
+          "successes": []
+        },
+        "componentFailures": []
+      },
+      "done": true,
+      "id": "0AfcU00000CPpJmSAL",
+      "ignoreWarnings": false,
+      "lastModifiedDate": "2026-12-02T09:06:07.000Z",
+      "numberComponentErrors": 0,
+      "numberComponentsDeployed": 1,
+      "numberComponentsTotal": 1,
+      "numberFiles": "4",
+      "numberTestErrors": 0,
+      "numberTestsCompleted": 0,
+      "numberTestsTotal": 0,
+      "rollbackOnError": true,
+      "runTestsEnabled": false,
+      "startDate": "2026-12-02T09:06:05.000Z",
+      "status": "Succeeded",
+      "success": true,
+      "zipSize": 1005,
+      "files": [
+        {
+          "fullName": "CKR_AccountTrigger",
+          "type": "ApexTrigger",
+          "state": "Created",
+          "filePath": "sfdx-source/reference/main/triggers/CKR_AccountTrigger.trigger"
+        },
+        {
+          "fullName": "CKR_AccountTrigger",
+          "type": "ApexTrigger",
+          "state": "Created",
+          "filePath": "sfdx-source/reference/main/triggers/CKR_AccountTrigger.trigger-meta.xml"
+        }
+      ],
+      "zipFileCount": 3,
+      "deployUrl": "[REDACTED URL]"
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "User",
+            "url": "/services/data/v68.0/sobjects/User/005cU00000Oq5twQAB"
+          },
+          "Id": "005cU00000Oq5twQAB"
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "apex",
+      "run",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "success": true,
+      "compiled": true,
+      "compileProblem": "",
+      "exceptionMessage": "",
+      "exceptionStackTrace": "",
+      "line": -1,
+      "column": -1,
+      "logs": "68.0 APEX_CODE,DEBUG;APEX_PROFILING,INFO\nExecute Anonymous: \nExecute Anonymous:     String key = 'CKREvidenced0557c7004074d22b6609c9c0cf35e8a';\nExecute Anonymous:     List<Account> accounts = new List<Account>();\nExecute Anonymous:     for (Integer i=0; i<1; i++) accounts.add(new Account(\nExecute Anonymous:       Name=key+'-'+i, Rating='Cold', OwnerId='005cU00000Oq5twQAB'));\nExecute Anonymous:     insert accounts;\nExecute Anonymous:     for (Integer i=0; i<1; i++) {\nExecute Anonymous:       CKR_ChecklistTemplate__c template = new CKR_ChecklistTemplate__c(\nExecute Anonymous:         Name=key+'-'+i, CKR_DeveloperName__c=key+'_'+i,\nExecute Anonymous:         CKR_TargetObjectApiName__c='Account', CKR_SupportedObjectDeveloperName__c='Account', CKR_Active__c=true);\nExecute Anonymous:       insert template;\nExecute Anonymous:       CKR_ChecklistTemplateVersion__c version = new CKR_ChecklistTemplateVersion__c(\nExecute Anonymous:         CKR_ChecklistTemplate__c=template.Id, CKR_Status__c='Draft',\nExecute Anonymous:         CKR_VersionNumber__c=1, CKR_CompletionAccessMode__c='EditAccess');\nExecute Anonymous:       insert version;\nExecute Anonymous:       insert new CKR_ChecklistTemplateItem__c(CKR_ChecklistTemplateVersion__c=version.Id,\nExecute Anonymous:         CKR_Label__c='Evidence required item', CKR_Required__c=true, CKR_ExplanationInputType__c='Text', CKR_SortOrder__c=1);\nExecute Anonymous:       insert new CKR_ChecklistGateRule__c(CKR_ChecklistTemplateVersion__c=version.Id,\nExecute Anonymous:         CKR_Active__c=true, CKR_ProtectedActionType__c='SpecificFieldValueChange',\nExecute Anonymous:         CKR_TargetFieldApiName__c='Rating', CKR_TargetValue__c='Hot',\nExecute Anonymous:         CKR_ErrorMessage__c=key+' requires completion', CKR_SortOrder__c=i);\nExecute Anonymous:       ((CKR_IChecklistTemplateVersionService)CKR_AppFactory.getInstance(CKR_IChecklistTemplateVersionService.class)).publish(version.Id);\nExecute Anonymous:     }\nExecute Anonymous:   \n01:06:21.752 (752162809)|USER_INFO|[EXTERNAL]|005cU00000OpGpn|[REDACTED]|(GMT-08:00) Pacific Standard Time (America/Los_Angeles)|GMT-08:00\n01:06:21.752 (752186389)|EXECUTION_STARTED\n01:06:21.752 (752196679)|CODE_UNIT_STARTED|[EXTERNAL]|execute_anonymous_apex\n01:06:21.752 (879856838)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000Akxgr|CKR_AccountTrigger on Account trigger event BeforeInsert|__sfdc_trigger/CKR_AccountTrigger\n01:06:21.887 (887479366)|CUMULATIVE_LIMIT_USAGE\n01:06:21.887 (887479366)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 0 out of 100\n  Number of query rows: 0 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 1 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 1 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:21.887 (887479366)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:21.752 (887677858)|CODE_UNIT_FINISHED|CKR_AccountTrigger on Account trigger event BeforeInsert|__sfdc_trigger/CKR_AccountTrigger\n01:06:21.752 (897397403)|CODE_UNIT_STARTED|[EXTERNAL]|DuplicateDetector\n01:06:21.752 (935741887)|CODE_UNIT_FINISHED|DuplicateDetector\n01:06:21.752 (1073478933)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH9|CKR_ChecklistTemplateVersionTrigger on CKR_ChecklistTemplateVersion trigger event BeforeInsert|__sfdc_trigger/CKR_ChecklistTemplateVersionTrigger\n01:06:22.411 (1411429336)|CUMULATIVE_LIMIT_USAGE\n01:06:22.411 (1411429336)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 0 out of 100\n  Number of query rows: 0 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 3 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 3 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:22.411 (1411429336)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:21.752 (1411833589)|CODE_UNIT_FINISHED|CKR_ChecklistTemplateVersionTrigger on CKR_ChecklistTemplateVersion trigger event BeforeInsert|__sfdc_trigger/CKR_ChecklistTemplateVersionTrigger\n01:06:21.752 (1471737116)|CODE_UNIT_STARTED|[EXTERNAL]|Validation:CKR_ChecklistTemplateItem:new\n01:06:21.752 (1471801427)|CODE_UNIT_FINISHED|Validation:CKR_ChecklistTemplateItem:new\n01:06:21.752 (1527833198)|CODE_UNIT_STARTED|[EXTERNAL]|Validation:CKR_ChecklistGateRule:new\n01:06:21.752 (1527876008)|CODE_UNIT_FINISHED|Validation:CKR_ChecklistGateRule:new\n01:06:21.752 (1680903151)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH9|CKR_ChecklistTemplateVersionTrigger on CKR_ChecklistTemplateVersion trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistTemplateVersionTrigger\n01:06:22.681 (1681426755)|CUMULATIVE_LIMIT_USAGE\n01:06:22.681 (1681426755)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 6 out of 100\n  Number of query rows: 5 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 7 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 6 out of 10000\n  Maximum CPU time: 56 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:22.681 (1681426755)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:21.752 (1681627447)|CODE_UNIT_FINISHED|CKR_ChecklistTemplateVersionTrigger on CKR_ChecklistTemplateVersion trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistTemplateVersionTrigger\n01:06:21.752 (1706468728)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH7|CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistTemplateGuard\n01:06:22.708 (1708003170)|CUMULATIVE_LIMIT_USAGE\n01:06:22.708 (1708003170)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 6 out of 100\n  Number of query rows: 5 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 8 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 7 out of 10000\n  Maximum CPU time: 56 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:22.708 (1708003170)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:21.752 (1708192851)|CODE_UNIT_FINISHED|CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistTemplateGuard\n01:06:22.717 (1717585403)|SAVEPOINT_RELEASE|SavepointValue0\n01:06:22.796 (1796076714)|CODE_UNIT_STARTED|[EXTERNAL]|DuplicateDetector\n01:06:22.796 (1809639708)|CODE_UNIT_FINISHED|DuplicateDetector\n01:06:22.809 (1809899840)|CUMULATIVE_LIMIT_USAGE\n01:06:22.809 (1809899840)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 6 out of 100\n  Number of query rows: 5 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 9 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 7 out of 10000\n  Maximum CPU time: 56 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:22.809 (1809899840)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:22.796 (1809948701)|CODE_UNIT_FINISHED|execute_anonymous_apex\n01:06:22.796 (1809953821)|EXECUTION_FINISHED\n"
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v68.0/sobjects/Account/001cU00001Wm31uQAB"
+          },
+          "Id": "001cU00001Wm31uQAB"
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "update",
+      "record"
+    ],
+    "name": "FIELD_CUSTOM_VALIDATION_EXCEPTION",
+    "message": "CKREvidenced0557c7004074d22b6609c9c0cf35e8a requires completion",
+    "exitCode": 1,
+    "context": "Update",
+    "data": {
+      "message": "CKREvidenced0557c7004074d22b6609c9c0cf35e8a requires completion",
+      "errorCode": "FIELD_CUSTOM_VALIDATION_EXCEPTION",
+      "fields": []
+    },
+    "stack": "FIELD_CUSTOM_VALIDATION_EXCEPTION: CKREvidenced0557c7004074d22b6609c9c0cf35e8a requires completion\n    at SfCommandError.from (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:48:16)\n    at Update.catch (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:332:47)\n    at Update._run (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:187:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Config.runCommand (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:422:25)\n    at async run (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:97:16)\n    at async [REDACTED USER]:15:1",
+    "cause": "FIELD_CUSTOM_VALIDATION_EXCEPTION: CKREvidenced0557c7004074d22b6609c9c0cf35e8a requires completion\n    at HttpApi.getError (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:315:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async <home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:127:33\n    at async Update.run (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:82:28)\n    at async Update._run (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:183:22)\n    at async Config.runCommand (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:422:25)\n    at async run (<home>/.nvm/versions/node/v24.14.0/lib/node_modules/@[REDACTED USER]:97:16)\n    at async [REDACTED USER]:15:1 {\n  data: {\n    message: 'CKREvidenced0557c7004074d22b6609c9c0cf35e8a requires completion',\n    errorCode: 'FIELD_CUSTOM_VALIDATION_EXCEPTION',\n    fields: []\n  },\n  errorCode: 'FIELD_CUSTOM_VALIDATION_EXCEPTION'\n}",
+    "warnings": [],
+    "code": "1",
+    "status": 1,
+    "commandName": "Update"
+  },
+  {
+    "command": [
+      "apex",
+      "run",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "success": true,
+      "compiled": true,
+      "compileProblem": "",
+      "exceptionMessage": "",
+      "exceptionStackTrace": "",
+      "line": -1,
+      "column": -1,
+      "logs": "68.0 APEX_CODE,DEBUG;APEX_PROFILING,INFO\nExecute Anonymous: \nExecute Anonymous:       String key='CKREvidenced0557c7004074d22b6609c9c0cf35e8a_0';\nExecute Anonymous:       CKR_ChecklistTemplate__c template=[SELECT Id FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c=:key];\nExecute Anonymous:       CKR_ChecklistInstanceCreateRequest request=new CKR_ChecklistInstanceCreateRequest();\nExecute Anonymous:       request.parentRecordId='001cU00001Wm31uQAB'; request.parentObjectApiName='Account'; request.templateId=template.Id;\nExecute Anonymous:       CKR_ChecklistInstanceCreateResult created=((CKR_IChecklistInstanceService)CKR_AppFactory.getInstance(CKR_IChecklistInstanceService.class)).createFromTemplate(request);\nExecute Anonymous:       System.Assert.isTrue(created.success, String.join(created.messages,'; '));\nExecute Anonymous:       CKR_ChecklistInstanceItem__c item=[SELECT Id FROM CKR_ChecklistInstanceItem__c WHERE CKR_ChecklistInstance__c=:created.checklistInstanceId LIMIT 1];\nExecute Anonymous:       CKR_ChecklistItemUpdateRequest itemUpdate=new CKR_ChecklistItemUpdateRequest(); itemUpdate.checklistItemId=item.Id; itemUpdate.checkboxValue=true; CKR_ChecklistViewerController.updateChecklistItem(itemUpdate);\nExecute Anonymous:       CKR_ChecklistInstance__c instance=[SELECT CKR_IsComplete__c FROM CKR_ChecklistInstance__c WHERE Id=:created.checklistInstanceId];\nExecute Anonymous:       System.Assert.isTrue(instance.CKR_IsComplete__c, 'Completion must reach the gate');\nExecute Anonymous:     \n01:06:51.154 (154862730)|USER_INFO|[EXTERNAL]|005cU00000OpGpn|[REDACTED]|(GMT-08:00) Pacific Standard Time (America/Los_Angeles)|GMT-08:00\n01:06:51.154 (154880480)|EXECUTION_STARTED\n01:06:51.154 (154889450)|CODE_UNIT_STARTED|[EXTERNAL]|execute_anonymous_apex\n01:06:51.154 (485553715)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH5|CKR_ChecklistInstanceGuard on CKR_ChecklistInstance trigger event BeforeInsert|__sfdc_trigger/CKR_ChecklistInstanceGuard\n01:06:51.494 (494876740)|CUMULATIVE_LIMIT_USAGE\n01:06:51.494 (494876740)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 5 out of 100\n  Number of query rows: 6 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 2 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 1 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:51.494 (494876740)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:51.154 (495000490)|CODE_UNIT_FINISHED|CKR_ChecklistInstanceGuard on CKR_ChecklistInstance trigger event BeforeInsert|__sfdc_trigger/CKR_ChecklistInstanceGuard\n01:06:51.154 (619488549)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH6|CKR_ChecklistInstanceItemTrigger on CKR_ChecklistInstanceItem trigger event BeforeInsert|__sfdc_trigger/CKR_ChecklistInstanceItemTrigger\n01:06:51.629 (629567176)|CUMULATIVE_LIMIT_USAGE\n01:06:51.629 (629567176)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 5 out of 100\n  Number of query rows: 6 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 3 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 2 out of 10000\n  Maximum CPU time: 45 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:51.629 (629567176)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:51.154 (629678777)|CODE_UNIT_FINISHED|CKR_ChecklistInstanceItemTrigger on CKR_ChecklistInstanceItem trigger event BeforeInsert|__sfdc_trigger/CKR_ChecklistInstanceItemTrigger\n01:06:51.665 (665465162)|SAVEPOINT_RELEASE|SavepointValue0\n01:06:51.154 (760584393)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH6|CKR_ChecklistInstanceItemTrigger on CKR_ChecklistInstanceItem trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistInstanceItemTrigger\n01:06:51.761 (761048354)|CUMULATIVE_LIMIT_USAGE\n01:06:51.761 (761048354)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 8 out of 100\n  Number of query rows: 9 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 6 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 3 out of 10000\n  Maximum CPU time: 45 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:51.761 (761048354)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:51.154 (761174565)|CODE_UNIT_FINISHED|CKR_ChecklistInstanceItemTrigger on CKR_ChecklistInstanceItem trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistInstanceItemTrigger\n01:06:51.154 (778506709)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH6|CKR_ChecklistInstanceItemTrigger on CKR_ChecklistInstanceItem trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistInstanceItemTrigger\n01:06:51.779 (779072141)|CUMULATIVE_LIMIT_USAGE\n01:06:51.779 (779072141)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 8 out of 100\n  Number of query rows: 9 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 7 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 4 out of 10000\n  Maximum CPU time: 45 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:51.779 (779072141)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:51.154 (779268932)|CODE_UNIT_FINISHED|CKR_ChecklistInstanceItemTrigger on CKR_ChecklistInstanceItem trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistInstanceItemTrigger\n01:06:51.154 (902874379)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH5|CKR_ChecklistInstanceGuard on CKR_ChecklistInstance trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistInstanceGuard\n01:06:51.903 (903251050)|CUMULATIVE_LIMIT_USAGE\n01:06:51.903 (903251050)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 11 out of 100\n  Number of query rows: 12 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 9 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 7 out of 10000\n  Maximum CPU time: 97 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:51.903 (903251050)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:51.154 (903369830)|CODE_UNIT_FINISHED|CKR_ChecklistInstanceGuard on CKR_ChecklistInstance trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistInstanceGuard\n01:06:51.912 (912626795)|SAVEPOINT_RELEASE|SavepointValue1\n01:06:51.989 (989696099)|CUMULATIVE_LIMIT_USAGE\n01:06:51.989 (989696099)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 12 out of 100\n  Number of query rows: 13 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 10 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 7 out of 10000\n  Maximum CPU time: 97 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:06:51.989 (989696099)|CUMULATIVE_LIMIT_USAGE_END\n\n01:06:51.154 (989747299)|CODE_UNIT_FINISHED|execute_anonymous_apex\n01:06:51.154 (989763689)|EXECUTION_FINISHED\n"
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "update",
+      "record"
+    ],
+    "status": 0,
+    "result": {
+      "id": "001cU00001Wm31uQAB",
+      "success": true,
+      "errors": []
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v68.0/sobjects/Account/001cU00001Wm31uQAB"
+          },
+          "Rating": "Hot"
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "org",
+      "display",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "id": "00DcU00000MN1iKUAT",
+      "devHubId": "[REDACTED USER]",
+      "apiVersion": "68.0",
+      "accessToken": "[REDACTED]",
+      "instanceUrl": "https://page-flow-5306-dev-ed.scratch.my.salesforce.com",
+      "username": "[REDACTED]",
+      "clientId": "PlatformCLI",
+      "status": "Active",
+      "expirationDate": "2026-12-09",
+      "createdBy": "[REDACTED USER]",
+      "edition": "Developer",
+      "orgName": "Syntax & Syllogism",
+      "createdDate": "2026-12-02T08:55:54.000+0000",
+      "signupUsername": "[REDACTED]",
+      "alias": "checkr-install"
+    },
+    "warnings": [
+      "Secrets are now hidden from 'sf org display' command output. Use the 'sf org auth' commands instead. As a temporary workaround, you can set SF_TEMP_SHOW_SECRETS=true to render these secrets. This workaround will be removed in an upcoming release."
+    ]
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [],
+      "totalSize": 0,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "org",
+      "assign",
+      "permset"
+    ],
+    "status": 0,
+    "result": {
+      "successes": [
+        {
+          "name": "[REDACTED]",
+          "value": "CKR_AuditMaintenance"
+        }
+      ],
+      "failures": []
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "apex",
+      "run",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "success": true,
+      "compiled": true,
+      "compileProblem": "",
+      "exceptionMessage": "",
+      "exceptionStackTrace": "",
+      "line": -1,
+      "column": -1,
+      "logs": "68.0 APEX_CODE,DEBUG;APEX_PROFILING,INFO\nExecute Anonymous: \nExecute Anonymous:     String prefix='CKREvidenced0557c7004074d22b6609c9c0cf35e8a%';\nExecute Anonymous:     List<CKR_ChecklistTemplate__c> templates=[SELECT Id, CKR_CurrentPublishedVersion__c FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c LIKE :prefix];\nExecute Anonymous:     Set<Id> ids=new Map<Id, CKR_ChecklistTemplate__c>(templates).keySet();\nExecute Anonymous:     delete [SELECT Id FROM CKR_ChecklistAuditEvent__c WHERE CKR_ChecklistInstance__r.CKR_ChecklistTemplate__c IN :ids];\nExecute Anonymous:     delete [SELECT Id FROM CKR_ChecklistInstance__c WHERE CKR_ChecklistTemplate__c IN :ids];\nExecute Anonymous:     for (CKR_ChecklistTemplate__c template:templates) template.CKR_CurrentPublishedVersion__c=null;\nExecute Anonymous:     update templates;\nExecute Anonymous:     // Master-detail cascade is reserved for removing this isolated fixture graph.\nExecute Anonymous:     delete templates;\nExecute Anonymous:     delete [SELECT Id FROM Account WHERE Name LIKE :prefix];\nExecute Anonymous:   \n01:07:37.33 (33528798)|USER_INFO|[EXTERNAL]|005cU00000OpGpn|[REDACTED]|(GMT-08:00) Pacific Standard Time (America/Los_Angeles)|GMT-08:00\n01:07:37.33 (33545098)|EXECUTION_STARTED\n01:07:37.33 (33552978)|CODE_UNIT_STARTED|[EXTERNAL]|execute_anonymous_apex\n01:07:37.33 (192503766)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH3|CKR_ChecklistAuditEventGuard on CKR_ChecklistAuditEvent trigger event BeforeDelete|__sfdc_trigger/CKR_ChecklistAuditEventGuard\n01:07:37.202 (202898866)|CUMULATIVE_LIMIT_USAGE\n01:07:37.202 (202898866)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 2 out of 100\n  Number of query rows: 3 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 1 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 2 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:07:37.202 (202898866)|CUMULATIVE_LIMIT_USAGE_END\n\n01:07:37.33 (203071688)|CODE_UNIT_FINISHED|CKR_ChecklistAuditEventGuard on CKR_ChecklistAuditEvent trigger event BeforeDelete|__sfdc_trigger/CKR_ChecklistAuditEventGuard\n01:07:37.33 (832376288)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH5|CKR_ChecklistInstanceGuard on CKR_ChecklistInstance trigger event BeforeDelete|__sfdc_trigger/CKR_ChecklistInstanceGuard\n01:07:37.834 (834257590)|CUMULATIVE_LIMIT_USAGE\n01:07:37.834 (834257590)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 3 out of 100\n  Number of query rows: 4 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 2 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 3 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:07:37.834 (834257590)|CUMULATIVE_LIMIT_USAGE_END\n\n01:07:37.33 (834443012)|CODE_UNIT_FINISHED|CKR_ChecklistInstanceGuard on CKR_ChecklistInstance trigger event BeforeDelete|__sfdc_trigger/CKR_ChecklistInstanceGuard\n01:07:37.33 (942884146)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH7|CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistTemplateGuard\n01:07:37.946 (946582499)|CUMULATIVE_LIMIT_USAGE\n01:07:37.946 (946582499)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 3 out of 100\n  Number of query rows: 4 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 3 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 4 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:07:37.946 (946582499)|CUMULATIVE_LIMIT_USAGE_END\n\n01:07:37.33 (946753861)|CODE_UNIT_FINISHED|CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate trigger event BeforeUpdate|__sfdc_trigger/CKR_ChecklistTemplateGuard\n01:07:37.33 (964214313)|CODE_UNIT_STARTED|[EXTERNAL]|01qcU00000AkxH7|CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate trigger event BeforeDelete|__sfdc_trigger/CKR_ChecklistTemplateGuard\n01:07:38.14 (1014355094)|CUMULATIVE_LIMIT_USAGE\n01:07:38.14 (1014355094)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 4 out of 100\n  Number of query rows: 4 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 4 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 5 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:07:38.14 (1014355094)|CUMULATIVE_LIMIT_USAGE_END\n\n01:07:37.33 (1014528906)|CODE_UNIT_FINISHED|CKR_ChecklistTemplateGuard on CKR_ChecklistTemplate trigger event BeforeDelete|__sfdc_trigger/CKR_ChecklistTemplateGuard\n01:07:38.406 (1406400359)|CUMULATIVE_LIMIT_USAGE\n01:07:38.406 (1406400359)|LIMIT_USAGE_FOR_NS|(default)|\n  Number of SOQL queries: 5 out of 100\n  Number of query rows: 5 out of 50000\n  Number of SOSL queries: 0 out of 20\n  Number of DML statements: 5 out of 150\n  Number of Publish Immediate DML: 0 out of 150\n  Number of DML rows: 6 out of 10000\n  Maximum CPU time: 0 out of 10000\n  Maximum heap size: 0 out of 10000000\n  Number of callouts: 0 out of 100\n  Number of Email Invocations: 0 out of 10\n  Number of future calls: 0 out of 50\n  Number of queueable jobs added to the queue: 0 out of 50\n  Number of Mobile Apex push calls: 0 out of 10\n\n01:07:38.406 (1406400359)|CUMULATIVE_LIMIT_USAGE_END\n\n01:07:38.406 (1406452600)|CODE_UNIT_FINISHED|execute_anonymous_apex\n01:07:38.406 (1406464960)|EXECUTION_FINISHED\n"
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "PermissionSetAssignment",
+            "url": "/services/data/v68.0/sobjects/PermissionSetAssignment/0PacU00000LzxS6SAJ"
+          },
+          "Id": "0PacU00000LzxS6SAJ"
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "delete",
+      "record"
+    ],
+    "status": 0,
+    "result": {
+      "id": "0PacU00000LzxS6SAJ",
+      "success": true,
+      "errors": []
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "PermissionSetAssignment",
+            "url": "/services/data/v68.0/sobjects/PermissionSetAssignment/0PacU00000M05ELSAZ"
+          },
+          "Id": "0PacU00000M05ELSAZ"
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "delete",
+      "record"
+    ],
+    "status": 0,
+    "result": {
+      "id": "0PacU00000M05ELSAZ",
+      "success": true,
+      "errors": []
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "query",
+      "--target-org"
+    ],
+    "status": 0,
+    "result": {
+      "records": [
+        {
+          "attributes": {
+            "type": "User",
+            "url": "/services/data/v68.0/sobjects/User/005cU00000Oq5twQAB"
+          },
+          "Id": "005cU00000Oq5twQAB"
+        }
+      ],
+      "totalSize": 1,
+      "done": true
+    },
+    "warnings": []
+  },
+  {
+    "command": [
+      "data",
+      "update",
+      "record"
+    ],
+    "status": 0,
+    "result": {
+      "id": "005cU00000Oq5twQAB",
+      "success": true,
+      "errors": []
+    },
+    "warnings": []
+  }
+]

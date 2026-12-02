@@ -69,7 +69,7 @@ public with sharing class CKR_ChecklistCreateActionController {
       return response;
     }
 
-    Map<String, CKR_SupportedObjectSelector.SupportedObjectConfig> supportedObjects =
+    Map<String, CKR_SupportedObjectConfig> supportedObjects =
       supportedObjectSelector()
         .selectActiveByObjectApiName(new Set<String>{ objectApiName });
     if (!supportedObjects.containsKey(objectApiName)) {
