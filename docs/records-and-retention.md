@@ -46,7 +46,7 @@ linked history first. Instance cascades follow the instance deletion rule
 above.
 
 Instance and item deletion behaviors are verified by the five passing Apex methods in the
-[2026-10-20 Salesforce evidence run](evidence/2026-10-20-audit-integrity-4e93bc7/README.md).
+2026-10-20 Salesforce evidence run.
 
 `CKR_ParentRecordId__c` is Text(18), not a relationship. Deleting an Account or
 other parent leaves orphaned instances and history; there is no automatic
@@ -88,4 +88,4 @@ items and other org data in capacity planning and verify actual usage in Setup.
    included. Ordinary users should never receive this permission for cleanup.
 
 See [security operations](security.md) and the `audit-integrity`
-[org evidence scenario](evidence/scenarios.md).
+org evidence scenario.

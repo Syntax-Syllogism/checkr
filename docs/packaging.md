@@ -99,7 +99,7 @@ Release in this order, one step at a time:
 2. **Cut.** From updated `master`, `publish sf beta` (see
    [Cut a beta](#cut-a-beta)).
 3. **Test.** Run `install-smoke` and `install-upgrade` from the previous
-   promoted `04t`, each in a fresh scratch org (see
+   promoted `04t`, in successive runs that can use the same scratch org (see
    [Evidence](#evidence-before-sharing-a-version)). Commit the evidence on the
    `chore/package-<version>` branch and merge the PR.
 4. **Promote** the beta (see [Promote a version](#promote-a-version)).
@@ -143,11 +143,12 @@ entry on a new `chore/package-<version>` branch. It never pushes or promotes.
 
 ## Evidence before sharing a version
 
-A version is not promoted or shared until its release branch has:
+A version's release evidence includes:
 
 - `docs/evidence/releases/<version>/version.json` from the script;
-- a passing `install-smoke` run of the version, in a fresh scratch org;
-- when an earlier promoted version exists, a passing `install-upgrade` run
+- a clean, passing `install-smoke` run of the version in a scratch org that the
+  harness resets to no checkr installed;
+- when an earlier promoted version exists, a clean, passing `install-upgrade` run
   from it;
 - a `CHANGELOG.md` entry for the version, with its `04t` ID.
 
@@ -157,12 +158,15 @@ npm run org:evidence -- --scenario install-upgrade --org <scratch> \
   --package <04t> --upgrade-from <previous 04t>
 ```
 
-Each install scenario installs the package itself and must run alone, in its own
-fresh scratch org. They refuse `checkr-evidence` and any non-scratch org.
+Each install scenario must run alone. Both can reuse the same scratch org
+because the harness uninstalls any existing checkr version before installing.
+The scenarios refuse the shared evidence org and any non-scratch org.
 Creating a scratch org (`--create-scratch`) needs the maintainer's explicit
-confirmation. See [scenario details](evidence/scenarios.md#install-smoke).
+confirmation. See scenario details.
 
-Commit the evidence folders on the release branch and open a PR.
+Check the [release evidence catalog](evidence/README.md#releases) for receipts
+and gaps by package version. Maintainers record the automated release check
+for the exact beta on the source branch before package promotion.
 
 ## Promote a version
 

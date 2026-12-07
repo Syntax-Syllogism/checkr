@@ -40,19 +40,17 @@ jobs:
           node -e 'const { result } = require(process.argv[1]); if (result?.status !== "Succeeded") process.exit(1)' "$RUNNER_TEMP/checkr-org-deploy.json"
 
   apex-validation:
-    if: always()
+    # Without a configured org there is nothing to validate, so both jobs are
+    # skipped rather than failing every commit. Once enabled, this job fails on
+    # a skipped or unsuccessful validation (for example a fork pull request).
+    if: always() && vars.CHECKR_ORG_VALIDATION == 'enabled'
     needs: validate
     runs-on: ubuntu-latest
     env:
-      VALIDATION_ENABLED: ${{ vars.CHECKR_ORG_VALIDATION }}
       VALIDATION_RESULT: ${{ needs.validate.result }}
     steps:
       - name: Require successful org validation
         run: |
-          if [ "$VALIDATION_ENABLED" != enabled ]; then
-            echo "Configure checkr-apex-validation and enable CHECKR_ORG_VALIDATION before requiring this check."
-            exit 1
-          fi
           if [ "$VALIDATION_RESULT" != success ]; then
             echo "Apex validation requires a trusted repository branch and a successful org run."
             exit 1

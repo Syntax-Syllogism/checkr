@@ -1,7 +1,6 @@
 import { readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { compareTests } from "../lib/aer.mjs";
-import { SfError } from "../lib/sf.mjs";
 
 export const COVERAGE_TARGET = 85;
 export const PACKAGE_COVERAGE_MINIMUM = 75;
@@ -115,7 +114,7 @@ export default {
       // A completed test run uses a nonzero CLI exit when assertions fail.
       // Auth, timeout, and malformed-response failures still abort the scenario.
       if (
-        !(error instanceof SfError) ||
+        !(error instanceof ctx.lib.SfError) ||
         result?.summary?.outcome !== "Failed" ||
         !(Number(result.summary.failing) > 0) ||
         !(Number(result.summary.testsRan) > 0) ||

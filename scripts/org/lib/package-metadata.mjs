@@ -1,6 +1,6 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout } from "node:timers/promises";
-import { soqlLiteral } from "./apex.mjs";
 
 export const CHECKR_PACKAGE = "checkr";
 export const PERMISSION_SETS = [
@@ -16,82 +16,7 @@ export const LWC_BUNDLES = [
   "ckrPublishTemplateVersion"
 ];
 export const REFERENCE_SHIM = "sfdx-source/reference/main/triggers";
-
-// Install scenarios prove the package on its own, so they refuse anything but
-// a disposable scratch org and never touch the shared, source-deployed
-// evidence org.
-export function assertDisposableOrg(ctx, scenario) {
-  if (
-    ctx.org === "checkr-evidence" ||
-    (ctx.env?.CKR_EVIDENCE_ORG && ctx.org === ctx.env.CKR_EVIDENCE_ORG)
-  )
-    throw new Error(`${scenario} must not use the shared evidence org`);
-  if (!ctx.orgInfo?.scratch)
-    throw new Error(`${scenario} requires a fresh scratch org`);
-}
-
-export async function installPackage(
-  sfJson,
-  packageId,
-  { sleep = setTimeout, now = Date.now, timeoutMs = 30 * 60 * 1000 } = {}
-) {
-  if (!/^04t[a-zA-Z0-9]{12}(?:[a-zA-Z0-9]{3})?$/.test(packageId))
-    throw new Error("Expected a package version ID (04t)");
-  const started = now();
-  let result = sfJson([
-    "package",
-    "install",
-    "--package",
-    packageId,
-    "--wait",
-    "1",
-    "--publish-wait",
-    "10",
-    "--security-type",
-    "AdminsOnly",
-    "--upgrade-type",
-    "Mixed",
-    "--no-prompt"
-  ]).result;
-  while (result?.Status !== "SUCCESS") {
-    if (result?.Status === "ERROR" || !result?.Id)
-      throw new Error(`Package install failed: ${JSON.stringify(result)}`);
-    if (now() - started >= timeoutMs)
-      throw new Error("Package install timed out");
-    await sleep(1000);
-    result = sfJson([
-      "package",
-      "install",
-      "report",
-      "--request-id",
-      result.Id
-    ]).result;
-  }
-  return { packageId, status: result.Status, elapsedMs: now() - started };
-}
-
-export function installedVersion(ctx) {
-  const rows = ctx.sfJson(["package", "installed", "list"]).result ?? [];
-  const row = rows.find((r) => r.SubscriberPackageName === CHECKR_PACKAGE);
-  return row
-    ? {
-        packageId: row.SubscriberPackageVersionId,
-        version: row.SubscriberPackageVersionNumber
-      }
-    : null;
-}
-
-export function checkInstalled(ctx, name, expected, file) {
-  const installed = installedVersion(ctx);
-  ctx.artifact(file, installed);
-  ctx.check(
-    name,
-    installed?.packageId === expected,
-    installed ? `${installed.version} ${installed.packageId}` : "not found"
-  );
-  return installed;
-}
-
+const REFERENCE_SHIM_TRIGGER = "CKR_AccountTrigger";
 // The post-install step from docs/installation.md: a subscriber enables an
 // object by deploying its own trigger shim. The reference Account shim stands
 // in for it; the supported-object record for Account ships in the package.
@@ -107,22 +32,69 @@ export function deployReferenceShim(ctx) {
   ]).result;
 }
 
-const inList = (names) => names.map(soqlLiteral).join(", ");
+const queryTooling = (sfJson, query) =>
+  sfJson([
+    "data",
+    "query",
+    "--use-tooling-api",
+    "--query",
+    query
+  ]).result?.records ?? [];
+
+export function removeReferenceShim({ sfJson, root, lib }) {
+  const triggers = queryTooling(
+    sfJson,
+    `SELECT Id FROM ApexTrigger WHERE Name = ${lib.soqlLiteral(REFERENCE_SHIM_TRIGGER)}`
+  );
+  if (!triggers.length) return;
+
+  const { sourceApiVersion } = JSON.parse(
+    readFileSync(join(root, "sfdx-project.json"), "utf8")
+  );
+  const dir = mkdtempSync(join(tmpdir(), "checkr-uninstall-"));
+  try {
+    const manifest = join(dir, "package.xml");
+    const destructive = join(dir, "destructiveChanges.xml");
+    const packageXml = (types = "") => `<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+${types}  <version>${sourceApiVersion}</version>
+</Package>
+`;
+    writeFileSync(manifest, packageXml());
+    writeFileSync(
+      destructive,
+      packageXml(`  <types>
+    <members>${REFERENCE_SHIM_TRIGGER}</members>
+    <name>ApexTrigger</name>
+  </types>
+`)
+    );
+    sfJson([
+      "project",
+      "deploy",
+      "start",
+      "--manifest",
+      manifest,
+      "--post-destructive-changes",
+      destructive,
+      "--ignore-conflicts",
+      "--wait",
+      "20"
+    ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 export function packageMetadata(ctx) {
   const permissionSets = ctx
     .soql(
-      `SELECT Name FROM PermissionSet WHERE Name IN (${inList(PERMISSION_SETS)})`
+      `SELECT Name FROM PermissionSet WHERE Name IN (${PERMISSION_SETS.map(ctx.lib.soqlLiteral).join(", ")})`
     )
     .map((row) => row.Name);
-  const lwc = (
-    ctx.sfJson([
-      "data",
-      "query",
-      "--use-tooling-api",
-      "--query",
-      `SELECT DeveloperName FROM LightningComponentBundle WHERE DeveloperName IN (${inList(LWC_BUNDLES)})`
-    ]).result?.records ?? []
+  const lwc = queryTooling(
+    ctx.sfJson,
+    `SELECT DeveloperName FROM LightningComponentBundle WHERE DeveloperName IN (${LWC_BUNDLES.map(ctx.lib.soqlLiteral).join(", ")})`
   ).map((row) => row.DeveloperName);
   // Querying the type proves it exists; the Account row ships with the package.
   const supportedObjects = ctx
@@ -155,7 +127,7 @@ export function checkPackageMetadata(ctx, metadata) {
 
 // Checklist rows owned by this run's fixture key, compared across an upgrade.
 export function fixtureSnapshot(ctx) {
-  const prefix = soqlLiteral(`${ctx.fixtureKey}%`);
+  const prefix = ctx.lib.soqlLiteral(`${ctx.fixtureKey}%`);
   const template = `CKR_ChecklistTemplate__r.CKR_DeveloperName__c LIKE ${prefix}`;
   return {
     templates: ctx.soql(

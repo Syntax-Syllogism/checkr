@@ -1,10 +1,8 @@
 import path from "node:path";
 
 /**
- * Point relative links at files that are not docs pages (root files such as
- * README.md or LICENSE, and evidence data such as summary.json) at the file on
- * GitHub. Links to Markdown pages inside docs/ are left for
- * remarkRelativeMdLinks to map to site routes.
+ * Point repository file and evidence links at GitHub. Leave Markdown links
+ * to published docs for remarkRelativeMdLinks to map to site routes.
  */
 export function remarkRepoFileLinks({
   docsRoot,
@@ -21,13 +19,14 @@ export function remarkRepoFileLinks({
       const [target, hash = ""] = url.split("#");
       if (!target) return;
       const resolved = path.resolve(path.dirname(source), target);
-      const inDocs = !path.relative(docsRoot, resolved).startsWith("..");
-      if (inDocs && resolved.endsWith(".md")) return;
       const repoPath = path
         .relative(repoRoot, resolved)
         .split(path.sep)
         .join("/");
       if (repoPath.startsWith("..")) return;
+      const inDocs = !path.relative(docsRoot, resolved).startsWith("..");
+      const inEvidence = repoPath.startsWith("docs/evidence/");
+      if (inDocs && !inEvidence && resolved.endsWith(".md")) return;
       node.url = `https://github.com/${publicRepo}/blob/${branch}/${repoPath}${hash ? `#${hash}` : ""}`;
     });
   };

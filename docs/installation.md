@@ -22,7 +22,7 @@ For how versions are built, see [packaging](packaging.md).
 ## Install
 
 Every version has a subscriber package version ID (`04t…`). The current
-version is 0.2.0, `04tfj000000p8pxAAA`. Each ID is recorded in
+version is 0.2.1, `04tfj000000qEV7AAM`. Each ID is recorded in
 `docs/evidence/releases/<version>/version.json` and in the
 [changelog](../CHANGELOG.md).
 
@@ -30,7 +30,7 @@ version is 0.2.0, `04tfj000000p8pxAAA`. Each ID is recorded in
 Admins Only**:
 
 ```text
-https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000p8pxAAA
+https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000qEV7AAM
 ```
 
 Use `login.salesforce.com` for production and Developer Edition orgs and
@@ -233,7 +233,7 @@ sf package install --package <new 04t> --target-org <alias> \
   run your shim tests (`sf apex run test --class-names <ShimTest> --json`), and
   save one record that a published gate should block and one it should allow.
 
-The `install-upgrade` [evidence scenario](evidence/scenarios.md#install-upgrade)
+The `install-upgrade` evidence scenario
 checks that templates, versions, instances, items and audit events survive an
 upgrade and that the gate still blocks and passes.
 

@@ -1,5 +1,4 @@
 import { seed, cleanup, readMetrics, noOp } from "../lib/fixtures.mjs";
-import { soqlLiteral } from "../lib/apex.mjs";
 
 export default {
   name: "insert-gating",
@@ -9,7 +8,7 @@ export default {
   run(ctx) {
     const result = readMetrics(
       ctx.runAnonymous(`
-      Account candidate=new Account(Name=${soqlLiteral(ctx.fixtureKey + "-insert")}, Rating='Hot');
+      Account candidate=new Account(Name=${ctx.lib.soqlLiteral(ctx.fixtureKey + "-insert")}, Rating='Hot');
       Database.SaveResult saved=Database.insert(candidate, false);
       List<String> errors=new List<String>();
       for (Database.Error error:saved.getErrors()) errors.add(error.getMessage());

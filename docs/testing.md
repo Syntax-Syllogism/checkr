@@ -6,7 +6,7 @@ description: "How CheckR is tested without an org, how the gate and CI run the s
 How CheckR is verified without an org, how the gate and CI run the same checks,
 and which tool versions they depend on. The test tiers and what each covers are
 in [architecture: test tiers](architecture.md#test-tiers). Real-org checks are
-in [org evidence](evidence/README.md).
+in org evidence.
 
 ## No-org suite: `npm test`
 
@@ -21,9 +21,11 @@ in [org evidence](evidence/README.md).
    in band.
 5. `npm run lint:md`: markdownlint-cli2 over all Markdown.
 6. `npm run test:org-harness`, `test:reporting`, `test:object-model`,
-   `test:docs-images`, `test:system-mode`, `test:permission-sets`,
-   `test:aura-dtos`, and `test:release`: Node tests for the evidence harness,
-   reporting metadata, the object-model doc, the admin-guide images, the
+   `test:docs-images`, `test:docs-links`, `test:system-mode`,
+   `test:permission-sets`, `test:aura-dtos`, and `test:release`: Node tests for
+   the repo's evidence scenarios (run with a fake `ctx.lib`, no org or evidence
+   CLI needed), reporting metadata, the object-model doc, the admin-guide images,
+   the docs-site repository file links (evidence links point to GitHub), the
    system-mode sites table in `docs/architecture.md`, permission set class
    access, Aura request DTO properties, and the public-tree release check.
 7. `npm run test:analyzer` checks analyzer command construction, optional
@@ -100,8 +102,9 @@ installing dependencies. Each pull request must pass both checks.
 
 `.github/workflows/apex-validation.yml` validates both package directories
 using a check-only deployment with `RunLocalTests`. The `apex-validation`
-job reports the result on the pull request or branch commit. It fails if org
-validation is disabled, skipped, or unsuccessful.
+job reports the result on the pull request or branch commit. Until a
+maintainer enables org validation, both jobs are skipped. Once enabled, the
+`apex-validation` job fails if the org run is skipped or unsuccessful.
 
 To enable this check, a maintainer provisions a dedicated validation org,
 creates the protected GitHub environment `checkr-apex-validation`, and stores
@@ -109,7 +112,9 @@ an SFDX auth URL for that org as the environment secret
 `CHECKR_VALIDATION_AUTH_URL`. Limit environment access to reviewed runs and
 trusted repository branches. Set the repository variable
 `CHECKR_ORG_VALIDATION` to `enabled`, run the workflow, and configure branch
-protection to require the `apex-validation` check. The workflow applies to
+protection to require the `apex-validation` check. GitHub treats a skipped
+check as passing, so keep `CHECKR_ORG_VALIDATION` enabled while the check is
+required. The workflow applies to
 every pull request so source changes always receive the check. For a fork pull
 request, a maintainer reviews the commit and opens a same-repository branch for
 validation. Confirm a green check on the release commit before releasing.

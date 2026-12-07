@@ -11,7 +11,7 @@ The public repository is
 
 ## Status
 
-CheckR 0.2.0 is a released package version and installs in production,
+CheckR 0.2.1 is a released package version and installs in production,
 sandboxes, and scratch orgs. Until 1.0, the data model and Apex APIs may still
 change between minor versions; the [changelog](CHANGELOG.md) lists each version
 and its changes. Feedback is welcome; see [Feedback](#feedback).
@@ -64,12 +64,12 @@ in the [object model](docs/object-model.md).
 ## Install
 
 CheckR installs as the unlocked package `checkr`, with no namespace. The
-current version is 0.2.0 (`04tfj000000p8pxAAA`); each version's `04t` ID is in
+current version is 0.2.1 (`04tfj000000qEV7AAM`); each version's `04t` ID is in
 the [changelog](CHANGELOG.md). Open the install link while logged in to the
 target org:
 
 ```text
-https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000p8pxAAA
+https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000qEV7AAM
 ```
 
 For a sandbox, use `test.salesforce.com` in place of `login.salesforce.com`.
@@ -77,7 +77,7 @@ For a sandbox, use `test.salesforce.com` in place of `login.salesforce.com`.
 or install with the CLI:
 
 ```bash
-sf package install --package 04tfj000000p8pxAAA --target-org <your-org-alias> --security-type AdminsOnly --wait 20 --json
+sf package install --package 04tfj000000qEV7AAM --target-org <your-org-alias> --security-type AdminsOnly --wait 20 --json
 ```
 
 Installing for admins grants the System Administrator profile gate bypass and

@@ -1,5 +1,4 @@
 import { seed, cleanup, readMetrics, noOp } from "../lib/fixtures.mjs";
-import { soqlLiteral } from "../lib/apex.mjs";
 
 export function verifyCutover(ctx, result) {
   ctx.artifact("version-cutover.json", result);
@@ -37,7 +36,7 @@ export default {
   run(ctx) {
     const result = readMetrics(
       ctx.runAnonymous(`
-      String key=${soqlLiteral(ctx.fixtureKey)};
+      String key=${ctx.lib.soqlLiteral(ctx.fixtureKey)};
       String developerName=key+'_0';
       CKR_ChecklistTemplate__c template=[SELECT Id, CKR_CurrentPublishedVersion__c FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c=:developerName];
       List<Account> accounts=[SELECT Id, Rating FROM Account WHERE Name LIKE :key+'%' ORDER BY Name];

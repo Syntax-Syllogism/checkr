@@ -6,6 +6,12 @@ All notable changes to CheckR are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
+### Added
+
+- Promote package version 0.2.1 (`checkr@0.2.1-1`), subscriber package version `04tfj000000qEV7AAM` with 95% code coverage. Install link: <https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000qEV7AAM> (use `test.salesforce.com` for a sandbox)
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

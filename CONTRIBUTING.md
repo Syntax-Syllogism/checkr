@@ -36,3 +36,7 @@ commit hooks.
 [architecture guide](docs/architecture.md) covers the Apex layers, the
 `CKR_AppFactory` seams, the system-mode rules, and the test pattern; read it
 before a larger change.
+
+Real-org evidence is produced by maintainer tooling. The
+[org evidence guide](docs/evidence/README.md) lists the scenarios and the latest
+runs.

@@ -1,61 +1,54 @@
 import gate from "./gate-block-pass.mjs";
 import { cleanup } from "../lib/fixtures.mjs";
-import { soqlLiteral } from "../lib/apex.mjs";
-import {
-  assertDisposableOrg,
-  checkInstalled,
-  deployReferenceShim,
-  fixtureSnapshot,
-  installPackage,
-  workerSave
-} from "../lib/install.mjs";
 
 // Installs --upgrade-from, completes a gated checklist through it, upgrades in
 // place to --package and checks that the checklist data survives and the gate
-// still blocks and passes. Without --upgrade-from it records the upgrade as
-// skipped and only proves the gate on --package.
+// still blocks and passes.
 export default {
   name: "install-upgrade",
   description:
-    "Installs --upgrade-from, seeds and completes a gated checklist, upgrades to --package, and checks data and gate behavior survive.",
+    "Resets any installed checkr in a scratch org, installs --upgrade-from, completes a gated checklist, upgrades to --package, and checks data and gate behavior survive.",
+  requires: { package: true, scratch: true, exclusive: true },
   identities: gate.identities,
   async deploy(ctx) {
-    assertDisposableOrg(ctx, "install-upgrade");
-    if (!ctx.packageId)
-      throw new Error("install-upgrade requires --package <04t>");
-    await installPackage(ctx.sfJson, ctx.upgradeFrom ?? ctx.packageId);
+    await ctx.deployPackage(ctx.upgradeFrom);
   },
   setup(ctx) {
+    ctx.metric("priorUninstall", ctx.state.installReset.uninstalled);
+    ctx.metric(
+      "deactivatedEvidenceUsers",
+      ctx.state.installReset.deactivatedUsers
+    );
     ctx.metric("upgradeFrom", ctx.upgradeFrom ?? null);
-    checkInstalled(
+    ctx.lib.checkInstalled(
       ctx,
       "starting version installed",
-      ctx.upgradeFrom ?? ctx.packageId,
+      ctx.upgradeFrom,
       "scenario/installed-before.json"
     );
-    deployReferenceShim(ctx);
+    ctx.deployReferenceShim();
     gate.setup(ctx);
   },
   async run(ctx) {
     // Block, complete the checklist, then pass: the seeded template, published
     // version, instance and completed item are what the upgrade must keep.
     gate.run(ctx);
-    if (!ctx.upgradeFrom) {
-      ctx.metric("upgrade", "skipped: no --upgrade-from version supplied");
-      return;
-    }
-    const seeded = fixtureSnapshot(ctx);
-    const upgrade = await installPackage(ctx.sfJson, ctx.packageId);
-    const installed = checkInstalled(
+    const seeded = ctx.fixtureSnapshot();
+    const upgrade = await ctx.lib.installPackage(
+      ctx.sfJson,
+      ctx.packageId,
+      ctx.securityType
+    );
+    const installed = ctx.lib.checkInstalled(
       ctx,
       "upgraded in place to the new version",
       ctx.packageId,
       "scenario/installed-after.json"
     );
-    ctx.packageVersion(installed?.version ?? ctx.packageId);
+    if (installed?.version) ctx.packageVersion(installed.version);
     ctx.artifact("scenario/upgrade.json", upgrade);
     ctx.metric("upgrade", "performed");
-    const kept = fixtureSnapshot(ctx);
+    const kept = ctx.fixtureSnapshot();
     ctx.artifact("scenario/data-before-after.json", { seeded, kept });
     for (const key of Object.keys(seeded))
       ctx.check(
@@ -67,10 +60,10 @@ export default {
 
     // The completed checklist still satisfies the gate after the upgrade.
     const [account] = ctx.soql(
-      `SELECT Id FROM Account WHERE Name=${soqlLiteral(ctx.fixtureKey + "-0")}`
+      `SELECT Id FROM Account WHERE Name=${ctx.lib.soqlLiteral(ctx.fixtureKey + "-0")}`
     );
-    const reset = workerSave(ctx, account.Id, "Cold");
-    const passed = !reset && !workerSave(ctx, account.Id, "Hot");
+    const reset = ctx.workerSave(account.Id, "Cold");
+    const passed = !reset && !ctx.workerSave(account.Id, "Hot");
     ctx.check(
       "completed checklist still passes the gate after upgrade",
       passed
@@ -78,15 +71,15 @@ export default {
 
     // A record without an instance is still blocked by the published version.
     const [worker] = ctx.soql(
-      `SELECT Id FROM User WHERE Username=${soqlLiteral(ctx.worker)}`
+      `SELECT Id FROM User WHERE Username=${ctx.lib.soqlLiteral(ctx.worker)}`
     );
     ctx.runAnonymous(
-      `insert new Account(Name=${soqlLiteral(ctx.fixtureKey + "-1")}, Rating='Cold', OwnerId=${soqlLiteral(worker.Id)});`
+      `insert new Account(Name=${ctx.lib.soqlLiteral(ctx.fixtureKey + "-1")}, Rating='Cold', OwnerId=${ctx.lib.soqlLiteral(worker.Id)});`
     );
     const [fresh] = ctx.soql(
-      `SELECT Id FROM Account WHERE Name=${soqlLiteral(ctx.fixtureKey + "-1")}`
+      `SELECT Id FROM Account WHERE Name=${ctx.lib.soqlLiteral(ctx.fixtureKey + "-1")}`
     );
-    const error = workerSave(ctx, fresh.Id, "Hot");
+    const error = ctx.workerSave(fresh.Id, "Hot");
     ctx.artifact("scenario/blocked-after-upgrade.json", { message: error });
     ctx.check(
       "gate still blocks an incomplete record after upgrade",
@@ -95,11 +88,7 @@ export default {
     );
   },
   verify(ctx) {
-    ctx.check(
-      "upgrade performed or skipped with a reason",
-      ctx.metrics.upgrade === "performed" ||
-        String(ctx.metrics.upgrade).startsWith("skipped: ")
-    );
+    ctx.check("upgrade performed", ctx.metrics.upgrade === "performed");
   },
   cleanup
 };

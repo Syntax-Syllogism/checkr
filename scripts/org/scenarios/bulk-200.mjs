@@ -1,5 +1,4 @@
 import { seed, cleanup, readMetrics, noOp } from "../lib/fixtures.mjs";
-import { soqlLiteral } from "../lib/apex.mjs";
 
 export function verifyBulk(ctx, result) {
   ctx.artifact("bulk-results.json", result);
@@ -37,7 +36,7 @@ export default {
   run(ctx) {
     const result = readMetrics(
       ctx.runAnonymous(`
-      String prefix=${soqlLiteral(ctx.fixtureKey + "%")};
+      String prefix=${ctx.lib.soqlLiteral(ctx.fixtureKey + "%")};
       List<Account> accounts=[SELECT Id, Name FROM Account WHERE Name LIKE :prefix ORDER BY Name];
       List<Account> changes=new List<Account>();
       for (Account account:accounts) changes.add(new Account(Id=account.Id, Rating='Hot'));

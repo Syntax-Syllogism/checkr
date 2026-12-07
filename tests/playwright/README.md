@@ -57,7 +57,7 @@ suite or regenerate it with the auth script.
 The specs assume record IDs for browser navigation. A practical seed option
 for sandbox testing is the reference helper at:
 
-- `sfdx-source/reference/classes/CheckrSmokeSeed.cls`
+- `sfdx-source/reference/main/classes/CheckrSmokeSeed.cls`
 
 Viewer spec variables:
 

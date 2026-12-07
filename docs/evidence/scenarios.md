@@ -5,6 +5,8 @@ title: "Scenario details"
 Run from the project root with an authenticated administrator org alias.
 Salesforce CLI, AER, and dependencies must be installed. Harness unit tests use
 stubs and need no org, credentials or AER execution.
+Salesforce CLI child processes use a 2-second network-family autoselection
+timeout unless `NODE_OPTIONS` already sets that timeout or `--dns-result-order`.
 
 ## apex-local-tests
 
@@ -69,7 +71,7 @@ their expected indexes. Measures SOQL and CPU immediately around the DML,
 excluding setup, input queries and result formatting. SOQL must be **<= 6**,
 including partial-save trigger retries. CPU is recorded without a threshold.
 
-## Isolation and deferred coverage
+## Fixture isolation
 
 Each scenario creates a unique CKREvidence key and deletes only its matching
 Accounts, templates, versions, rules, instances, items and audit rows. It never
@@ -77,9 +79,6 @@ invokes the smoke seeder's org-wide reset. Worker cleanup uses separate
 setup-object transactions. With `--keep`, fixtures and worker access remain;
 evidence records IDs while redacting usernames. Conflicting existing org
 configuration is reported as failure rather than disabled.
-
-Install/upgrade belong to ckr-beta-package-release. Bypass awaits a defined
-capability. Those catalog entries are placeholders, not runnable contracts.
 
 ## bypass
 
@@ -121,9 +120,19 @@ retaining the audit event.
 
 ## install-smoke
 
-Requires `--package <04t>` and a fresh scratch org; it refuses `checkr-evidence`,
-`CKR_EVIDENCE_ORG` and any non-scratch org. It installs the package version with
-`sf package install` (polling the install request for up to 30 minutes) and
+Requires `--package <04t>` and a scratch org. It refuses `checkr-evidence`,
+`CKR_EVIDENCE_ORG` and any non-scratch org. Each install scenario runs alone,
+and both can use the same scratch org in successive runs.
+
+Before installing, the harness deactivates leftover active evidence users. If
+checkr is installed, it removes CheckR permission set assignments and the
+reference Account trigger shim from the org, uninstalls checkr, and verifies
+that the package is gone. The reset leaves working-tree files intact. The
+`priorUninstall` metric records the previous package ID and version, or
+`null` if the org already had no checkr installed.
+
+The scenario installs the package version with `sf package install` (polling
+the install request for up to 30 minutes) and
 deploys nothing from `sfdx-source/checkr`. Checks that `package installed list`
 reports the version, that the five permission sets, the three LWCs and the
 `CKR_SupportedObject__mdt` Account record exist, then deploys only the reference
@@ -132,12 +141,12 @@ setup and run: a `CKR_User` is blocked, completes the checklist, and saves.
 
 ## install-upgrade
 
-Requires `--package <04t>` and, for a real upgrade, `--upgrade-from <04t>`, with
-the same org rules as `install-smoke`. Installs the older version, deploys the
-reference shim, and runs `gate-block-pass` to leave a template, published
+Requires `--package <04t>` and a distinct `--upgrade-from <04t>`, with the same
+org rules and reset as `install-smoke`. Installs the older version,
+deploys the reference shim, and runs `gate-block-pass` to leave a template, published
 version, completed instance, completed item and audit events. It then upgrades
 in place to `--package`, checks that `package installed list` reports the new
 version, and compares those rows before and after. After the upgrade the
 completed checklist still lets the worker save, and a new Account without an
-instance is still blocked by the published version. Without `--upgrade-from` it
-records the upgrade as skipped and proves only the gate on `--package`.
+instance is still blocked by the published version. Use `install-smoke` to
+check a single version.

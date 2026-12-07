@@ -30,7 +30,9 @@ snapshot. See [CONTRIBUTING](../CONTRIBUTING.md) for how to propose a change.
 A version is not shared until it has:
 
 - a passing no-org suite and Apex tests (see [testing](testing.md));
-- a passing `install-smoke` run in a fresh scratch org and, when an earlier
-  promoted version exists, a passing `install-upgrade` run from it (see
-  [packaging](packaging.md#evidence-before-sharing-a-version));
+- a passing `install-smoke` run in a scratch org that the harness resets to no
+  checkr installed and, when an earlier promoted version exists, a passing
+  `install-upgrade` run from it (see
+  [packaging](packaging.md#evidence-before-sharing-a-version) and the
+  [release evidence catalog](evidence/README.md#releases));
 - a changelog entry with the package version Id.

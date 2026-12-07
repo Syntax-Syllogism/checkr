@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { seed, cleanup, noOp } from "../lib/fixtures.mjs";
-import { soqlLiteral } from "../lib/apex.mjs";
 
 export default {
   name: "gate-block-pass",
@@ -25,14 +24,14 @@ export default {
   setup(ctx) {
     const username = [...ctx.users.values()][0];
     const [user] = ctx.soql(
-      `SELECT Id FROM User WHERE Username=${soqlLiteral(username)}`
+      `SELECT Id FROM User WHERE Username=${ctx.lib.soqlLiteral(username)}`
     );
     seed(ctx, { ownerId: user.Id });
     ctx.worker = username;
   },
   run(ctx) {
     const [account] = ctx.soql(
-      `SELECT Id FROM Account WHERE Name=${soqlLiteral(ctx.fixtureKey + "-0")}`
+      `SELECT Id FROM Account WHERE Name=${ctx.lib.soqlLiteral(ctx.fixtureKey + "-0")}`
     );
     const update = () =>
       ctx.sfJson([
@@ -65,10 +64,10 @@ export default {
         "Expected gate error; refusing to claim a block/pass baseline"
       );
     ctx.runAnonymous(`
-      String key=${soqlLiteral(ctx.fixtureKey + "_0")};
+      String key=${ctx.lib.soqlLiteral(ctx.fixtureKey + "_0")};
       CKR_ChecklistTemplate__c template=[SELECT Id FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c=:key];
       CKR_ChecklistInstanceCreateRequest request=new CKR_ChecklistInstanceCreateRequest();
-      request.parentRecordId=${soqlLiteral(account.Id)}; request.parentObjectApiName='Account'; request.templateId=template.Id;
+      request.parentRecordId=${ctx.lib.soqlLiteral(account.Id)}; request.parentObjectApiName='Account'; request.templateId=template.Id;
       CKR_ChecklistInstanceCreateResult created=((CKR_IChecklistInstanceService)CKR_AppFactory.getInstance(CKR_IChecklistInstanceService.class)).createFromTemplate(request);
       System.Assert.isTrue(created.success, String.join(created.messages,'; '));
       CKR_ChecklistInstanceItem__c item=[SELECT Id FROM CKR_ChecklistInstanceItem__c WHERE CKR_ChecklistInstance__c=:created.checklistInstanceId LIMIT 1];
@@ -78,7 +77,7 @@ export default {
     `);
     ctx.artifact("allowed-result.json", update());
     const [saved] = ctx.soql(
-      `SELECT Rating FROM Account WHERE Id=${soqlLiteral(account.Id)}`
+      `SELECT Rating FROM Account WHERE Id=${ctx.lib.soqlLiteral(account.Id)}`
     );
     ctx.check(
       "CKR_User save succeeds after completion",

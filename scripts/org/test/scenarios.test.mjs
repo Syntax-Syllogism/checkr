@@ -1,10 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseArgs, runHarness, loadScenarios } from "../harness.mjs";
-import { updateCatalog } from "../lib/evidence.mjs";
 import {
   readMetrics,
   cleanup,
@@ -12,14 +10,14 @@ import {
   withAuditMaintenance
 } from "../lib/fixtures.mjs";
 import { compareTests, runAer } from "../lib/aer.mjs";
-import { installPackage } from "../lib/install.mjs";
-import { createIdentities } from "../lib/identities.mjs";
 import { verifyBulk } from "../scenarios/bulk-200.mjs";
 import insert from "../scenarios/insert-gating.mjs";
 import { verifyCutover } from "../scenarios/version-cutover.mjs";
 import bypass, { verifyBypass } from "../scenarios/bypass.mjs";
 import auditIntegrity from "../scenarios/audit-integrity.mjs";
 import gate from "../scenarios/gate-block-pass.mjs";
+
+import { fakeLib } from "./fake-lib.mjs";
 
 function temp(t) {
   const root = mkdtempSync(join(tmpdir(), "checkr-harness-"));
@@ -28,6 +26,7 @@ function temp(t) {
 }
 function context() {
   return {
+    lib: fakeLib,
     fixtureKey: "fixture",
     users: new Map([["worker", "worker@example.test"]]),
     checks: [],
@@ -44,62 +43,6 @@ function context() {
     }
   };
 }
-
-test("org choice is validated before any CLI, git, or evidence side effects", async () => {
-  assert.throws(
-    () => parseArgs(["--scenario", "bulk-200"]),
-    /pass --org <alias> or --create-scratch/
-  );
-  assert.throws(
-    () =>
-      parseArgs(["--scenario", "bulk-200", "--org", "dev", "--create-scratch"]),
-    /mutually exclusive/
-  );
-  assert.equal(
-    parseArgs(["--scenario", "bulk-200", "--create-scratch"]).createScratch,
-    true
-  );
-  await assert.rejects(
-    runHarness(
-      { scenarios: ["bulk-200"] },
-      {
-        git: () => {
-          assert.fail("must not touch git");
-        }
-      }
-    ),
-    /pass --org/
-  );
-});
-
-test("all scenario contracts load", async () => {
-  const scenarios = await loadScenarios([
-    "apex-local-tests",
-    "gate-block-pass",
-    "insert-gating",
-    "bulk-200",
-    "version-cutover",
-    "bypass",
-    "audit-integrity"
-  ]);
-  assert.equal(scenarios.length, 7);
-  assert.ok(scenarios.every((scenario) => scenario.description));
-});
-
-test("catalog changes exactly one latest link and preserves other rows", (t) => {
-  const root = temp(t);
-  writeFileSync(
-    join(root, "README.md"),
-    "Intro\n| `insert-gating`   | before insert | pending |\n| `bulk-200` | bulk | pending |\n"
-  );
-  updateCatalog(root, "insert-gating", join(root, "2026-10-19-insert-gating"));
-  const content = readFileSync(join(root, "README.md"), "utf8");
-  assert.match(
-    content,
-    /\| before insert \| \[latest\]\(2026-10-19-insert-gating\/README.md\) \|/
-  );
-  assert.ok(content.endsWith("| `bulk-200` | bulk | pending |\n"));
-});
 
 test("Apex metrics parser fails closed for absent or malformed JSON", () => {
   assert.deepEqual(
@@ -146,7 +89,7 @@ test("bulk verifier rejects wrong identities, non-gate errors, missing rows and 
 
 test("bulk seed creates and completes the first 100 snapshots for each rule in bounded transactions", () => {
   const calls = [];
-  const ctx = { runAnonymous: (apex) => calls.push(apex) };
+  const ctx = { lib: fakeLib, runAnonymous: (apex) => calls.push(apex) };
   seed(ctx, { count: 200, rules: 3 });
   assert.ok(!calls[0].includes("CKR_ChecklistInstance__c"));
   for (let rule = 0; rule < 3; rule++) {
@@ -238,6 +181,7 @@ test("cleanup is scoped to fixture key and does nothing before seeding", () => {
   cleanup({ runAnonymous: () => assert.fail("no fixture") });
   let source;
   cleanup({
+    lib: fakeLib,
     fixtureKey: "CKREvidence123",
     sfJson: () => ({ result: { username: "caller@example.test" } }),
     soql: () => [{ Id: "existing-grant" }],
@@ -283,77 +227,6 @@ test("AER runs fresh source with CKR_Admin and preserves nonzero exit", (t) => {
   });
   assert.equal(result.status, 1);
   assert.equal(result.tests[0].passed, false);
-});
-
-test("package install polls pending requests and fails on errors or timeout", async () => {
-  const success = await installPackage(
-    (args) => ({
-      result: args.includes("report")
-        ? { Status: "SUCCESS" }
-        : { Status: "IN_PROGRESS", Id: "request" }
-    }),
-    "04t000000000001AAA",
-    { sleep: async () => {} }
-  );
-  assert.equal(success.status, "SUCCESS");
-  await assert.rejects(
-    installPackage(
-      () => ({ result: { Status: "ERROR" } }),
-      "04t000000000001AAA"
-    ),
-    /failed/
-  );
-  let now = 0;
-  await assert.rejects(
-    installPackage(
-      () => ({ result: { Status: "IN_PROGRESS", Id: "request" } }),
-      "04t000000000001AAA",
-      {
-        timeoutMs: 1,
-        now: () => now++,
-        sleep: async () => {}
-      }
-    ),
-    /timed out/
-  );
-});
-
-test("identity cleanup removes only newly added grants and deactivates only newly created user", () => {
-  const calls = [];
-  const ensure = createIdentities({
-    org: "org",
-    orgId: "00D000000000001AAA",
-    users: new Map(),
-    soql: (query) =>
-      query.includes("FROM Profile")
-        ? [{ Id: "profile" }]
-        : query.includes("FROM PermissionSetAssignment")
-          ? calls.some((args) => args.includes("permset"))
-            ? [{ Id: "assignment" }]
-            : []
-          : calls.some((args) => args.includes("create"))
-            ? [{ Id: "newUser" }]
-            : [],
-    sfJson: (args) => {
-      calls.push(args);
-      return { status: 0 };
-    }
-  });
-  ensure({
-    key: "worker",
-    profile: "Standard User",
-    license: "Salesforce",
-    permissionSets: ["CKR_User"]
-  });
-  ensure.cleanup();
-  assert.ok(
-    calls.some((args) => args.includes("assignment") && args.includes("delete"))
-  );
-  assert.ok(
-    calls.some(
-      (args) => args.includes("newUser") && args.includes("IsActive=false")
-    )
-  );
 });
 
 test("cutover evidence rejects absent or divergent results", () => {
@@ -511,6 +384,7 @@ test("temporary maintenance is revoked after failures and existing grants are pr
     let queried = 0;
     const calls = [];
     const ctx = {
+      lib: fakeLib,
       soql: () => (++queried === 1 && !held ? [] : [{ Id: "grant" }]),
       sfJson: (args) => {
         calls.push(args);

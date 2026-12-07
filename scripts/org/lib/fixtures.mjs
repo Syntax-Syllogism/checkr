@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { soqlLiteral } from "./apex.mjs";
 
 const BULK_COMPLETED_ACCOUNTS = 100;
 // AER measured 4 SOQL and 4 DML per snapshot, out of 100 SOQL and 150 DML.
@@ -18,12 +17,12 @@ export function readMetrics(result) {
 // Fixtures are intentionally system-mode test data, scoped to this invocation.
 export function seed(ctx, { count = 1, rules = 1, ownerId } = {}) {
   ctx.fixtureKey = `CKREvidence${randomUUID().replaceAll("-", "")}`;
-  const key = soqlLiteral(ctx.fixtureKey);
+  const key = ctx.lib.soqlLiteral(ctx.fixtureKey);
   ctx.runAnonymous(`
     String key = ${key};
     List<Account> accounts = new List<Account>();
     for (Integer i=0; i<${count}; i++) accounts.add(new Account(
-      Name=key+'-'+i, Rating='Cold'${ownerId ? `, OwnerId=${soqlLiteral(ownerId)}` : ""}));
+      Name=key+'-'+i, Rating='Cold'${ownerId ? `, OwnerId=${ctx.lib.soqlLiteral(ownerId)}` : ""}));
     insert accounts;
     for (Integer i=0; i<${rules}; i++) {
       CKR_ChecklistTemplate__c template = new CKR_ChecklistTemplate__c(
@@ -45,7 +44,10 @@ export function seed(ctx, { count = 1, rules = 1, ownerId } = {}) {
   `);
   if (count === 200) {
     for (let rule = 0; rule < rules; rule++) {
-      seedCompletedSnapshots(ctx, soqlLiteral(`${ctx.fixtureKey}_${rule}`));
+      seedCompletedSnapshots(
+        ctx,
+        ctx.lib.soqlLiteral(`${ctx.fixtureKey}_${rule}`)
+      );
     }
   }
 }
@@ -58,7 +60,7 @@ function seedCompletedSnapshots(ctx, templateName) {
   ) {
     const size = Math.min(SNAPSHOT_BATCH_SIZE, BULK_COMPLETED_ACCOUNTS - start);
     const names = Array.from({ length: size }, (_, offset) =>
-      soqlLiteral(`${ctx.fixtureKey}-${start + offset}`)
+      ctx.lib.soqlLiteral(`${ctx.fixtureKey}-${start + offset}`)
     );
     ctx.runAnonymous(`
       CKR_ChecklistTemplate__c template = [SELECT Id FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c=${templateName}];
@@ -115,7 +117,7 @@ export function cleanup(ctx) {
   // Never use the smoke seeder's org-wide reset; touch only this run's fixtures.
   withAuditMaintenance(ctx, () =>
     ctx.runAnonymous(`
-    String prefix=${soqlLiteral(ctx.fixtureKey + "%")};
+    String prefix=${ctx.lib.soqlLiteral(ctx.fixtureKey + "%")};
     List<CKR_ChecklistTemplate__c> templates=[SELECT Id, CKR_CurrentPublishedVersion__c FROM CKR_ChecklistTemplate__c WHERE CKR_DeveloperName__c LIKE :prefix];
     Set<Id> ids=new Map<Id, CKR_ChecklistTemplate__c>(templates).keySet();
     delete [SELECT Id FROM CKR_ChecklistAuditEvent__c WHERE CKR_ChecklistInstance__r.CKR_ChecklistTemplate__c IN :ids];
@@ -134,7 +136,7 @@ export const noOp = async () => {};
 // Scope elevated cleanup privileges to the operation and preserve prior grants.
 export function withAuditMaintenance(ctx, action, username) {
   username ??= ctx.sfJson(["org", "display"]).result.username;
-  const query = `SELECT Id FROM PermissionSetAssignment WHERE Assignee.Username=${soqlLiteral(username)} AND PermissionSet.Name='CKR_AuditMaintenance'`;
+  const query = `SELECT Id FROM PermissionSetAssignment WHERE Assignee.Username=${ctx.lib.soqlLiteral(username)} AND PermissionSet.Name='CKR_AuditMaintenance'`;
   const held = ctx.soql(query).length > 0;
   try {
     if (!held)

@@ -14,12 +14,12 @@ The gate runs inside the parent object's `before update` trigger, so its cost
 is charged to the user's save. The selector loads gate rules and matching
 instances in bulk for the whole trigger batch, not per record.
 
-The [`bulk-200` evidence run](evidence/2026-10-20-bulk-200-b3c31cf/README.md)
+The `bulk-200` evidence run
 updated 200 Accounts in one `Database.update(records, false)` against three
 active rules on separate Published versions (100 records allowed, 100
 blocked). The gate used **2 SOQL queries and 78 ms CPU** for the batch; the
 scenario's budget is 6 queries including partial-save retries. See
-[evidence scenarios](evidence/scenarios.md#bulk-200).
+evidence scenarios.
 
 Budget for this in addition to your own triggers, flows, and validation on the
 same object. The cost grows with the number of matching rules and instances,
@@ -123,7 +123,7 @@ runtime. It is fast and needs no org, but it is not Salesforce:
   bypass path is proven in a real org.
 
 Behavior AER cannot confirm is covered by `npm run org:evidence`; see
-[org evidence](evidence/README.md) and
+org evidence and
 [architecture: test tiers](architecture.md#test-tiers).
 
 ## Parent record lookup selectivity

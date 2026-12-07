@@ -1,0 +1,15 @@
+{
+  "package": "checkr",
+  "version": "0.2.1.1",
+  "subscriberPackageVersionId": "04tfj000000qEV7AAM",
+  "packageVersionId": "05ifj0000006qAPAAY",
+  "alias": "checkr@0.2.1-1",
+  "commit": "73418a414a99e71ef00a296567c38c3fea5ef67d",
+  "tag": "73418a414a99e71ef00a296567c38c3fea5ef67d",
+  "createdAt": "2026-12-07T11:05:47.572Z",
+  "released": true,
+  "codeCoverage": 95,
+  "hasPassedCodeCoverageCheck": true,
+  "validationSkipped": false,
+  "installUrl": "https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000qEV7AAM"
+}

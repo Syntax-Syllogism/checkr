@@ -3,8 +3,10 @@ title: "Org evidence"
 description: "The manual real-org evidence harness and the latest run of each scenario."
 ---
 
-This explicit harness replaces the former scratch-org integration workflow.
-It does not run in CI. The latest run of each scenario is linked below.
+Real-org evidence is collected by maintainer tooling against a dedicated
+development org. This repository does not depend on that tooling. The commands
+below run its scenarios. CI runs only the scenario unit tests, without the
+tooling or Salesforce access.
 
 ```sh
 npm run org:evidence -- --scenario apex-local-tests --org <alias>
@@ -23,17 +25,94 @@ org ID across aliases on the same machine using
 whose process has exited. For a stale lock it cannot reclaim, confirm the prior
 run has stopped, then remove the lock or recovery file named in the error.
 
-| Scenario           | Coverage                                                            | Latest run                                               |
-| ------------------ | ------------------------------------------------------------------- | -------------------------------------------------------- |
-| `apex-local-tests` | Real Apex tests, coverage, same-source AER comparison               | [latest](2026-12-02-apex-local-tests-609179f/README.md) |
-| `gate-block-pass`  | CKR_User blocked, then allowed after checklist completion           | [latest](2026-12-02-gate-block-pass-609179f/README.md) |
-| `insert-gating`    | Before-insert baseline: inserts are not gated                       | [latest](2026-12-02-insert-gating-609179f/README.md) |
-| `bulk-200`         | 200 updates, three rules, 100 blocked, SOQL and CPU                 | [latest](2026-12-02-bulk-200-609179f/README.md) |
-| `install-smoke`    | Clean package install, packaged metadata, shim, gate block/pass     | [latest](2026-12-02-install-smoke-66aca79/README.md) |
-| `install-upgrade`  | Beta-to-beta upgrade keeps checklist data; gate still enforces      | [latest](2026-12-02-install-upgrade-66aca79/README.md) |
-| `version-cutover`  | Version lifecycle cutover, completed v1, blocked v2, immutable rule | [latest](2026-12-02-version-cutover-609179f/README.md) |
-| `bypass`           | Permission + setting saves, source precedence, audit integrity      | [latest](2026-12-02-bypass-609179f/README.md) |
-| `audit-integrity`  | Append-only events, instance cascade guard, temporary maintenance   | [latest](2026-12-02-audit-integrity-609179f/README.md) |
+## Latest by scenario
+
+The catalog labels receipts from the previous harness as legacy. The legacy
+entries under Other evidence include manually recorded checks and runs with
+older summary formats.
+
+<!-- sf-evidence:latest:start -->
+
+| Scenario | Coverage | Latest run | Outcome | Commit | Clean or dirty | Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| apex-local-tests | Real-org local tests, coverage, and same-source AER comparison. | [Run](2026-12-02-apex-local-tests-609179f/README.md) (legacy) | passed | 609179f | clean | source |
+| audit-integrity | Routine admins cannot rewrite history or cascade-delete it; temporary maintenance permits deliberate changes. | [Run](2026-12-02-audit-integrity-609179f/README.md) (legacy) | passed | 609179f | clean | source |
+| bulk-200 | Partial save of 200 Accounts against three active rules; 100 complete snapshots. | [Run](2026-12-02-bulk-200-609179f/README.md) (legacy) | passed | 609179f | clean | source |
+| bypass | Real API saves through each bypass switch, with complete audit rows and an unprivileged blocked baseline. | [Run](2026-12-02-bypass-609179f/README.md) (legacy) | passed | 609179f | clean | source |
+| gate-block-pass | A CKR_User is blocked until a required checklist item is completed. | [Run](2026-12-02-gate-block-pass-609179f/README.md) (legacy) | passed | 609179f | clean | source |
+| insert-gating | Observe before-insert gate behavior without changing enforcement. | [Run](2026-12-02-insert-gating-609179f/README.md) (legacy) | passed | 609179f | clean | source |
+| install-smoke | Resets any installed checkr in a scratch org, installs --package, checks packaged metadata, deploys the reference shim, and proves a gate block and pass. | [Run](2026-12-02-install-smoke-66aca79/README.md) (legacy) | passed | 66aca79 | clean | 0.2.0.1 |
+| install-upgrade | Resets any installed checkr in a scratch org, installs --upgrade-from, completes a gated checklist, upgrades to --package, and checks data and gate behavior survive. | [Run](2026-12-02-install-upgrade-66aca79/README.md) (legacy) · [Passing clean run](2026-11-26-install-upgrade-3ca4df6/README.md) (legacy) | passed | 66aca79 | dirty | 0.2.0.1 |
+| version-cutover | Publish v2 while retaining v1 instance rules and enforcing v2 for new records. | [Run](2026-12-02-version-cutover-609179f/README.md) (legacy) | passed | 609179f | clean | source |
+
+### Other evidence
+
+- [2026-10-20-admin-guide-walkthrough-0bf4aa2](2026-10-20-admin-guide-walkthrough-0bf4aa2/README.md)
+- [2026-10-20-audit-template-retention-d557d7c](2026-10-20-audit-template-retention-d557d7c/README.md)
+- [2026-10-20-gate-bypass-it-639d604](2026-10-20-gate-bypass-it-639d604/README.md)
+- [2026-10-20-operational-reporting-7ce1408](2026-10-20-operational-reporting-7ce1408/README.md)
+
+<!-- sf-evidence:latest:end -->
+
+## Releases
+
+<!-- sf-evidence:releases:start -->
+
+### 0.2.0.1
+
+Package: `04tfj000000p8pxAAA` · Commit: ba6d1803c0f4d065111e4f204e311355ef919928 · Status: released
+
+| Scenario | Evidence |
+| --- | --- |
+| install-smoke | [Run](2026-12-02-install-smoke-66aca79/README.md) (legacy) |
+| install-upgrade | [dirty only](2026-12-02-install-upgrade-66aca79/README.md) (legacy) |
+
+### 0.1.5.1
+
+Package: `04tfj000000p2KjAAI` · Commit: ab3a295b1b9e38fe572b4c32c82b4e08e226afc7 · Status: unreleased
+
+| Scenario | Evidence |
+| --- | --- |
+| install-smoke | missing |
+| install-upgrade | missing |
+
+### 0.1.3.1
+
+Package: `04tfj000000nuPFAAY` · Commit: b68cbc8f71be62af201acd8724b5abdc2eeeb5d0 · Status: released
+
+| Scenario | Evidence |
+| --- | --- |
+| install-smoke | missing |
+| install-upgrade | [Run](2026-11-26-install-upgrade-3ca4df6/README.md) (legacy) |
+
+### 0.1.2.1
+
+Package: `04tfj000000ntszAAA` · Commit: 4b303f0375f23d9d38dad87b1240dc792620a16e · Status: released
+
+| Scenario | Evidence |
+| --- | --- |
+| install-smoke | [dirty only](2026-11-26-install-smoke-ff31b1b/README.md) (legacy) |
+| install-upgrade | missing |
+
+### 0.1.0.2
+
+Package: `04tfj000000duX0AAI` · Commit: a2b9252494a4683313c365284049e36e090466e7 · Status: unreleased
+
+| Scenario | Evidence |
+| --- | --- |
+| install-smoke | missing |
+| install-upgrade | [Run](2026-10-20-install-upgrade-93563c6/README.md) (legacy) |
+
+### 0.1.0.1
+
+Package: `04tfj000000duWzAAI` · Commit: 182f4131f63a1ae76e884c03f6d764d32296021f · Status: unreleased
+
+| Scenario | Evidence |
+| --- | --- |
+| install-smoke | [Run](2026-10-20-install-smoke-0bf4aa2/README.md) (legacy) |
+| install-upgrade | missing |
+
+<!-- sf-evidence:releases:end -->
 
 ## Findings
 
@@ -70,28 +149,36 @@ Without an org choice the harness fails with `pass --org <alias> or
 --create-scratch`. Only pass `--create-scratch` when you intend to create a scratch org;
 it creates from `config/project-scratch-def.json` using the authenticated Dev
 Hub (`DEVHUB_ALIAS`, default `devHub`). It deletes only the org it created.
-`--org` and `--create-scratch` cannot be combined. Existing orgs are never reset
-or deleted.
+`--org` and `--create-scratch` cannot be combined. The harness retains any org
+passed with `--org`.
 
 `--keep` retains scenario fixtures, users and any created scratch org. Otherwise,
 fixtures are deleted, newly assigned worker permission sets removed, and newly
 created users deactivated (Salesforce cannot delete users). Source deployments
 and the caller's admin permission set remain. Failure still triggers cleanup.
 
-Runs write `docs/evidence/<date>-<scenario>-<short-commit>/summary.json` and `README.md`,
-plus redacted CLI artifacts, metrics and errors. Repeated runs get numeric
-suffixes; previous evidence is never overwritten. This catalog automatically
-links the most recent attempt, including failures. Inspect the outcome before
-citing it. Summaries record commit, dirty state, package version (null for
-source), org edition/type, checks and metrics. Credentials and usernames are
-redacted; review artifacts before committing. Logs are bounded; summaries and
-the 200-row bulk results remain structured JSON.
 
-`--package <04t>` and `--upgrade-from <04t>` are for the `install-smoke` and
-`install-upgrade` scenarios, which install the package instead of deploying
-source. They run alone, need a fresh scratch org (they refuse `checkr-evidence`
-and any org in `CKR_EVIDENCE_ORG`), and deploy only the reference Account
-trigger shim from source. Source scenarios reject the package flags.
+Runs write `docs/evidence/<date>-<scenario>-<short-commit>/summary.json` and
+`README.md`, plus redacted artifacts. Repeated runs get numeric suffixes.
+The summary uses `schemaVersion: 1` and records the commit, package ID and
+version for package runs, org type, identity profiles, checks, and metrics.
+The harness refuses a dirty tree unless you pass `--allow-dirty`. Such runs
+record `dirty: true` and cannot serve as release evidence. Review the redacted
+artifacts before committing. The catalog links the most recent attempt,
+including failures, and the most recent clean pass when it differs.
+
+`install-smoke` requires `--package <04t>`. `install-upgrade` also requires a
+distinct `--upgrade-from <04t>`. Each runs alone in a disposable scratch org
+and refuses `checkr-evidence` and the org in `CKR_EVIDENCE_ORG`. They can reuse
+a scratch org because each resets the installed CheckR package before
+installing. The reference Account trigger shim is the only source deployment
+in these scenarios.
+
+For a check performed outside the harness, use
+`sf-evidence record --manual --scenario <name>` to create a receipt. Fill in
+the timestamps, outcome, and checks, then run `sf-evidence validate <folder>`
+and `sf-evidence catalog` before committing the receipt. Run
+`sf-evidence catalog` after adding package version records as well.
 
 ## Operational reporting
 

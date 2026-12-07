@@ -14,6 +14,6 @@ module.exports = {
   modulePathIgnorePatterns: ["<rootDir>/.localdevserver"],
   testPathIgnorePatterns: [
     ...(jestConfig.testPathIgnorePatterns || []),
-    "<rootDir>/tests/playwright/"
+    "/tests/playwright/"
   ]
 };
