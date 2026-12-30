@@ -1,5 +1,5 @@
 /**
- * Applies viewer edits and builds the user-mode update payload.
+ * Maps viewer requests to checklist item changes and applies completion rules.
  */
 public inherited sharing class CKR_ChecklistItemMutation {
   // A user-mode update fails when the record carries fields the user cannot
@@ -70,7 +70,9 @@ public inherited sharing class CKR_ChecklistItemMutation {
     }
 
     itemRecord.CKR_ExplanationInputType__c =
-      normalizeExplanationInputType(request.explanationInputType);
+      CKR_ChecklistItemText.normalizeExplanationInputType(
+        request.explanationInputType
+      );
     itemRecord.CKR_ExplanationPicklistValues__c =
       itemRecord.CKR_ExplanationInputType__c == 'Picklist'
       ? request.explanationPicklistValues
@@ -98,27 +100,6 @@ public inherited sharing class CKR_ChecklistItemMutation {
     itemRecord.CKR_CompletedOn__c = null;
   }
 
-  /**
-   * Compares item text case-sensitively, including missing values.
-   * @param previous stored text
-   * @param current incoming text
-   * @return true when the text changed
-   */
-  public static Boolean textChanged(String previous, String current) {
-    return previous == null ? current != null : !previous.equals(current);
-  }
-
-  /**
-   * Normalizes missing and unknown explanation types to text.
-   * @param explanationInputType type value supplied by the item or request
-   * @return Picklist for picklist items, or Text otherwise
-   */
-  public static String normalizeExplanationInputType(
-    String explanationInputType
-  ) {
-    return explanationInputType == 'Picklist' ? 'Picklist' : 'Text';
-  }
-
   private static Boolean isItemComplete(
     CKR_ChecklistInstanceItem__c itemRecord
   ) {
@@ -127,23 +108,6 @@ public inherited sharing class CKR_ChecklistItemMutation {
       itemRecord.CKR_ExplanationRequired__c != true
       || !String.isBlank(itemRecord.CKR_Explanation__c);
     return valueSatisfied && explanationSatisfied;
-  }
-  /**
-   * Rejects edits disallowed by the checklist's completion access mode.
-   * @param instanceRecord associated checklist and permission context
-   */
-  public static void enforceChecklistPermission(
-    CKR_ChecklistInstance__c instanceRecord
-  ) {
-    CKR_IChecklistPermissionService permissions =
-      (CKR_IChecklistPermissionService) CKR_AppFactory.getInstance(
-        CKR_IChecklistPermissionService.class
-      );
-    if (!permissions.canUpdateChecklistInstance(instanceRecord)) {
-      throw new AuraHandledException(
-        'You do not have permission to update checklist items for this checklist.'
-      );
-    }
   }
 
   /**
@@ -170,7 +134,9 @@ public inherited sharing class CKR_ChecklistItemMutation {
     Decimal nextSortOrder
   ) {
     String normalizedExplanationInputType =
-      normalizeExplanationInputType(request.explanationInputType);
+      CKR_ChecklistItemText.normalizeExplanationInputType(
+        request.explanationInputType
+      );
     return new CKR_ChecklistInstanceItem__c(
       CKR_ChecklistInstance__c = request.checklistInstanceId,
       CKR_SourceType__c = 'AdHoc',

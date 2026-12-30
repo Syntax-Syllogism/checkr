@@ -272,6 +272,154 @@ private class CKR_DefaultChecklistInstanceServiceTest {
     }
   }
 
+  @IsTest
+  static void createFromTemplate_setsSnapshotItemInsertContextDuringItemInsert() {
+    CKR_Mocks.MethodRecorder selector =
+      selector(templateVersion(), templateItem());
+    SnapshotContextRecorder dml = new SnapshotContextRecorder();
+    dml.assignsIds('doInsert');
+    CKR_AppFactory.setMock(
+      CKR_ISystemDmlGateway.class,
+      CKR_Mocks.stub(CKR_ISystemDmlGateway.class, dml)
+    );
+    installSelector(selector);
+    installParentAccess(
+      new Map<Id, CKR_ParentAccess>{
+        validRequest().parentRecordId => new CKR_ParentAccess(
+          CKR_ParentAccessLevel.EDIT
+        )
+      }
+    );
+    installSupportedObjects(
+      new Map<String, CKR_SupportedObjectConfig>{
+        'Account' => new CKR_SupportedObjectConfig()
+      }
+    );
+
+    try {
+      CKR_ChecklistInstanceCreateResult result =
+        new CKR_DefaultChecklistInstanceService().createFromTemplate(
+          validRequest()
+        );
+
+      CKR_ChecklistInstance__c inserted =
+        (CKR_ChecklistInstance__c) (
+          (List<SObject>) dml.argumentsAt('doInsert', 0)[0]
+        )[0];
+      System.Assert.isTrue(result.success, 'Snapshot creation should succeed.');
+      System.Assert.areEqual(
+          new List<Boolean>{ true },
+          dml.itemInsertFlags,
+          'Snapshot item inserts should run with the snapshot insert context set.'
+        );
+      System.Assert.isFalse(
+          CKR_ItemWriteContext.isSnapshotItemInsert(inserted.Id),
+          'Snapshot item insert context should clear after the insert.'
+        );
+    } finally {
+      CKR_AppFactory.clearMocks();
+    }
+  }
+
+  @IsTest
+  static void createFromTemplate_clearsSnapshotItemInsertContextAfterFailure() {
+    CKR_Mocks.MethodRecorder selector =
+      selector(templateVersion(), templateItem());
+    SnapshotContextRecorder dml = new SnapshotContextRecorder();
+    dml.assignsIds('doInsert');
+    dml.whenThrowOnCall(
+      'doInsert',
+      2,
+      new DmlException('Simulated snapshot item insert failure')
+    );
+    CKR_AppFactory.setMock(
+      CKR_ISystemDmlGateway.class,
+      CKR_Mocks.stub(CKR_ISystemDmlGateway.class, dml)
+    );
+    installSelector(selector);
+    installParentAccess(
+      new Map<Id, CKR_ParentAccess>{
+        validRequest().parentRecordId => new CKR_ParentAccess(
+          CKR_ParentAccessLevel.EDIT
+        )
+      }
+    );
+    installSupportedObjects(
+      new Map<String, CKR_SupportedObjectConfig>{
+        'Account' => new CKR_SupportedObjectConfig()
+      }
+    );
+
+    try {
+      Boolean failed = false;
+      try {
+        new CKR_DefaultChecklistInstanceService().createFromTemplate(
+          validRequest()
+        );
+      } catch (DmlException expected) {
+        failed = true;
+      }
+      CKR_ChecklistInstance__c inserted =
+        (CKR_ChecklistInstance__c) (
+          (List<SObject>) dml.argumentsAt('doInsert', 0)[0]
+        )[0];
+      System.Assert.isTrue(
+          failed,
+          'The simulated snapshot item insert failure should throw.'
+        );
+      System.Assert.areEqual(
+          new List<Boolean>{ true },
+          dml.itemInsertFlags,
+          'The snapshot item insert context should be set during the failed insert.'
+        );
+      System.Assert.isFalse(
+          CKR_ItemWriteContext.isSnapshotItemInsert(inserted.Id),
+          'Snapshot item insert context should clear after a failed insert.'
+        );
+    } finally {
+      CKR_AppFactory.clearMocks();
+    }
+  }
+
+  private class SnapshotContextRecorder extends CKR_Mocks.MethodRecorder {
+    public List<Boolean> itemInsertFlags = new List<Boolean>();
+
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public override Object handleMethodCall(
+      Object stubbedObject,
+      String stubbedMethodName,
+      Type returnType,
+      List<Type> listOfParameterTypes,
+      List<String> listOfParameterNames,
+      List<Object> listOfArgs
+    ) {
+      if (stubbedMethodName == 'doInsert') {
+        List<SObject> rows = (List<SObject>) listOfArgs[0];
+        if (
+          !rows.isEmpty()
+          && rows[0].getSObjectType()
+            == CKR_ChecklistInstanceItem__c.SObjectType
+        ) {
+          CKR_ChecklistInstanceItem__c item =
+            (CKR_ChecklistInstanceItem__c) rows[0];
+          itemInsertFlags.add(
+            CKR_ItemWriteContext.isSnapshotItemInsert(
+              item.CKR_ChecklistInstance__c
+            )
+          );
+        }
+      }
+      return super.handleMethodCall(
+        stubbedObject,
+        stubbedMethodName,
+        returnType,
+        listOfParameterTypes,
+        listOfParameterNames,
+        listOfArgs
+      );
+    }
+  }
+
   private static CKR_Mocks.MethodRecorder selector(
     CKR_ChecklistTemplateVersion__c version,
     CKR_ChecklistTemplateItem__c item

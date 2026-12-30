@@ -20,10 +20,15 @@ can have only one checklist per template.
 The checklist viewer on the record page shows each checklist in an accordion,
 with its progress. Users check items off; items that need an explanation ask
 for one as text or from a picklist. Users can also add their own ad hoc items;
-these never count toward completion. Every change is recorded in the audit
-history. A checked item with a required explanation stays incomplete until an
-explanation is entered. The viewer's item details dialog uses the same save
-rules as the row. The due date is evaluated each time the checklist is viewed.
+these never count toward completion. Every change — completion, answer,
+explanation, assignee, ad hoc item label and explanation settings, and ad hoc
+additions or removals — is recorded in the audit history. Removal events retain
+the removed item's label, final answer and original item Id. A checked item with
+a required explanation stays incomplete until an explanation is entered. The
+viewer's item details dialog uses the same save rules as the row. A save whose
+item changed after the page or dialog loaded is rejected with a refresh prompt;
+refresh or reopen the item before saving again. The due date is evaluated each
+time the checklist is viewed.
 
 An operator with CheckR Audit Maintenance and item delete access can remove an
 ad hoc item. Export the item and its history first.

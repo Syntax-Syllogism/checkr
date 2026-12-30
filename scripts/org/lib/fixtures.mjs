@@ -88,7 +88,7 @@ function seedCompletedSnapshots(ctx, templateName) {
     const size = Math.min(ITEM_BATCH_SIZE, BULK_COMPLETED_ACCOUNTS - start);
     ctx.runAnonymous(`
       List<CKR_ChecklistInstanceItem__c> items = [
-        SELECT Id FROM CKR_ChecklistInstanceItem__c
+        SELECT Id, LastModifiedDate FROM CKR_ChecklistInstanceItem__c
         WHERE CKR_ChecklistInstance__r.CKR_ChecklistTemplate__r.CKR_DeveloperName__c=${templateName}
           AND CKR_Required__c=true AND CKR_Completed__c=false
         LIMIT ${size}
@@ -97,6 +97,7 @@ function seedCompletedSnapshots(ctx, templateName) {
       for (CKR_ChecklistInstanceItem__c item : items) {
         CKR_ChecklistItemUpdateRequest request = new CKR_ChecklistItemUpdateRequest();
         request.checklistItemId = item.Id;
+        request.lastModifiedDate = CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(item.LastModifiedDate);
         request.checkboxValue = true;
         CKR_ChecklistViewerController.updateChecklistItem(request);
       }

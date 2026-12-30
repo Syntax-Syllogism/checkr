@@ -34,6 +34,139 @@ private class CKR_ChecklistTriggerHandlersTest {
   }
 
   @IsTest
+  static void items_allowAdHocInsertOnlyWhenContextAuthorizesIt() {
+    Id instanceId =
+      CKR_TestRecords.fakeId(CKR_ChecklistInstance__c.SObjectType, 1);
+    Id previousContext = null;
+    try {
+      CKR_ChecklistInstanceItem__c denied =
+        new CKR_ChecklistInstanceItem__c(
+          CKR_ChecklistInstance__c = instanceId,
+          CKR_SourceType__c = 'AdHoc'
+        );
+      CKR_ChecklistInstanceItemTriggerHandler.handle(
+        System.TriggerOperation.BEFORE_INSERT,
+        new List<CKR_ChecklistInstanceItem__c>{ denied },
+        null
+      );
+      System.Assert.isTrue(
+          denied.hasErrors(),
+          'An ad hoc insert without context authorization must fail.'
+        );
+
+      previousContext = CKR_ItemWriteContext.setAdHocItemInsert(instanceId);
+      CKR_ChecklistInstanceItem__c allowed =
+        new CKR_ChecklistInstanceItem__c(
+          CKR_ChecklistInstance__c = instanceId,
+          CKR_SourceType__c = 'AdHoc'
+        );
+      CKR_ChecklistInstanceItemTriggerHandler.handle(
+        System.TriggerOperation.BEFORE_INSERT,
+        new List<CKR_ChecklistInstanceItem__c>{ allowed },
+        null
+      );
+      System.Assert.isFalse(
+          allowed.hasErrors(),
+          'An ad hoc insert authorized by the context should proceed.'
+        );
+    } finally {
+      CKR_ItemWriteContext.clearAdHocItemInsert(previousContext);
+    }
+  }
+
+  @IsTest
+  static void items_allowSnapshotInsertOnlyWhenContextAuthorizesIt() {
+    Id instanceId =
+      CKR_TestRecords.fakeId(CKR_ChecklistInstance__c.SObjectType, 1);
+    Id previousContext = null;
+    try {
+      CKR_ChecklistInstanceItem__c denied =
+        new CKR_ChecklistInstanceItem__c(
+          CKR_ChecklistInstance__c = instanceId,
+          CKR_SourceType__c = 'Template'
+        );
+      CKR_ChecklistInstanceItemTriggerHandler.handle(
+        System.TriggerOperation.BEFORE_INSERT,
+        new List<CKR_ChecklistInstanceItem__c>{ denied },
+        null
+      );
+      System.Assert.isTrue(
+          denied.hasErrors(),
+          'A snapshot item insert without context authorization must fail.'
+        );
+
+      previousContext = CKR_ItemWriteContext.setSnapshotItemInsert(instanceId);
+      CKR_ChecklistInstanceItem__c allowed =
+        new CKR_ChecklistInstanceItem__c(
+          CKR_ChecklistInstance__c = instanceId,
+          CKR_SourceType__c = 'Template'
+        );
+      CKR_ChecklistInstanceItemTriggerHandler.handle(
+        System.TriggerOperation.BEFORE_INSERT,
+        new List<CKR_ChecklistInstanceItem__c>{ allowed },
+        null
+      );
+      System.Assert.isFalse(
+          allowed.hasErrors(),
+          'A snapshot item insert authorized by the context should proceed.'
+        );
+    } finally {
+      CKR_ItemWriteContext.clearSnapshotItemInsert(previousContext);
+    }
+  }
+
+  @IsTest
+  static void items_requireEditorAuthorizationForAnswerUpdates() {
+    Id itemId =
+      CKR_TestRecords.fakeId(CKR_ChecklistInstanceItem__c.SObjectType, 1);
+    CKR_ChecklistInstanceItem__c previous =
+      new CKR_ChecklistInstanceItem__c(
+        Id = itemId,
+        CKR_SourceType__c = 'Template',
+        CKR_CheckboxValue__c = false
+      );
+    Map<Id, CKR_ChecklistInstanceItem__c> oldMap =
+      new Map<Id, CKR_ChecklistInstanceItem__c>{ itemId => previous };
+    Id previousContext = null;
+    try {
+      CKR_ChecklistInstanceItem__c denied =
+        new CKR_ChecklistInstanceItem__c(
+          Id = itemId,
+          CKR_SourceType__c = 'Template',
+          CKR_CheckboxValue__c = true
+        );
+      CKR_ChecklistInstanceItemTriggerHandler.handle(
+        System.TriggerOperation.BEFORE_UPDATE,
+        new List<CKR_ChecklistInstanceItem__c>{ denied },
+        oldMap
+      );
+      System.Assert.isTrue(
+          denied.hasErrors(),
+          'An item answer update without editor authorization must fail.'
+        );
+
+      previousContext = CKR_ItemWriteContext.setItemEditorWrite(itemId);
+      CKR_ChecklistInstanceItem__c allowed =
+        new CKR_ChecklistInstanceItem__c(
+          Id = itemId,
+          CKR_SourceType__c = 'Template',
+          CKR_CheckboxValue__c = true
+        );
+      CKR_ChecklistInstanceItemTriggerHandler.handle(
+        System.TriggerOperation.BEFORE_UPDATE,
+        new List<CKR_ChecklistInstanceItem__c>{ allowed },
+        oldMap
+      );
+      System.Assert.isFalse(
+          allowed.hasErrors(),
+          'An item answer update authorized by the context should proceed.'
+        );
+    } finally {
+      CKR_ItemWriteContext.clearItemEditorWrite(previousContext);
+    }
+  }
+
+  @IsTest
   static void versions_saveRunsLifecycleAndDeleteRunsBothGuards() {
     Id versionId =
       CKR_TestRecords.fakeId(CKR_ChecklistTemplateVersion__c.SObjectType, 1);

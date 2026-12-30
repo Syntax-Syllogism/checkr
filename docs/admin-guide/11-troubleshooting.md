@@ -31,8 +31,11 @@ records without an attached checklist, publish a corrected Draft version.
 
 ## A retired template still blocks saves
 
-Unchecking Active only hides a template from **New Checklist**. Publish a
-version with no gate rules; see
+Unchecking Active only hides a template from **New Checklist**; it does not
+stop gating, so records without a checklist remain blocked with no checklist
+they can attach. Publish a placeholder version with at least one item and no
+gate rules before unchecking Active, or use an audited bypass for affected
+saves, as described in
 [Retire a template](06-publishing-and-new-versions.md#retire-a-template).
 
 ## The checklist is not on the record page

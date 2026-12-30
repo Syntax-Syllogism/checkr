@@ -21,13 +21,17 @@ in org evidence.
    in band.
 5. `npm run lint:md`: markdownlint-cli2 over all Markdown.
 6. `npm run test:org-harness`, `test:reporting`, `test:object-model`,
-   `test:docs-images`, `test:docs-links`, `test:system-mode`,
-   `test:permission-sets`, `test:aura-dtos`, and `test:release`: Node tests for
-   the repo's evidence scenarios (run with a fake `ctx.lib`, no org or evidence
-   CLI needed), reporting metadata, the object-model doc, the admin-guide images,
-   the docs-site repository file links (evidence links point to GitHub), the
-   system-mode sites table in `docs/architecture.md`, permission set class
-   access, Aura request DTO properties, and the public-tree release check.
+   `test:docs-images`, `test:docs-links`, `test:docs-theme`,
+   `test:dependencies`, `test:system-mode`, `test:permission-sets`,
+   `test:aura-dtos`, and `test:release`: Node tests for the repo's evidence
+   scenarios (run with a fake `ctx.lib`, no org or evidence CLI needed),
+   reporting metadata, the object-model doc, the admin-guide images, the
+   docs-site repository file links (evidence links point to GitHub), the
+   docs-site theme dependency and docs workflow (see
+   [Docs site](#docs-site)), dependency override matching (see
+   [Dependency overrides](#dependency-overrides)), the system-mode sites table
+   in `docs/architecture.md`, permission set class access, Aura request DTO
+   properties, and the public-tree release check.
 7. `npm run test:analyzer` checks analyzer command construction, optional
    plugin discovery, exit status, and engine errors using a stubbed `sf`.
 
@@ -40,7 +44,9 @@ Notes:
 - afmt owns Apex (`*.cls`, `*.trigger`, `*.apex`, `*.apexc`). `.prettierignore`
   skips those files, and it also keeps `docs/evidence/**`
   verbatim.
-- afmt 1.0.0 must be on `PATH`. CI installs it from the upstream release tarball.
+- afmt 1.0.0 must be on `PATH`. CI installs it from the upstream release tarball
+  and checks the tarball's SHA-256 before extracting it. The version and hash are
+  `AFMT_VERSION` and `AFMT_SHA256` in `ci.yml`; change both together.
 - `npm test` needs no org, no DevHub secrets, and no AER. Apex runs in a
   separate step.
 
@@ -81,43 +87,177 @@ classes document their class-level exception to the PMD `runAs` rule.
 
 The gate never calls an org. Using AER requires a license: without one it stops
 at 100 test methods, and the suite has more. Set `AER_LICENSE_KEY` (never
-commit it). Run the local gate before opening a pull request. CI runs the Apex
-org validation workflow only after a maintainer enables it; see
+commit it). While `CHECKR_ORG_VALIDATION` is unset, no Apex compile or test
+check runs in CI: both jobs in `.github/workflows/apex-validation.yml` are
+skipped, and GitHub treats a skipped check as passing. Run the local gate before
+opening a pull request, or run `npm run test:apex` locally, and treat a green CI
+run as evidence only for `npm test` and static analysis. Maintainers verify Apex
+manually, either with the local gate or with the workflow after the setup in
 [Apex validation](#apex-validation).
 
 ## CI: `.github/workflows/ci.yml`
 
-The `lint-and-test` job runs on `ubuntu-latest` with Node 22 and the npm cache.
+CI runs on pull requests to `master` and `main`, and on manual dispatch. Its
+`choose-runner` job calls the shared `Syntax-Syllogism/workflows`
+`choose-runner.yml` (pinned to `workflows/v2`). It picks an online ephemeral
+self-hosted runner only for private, same-repository, non-fork runs when the
+`RUNNER_CHECK_TOKEN` secret can list one, otherwise `ubuntu-latest`.
+
+The `lint-and-test` job uses Node 22 and the npm cache.
 
 1. Check out the repository.
 2. `npm ci`.
-3. Download afmt 1.0.0 and add it to `GITHUB_PATH`.
+3. Download afmt 1.0.0, verify its SHA-256, and add it to `GITHUB_PATH`.
 4. `npm test`.
 
 The `code-analyzer` job uses Node 22, Temurin Java 17, Salesforce CLI
 `2.158.7`, and Code Analyzer `5.13.0`. It runs `npm run analyze` after
 installing dependencies. Each pull request must pass both checks.
 
+The `docs-check` workflow, `.github/workflows/docs-check.yml`, runs on pull
+requests to `master` that touch `docs/**`, `docs-site/**`, or the workflow
+itself, and on manual dispatch. It installs the root and `docs-site`
+dependencies, builds the docs site, and runs
+`node --test test/sidebar.test.mjs` in `docs-site` to check that every docs page
+appears in the sidebar. The sidebar test is not part of `npm test` or the local
+gate.
+
+The docs site publish workflow is `.github/workflows/docs.yml`; see
+[Docs site](#docs-site).
+
 ### Apex validation
 
-`.github/workflows/apex-validation.yml` validates both package directories
-using a check-only deployment with `RunLocalTests`. The `apex-validation`
-job reports the result on the pull request or branch commit. Until a
-maintainer enables org validation, both jobs are skipped. Once enabled, the
-`apex-validation` job fails if the org run is skipped or unsuccessful.
+**While `CHECKR_ORG_VALIDATION` is unset, no Apex compile or test check runs
+in CI.** `.github/workflows/apex-validation.yml` defines both jobs, but both
+are skipped unless the repository variable `CHECKR_ORG_VALIDATION` is
+`enabled`, and nothing in the repository sets it. GitHub treats a skipped
+check as passing, so a green pull request is not evidence that Apex compiled or
+that Apex tests passed. The `lint-and-test` job runs only `npm test`, which has
+no Apex step, and `code-analyzer` is static analysis.
 
-To enable this check, a maintainer provisions a dedicated validation org,
-creates the protected GitHub environment `checkr-apex-validation`, and stores
-an SFDX auth URL for that org as the environment secret
-`CHECKR_VALIDATION_AUTH_URL`. Limit environment access to reviewed runs and
-trusted repository branches. Set the repository variable
-`CHECKR_ORG_VALIDATION` to `enabled`, run the workflow, and configure branch
-protection to require the `apex-validation` check. GitHub treats a skipped
-check as passing, so keep `CHECKR_ORG_VALIDATION` enabled while the check is
-required. The workflow applies to
-every pull request so source changes always receive the check. For a fork pull
-request, a maintainer reviews the commit and opens a same-repository branch for
-validation. Confirm a green check on the release commit before releasing.
+Contributors must run `node scripts/gate.mjs` or `npm run test:apex` locally
+before opening a pull request (AER needs `AER_LICENSE_KEY`). Maintainers verify
+Apex manually before release, using the local gate or a maintainer-run
+workflow once the environment is set up.
+
+The workflow is kept as future setup. Once enabled, the `apex-validation` job
+validates both package directories using a check-only deployment with
+`RunLocalTests` and reports the result on the pull request or branch commit; it
+fails if the org run is skipped or unsuccessful. To enable this check, a
+maintainer provisions a dedicated validation org, creates the protected GitHub
+environment `checkr-apex-validation`, and stores an SFDX auth URL for that org
+as the environment secret `CHECKR_VALIDATION_AUTH_URL`. Limit environment
+access to reviewed runs and trusted repository branches. Set the repository
+variable `CHECKR_ORG_VALIDATION` to `enabled`, run the workflow, and configure
+branch protection to require the `apex-validation` check. GitHub treats a
+skipped check as passing, so keep `CHECKR_ORG_VALIDATION` enabled while the
+check is required. The workflow applies to every pull request so source changes
+always receive the check. For a fork pull request, a maintainer reviews the
+commit and opens a same-repository branch for validation. Confirm a green check
+on the release commit before releasing. These enablement steps are not active
+today.
+
+## Docs site
+
+The public documentation site is an Astro Starlight project in `docs-site/`.
+Its pages are the Markdown files under `docs/`, except `docs/evidence/`. Site
+chrome, search, the `llms.txt` index, and the Starlight preset come from
+the public npm package `@syntax-syllogism/docs-theme`. The Mermaid renderer and
+the repository file-link transform are local, in `docs-site/src/`.
+
+- **Theme pin.** `docs-site/package.json` requires `@syntax-syllogism/docs-theme`
+  `^0.9.1`. `docs-site/package-lock.json` must resolve every package from
+  `https://registry.npmjs.org`; `npm run test:docs-theme` checks this and that
+  the docs workflow passes only its site secret.
+- **Build and preview.** From `docs-site/`, run `npm ci`, then `npm run build`
+  to write `dist/`, or `npm run dev` to serve it. Use Node 22, as the root
+  `engines` field requires. Both
+  `dist/` and `.astro/` are git-ignored. `.github/workflows/docs-check.yml`
+  builds the site and runs `docs-site/test/sidebar.test.mjs` on pull requests
+  that touch `docs/**`, `docs-site/**`, or the workflow itself. The sidebar test
+  is not part of `npm test` or the local gate, so build the site locally and
+  run that test after you change `docs-site/` or a page's links.
+- **Navigation.** `docs-site/astro.config.mjs` lists the sidebar explicitly, in
+  the order of [docs/README.md](README.md). A new page under `docs/` does not
+  appear in the navigation until it is added to that list.
+- **Links.** `starlightLinksValidator` fails the build on broken links between
+  site pages. Links from a page to a repository file outside `docs/`, or into
+  `docs/evidence/`, point to GitHub on the `release` branch. The transform is
+  covered by `npm run test:docs-links`.
+- **Publishing.** `.github/workflows/docs.yml` runs on pushes to `master` and
+  `release` that touch `docs/**` or `docs-site/**`. Its publish job runs only
+  in `Syntax-Syllogism/checkr` on the `release` branch, and it calls the shared
+  `docs-publish.yml` workflow pinned at `workflows/v3`. The job passes only
+  `SITE_PAGES_TOKEN` to that workflow.
+- **Dependencies.** `.github/dependabot.yml` checks `/docs-site` npm
+  dependencies weekly, grouping minor and patch updates, as it does for the
+  repository root.
+
+## Dependency overrides
+
+`package.json` and `docs-site/package.json` pin transitive dependencies through
+npm `overrides`. Commit `5d47e8a` (#93) added them to address open Dependabot
+alerts; the repository history does not record the individual GHSA IDs. Review
+each override when its upstream dependency updates. `npm run test:dependencies`
+fails when an override no longer matches an installed package, or when a
+version-scoped override key no longer matches any installed dependency request;
+remove stale entries instead of leaving them in place.
+
+### Root overrides (`package.json`)
+
+- `katex` `0.18.10` — Advisory: open Dependabot alert addressed by #93.
+  Upstream `markdownlint-cli2` -> `markdownlint` ->
+  `micromark-extension-math@3.1.0` requests `katex@^0.16.0`. Remove when that
+  path accepts `katex` `0.18.10` or newer on its own.
+- `domutils` `4.1.2` — Advisory: open Dependabot alert addressed by #93.
+  Upstream `@salesforce-ux/slds-linter` -> `@salesforce-ux/context-extractor`
+  -> `cheerio` -> `htmlparser2`/`cheerio-select`/`css-select` requests older
+  `domutils` ranges (`^3.2.2`, `^3.0.1`, and `^3`), and
+  `@salesforce/sfdx-lwc-jest` -> `@lwc/jest-preset` -> `jest-serializer-html`
+  -> `diffable-html` -> `htmlparser2@3.10.1` requests `^1.5.1`. Remove when
+  those paths resolve `domutils` `4.1.2` or newer without the override.
+- `parse5` `8.1.1` — Advisory: open Dependabot alert addressed by #93. Upstream
+  `jsdom`/`@types/jsdom` and the `cheerio` chain request `parse5@^7`. Remove
+  when those paths accept `parse5` `8.1.1` or newer.
+- `@babel/core` `7.29.13` — Advisory: open Dependabot alert addressed by #93.
+  Upstream `@salesforce/eslint-config-lwc` and `@lwc/compiler` request older
+  `@babel/core` versions (`~7.26.0`, exact `7.28.6` and `7.29.7` in parts of
+  the LWC/Jest tree). Remove when the tooling resolves `@babel/core` `7.29.13`
+  or newer on its own.
+- `minimatch@^9` -> `11.0.22` — Advisory: open Dependabot alert for the
+  `minimatch` 9.x line addressed by #93. Upstream
+  `@lwc/eslint-plugin-lwc@3.5.0` requests `minimatch@~9.0.4` (dev lint
+  tooling); this cross-major override forces the patched 11.0.22 release.
+  Remove when `@lwc/eslint-plugin-lwc` (or any other `^9` requester) upgrades
+  to `minimatch` `11.0.22` or newer, or stops depending on `minimatch`.
+- `minimatch@^10` -> `11.0.22` — Advisory: open Dependabot alert for the
+  `minimatch` 10.x line (`<11.0.22`) addressed by #93. Upstream
+  `@salesforce-ux/slds-linter` -> `@typescript-eslint/parser` ->
+  `@typescript-eslint/typescript-estree@8.72.0` requests
+  `minimatch@^10.2.2`; this cross-major override forces the patched 11.0.22
+  release. (`glob@15.0.5` requests `minimatch@^11.0.13` and resolves its own
+  11.0.13 copy, which these selectors do not match.) Remove when the TypeScript
+  ESLint chain upgrades to `minimatch` `11.0.22` or newer, or stops depending
+  on `minimatch`.
+
+### Docs-site overrides (`docs-site/package.json`)
+
+- `css-select` `7.0.0` — Advisory: open Dependabot alert addressed by #93.
+  Upstream `svgo@4.1.0` requests `css-select@^6.0.0`. Remove when `svgo` (or its
+  replacement in the Astro/Starlight build) accepts `css-select` `7.0.0` or
+  newer.
+- `css-what` `8.1.0` — Advisory: open Dependabot alert addressed by #93.
+  Upstream `svgo@4.1.0` requests `css-what@^7.0.0`, while the pinned
+  `css-select@7.0.0` requests `^8.0.0`. Remove when `svgo` accepts `css-what`
+  `8.1.0` or newer. The root package keeps `css-what` 6.2.2 because
+  `@salesforce-ux/context-extractor` needs its default export; see #93.
+- `domutils` `4.1.2` — Advisory: open Dependabot alert addressed by #93.
+  Upstream `css-select@7.0.0` requests `domutils@^4.0.2`. Remove when the
+  docs-site lock resolves `domutils` `4.1.2` or newer without the override.
+- `parse5` `8.1.1` — Advisory: open Dependabot alert addressed by #93. Upstream
+  `hast-util-from-html@2.1.0` and `hast-util-raw@9.2.1` request `parse5@^8.0.0`
+  and `^8.1.0`. Remove when the docs-site lock resolves `parse5` `8.1.1` or
+  newer without the override.
 
 ## Other scripts (outside the gate and CI)
 
@@ -149,12 +289,13 @@ validation. Confirm a green check on the release commit before releasing.
 
 ## Toolchain
 
-| Item           | Value                                                         | Where                              |
-| -------------- | ------------------------------------------------------------- | ---------------------------------- |
-| Node           | 22 or later (`engines.node` is `>=22`)                        | `package.json`, `ci.yml`           |
-| afmt           | 1.0.0 on `PATH`                                               | `ci.yml`, [README](../README.md)   |
-| AER            | v1.6.23; the local binary must match                          | `scripts/gate.mjs`, `aer upgrade`  |
-| Salesforce API | 67.0 for `sourceApiVersion` and every metadata `<apiVersion>` | `sfdx-project.json`, `sfdx-source` |
+| Item           | Value                                                                 | Where                                                   |
+| -------------- | --------------------------------------------------------------------- | ------------------------------------------------------- |
+| Node           | 22 or later (`engines.node` is `>=22`)                                | `package.json`, `ci.yml`                                |
+| afmt           | 1.0.0 on `PATH`                                                       | `ci.yml`, [README](../README.md)                        |
+| AER            | v1.6.23; the local binary must match                                  | `scripts/gate.mjs`, `aer upgrade`                       |
+| Salesforce API | 67.0 for `sourceApiVersion` and every metadata `<apiVersion>`         | `sfdx-project.json`, `sfdx-source`                      |
+| Docs theme     | `@syntax-syllogism/docs-theme` `^0.9.1`, from the public npm registry | `docs-site/package.json`, `docs-site/package-lock.json` |
 
 ## AER pin and known tool issues
 

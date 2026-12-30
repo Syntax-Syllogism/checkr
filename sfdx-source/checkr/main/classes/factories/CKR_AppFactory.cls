@@ -21,6 +21,7 @@ public with sharing class CKR_AppFactory {
       CKR_IGateBypass.class => CKR_GateBypass.class,
       CKR_IChecklistGateService.class => CKR_DefaultChecklistGateService.class,
       CKR_IChecklistInstanceService.class => CKR_DefaultChecklistInstanceService.class,
+      CKR_IChecklistItemService.class => CKR_DefaultChecklistItemService.class,
       CKR_IChecklistPermissionService.class => CKR_DefaultChecklistPermissionService.class,
       CKR_IChecklistAuditService.class => CKR_DefaultChecklistAuditService.class
     };

@@ -118,7 +118,6 @@ export default class CkrChecklistViewer extends LightningElement {
           : "utility:chevrondown",
         requiredCompletionCountLabel: `${metrics.requiredCompletedCount}/${metrics.requiredItemCount} required`,
         totalCompletionCountLabel: `${metrics.totalCompletedCount}/${metrics.totalItemCount} total`,
-        ownerName: checklist.ownerName || "Unassigned",
         canEditItems: checklist.canEditItems === true,
         isSaving: checklistIsSaving,
         items: items.map((item) => {
@@ -506,6 +505,7 @@ export default class CkrChecklistViewer extends LightningElement {
       await updateChecklistItem({
         request: {
           checklistItemId: item.checklistItemId,
+          lastModifiedDate: item.lastModifiedDate || null,
           checkboxValue: item.checkboxValue || false,
           explanation: item.explanation || null,
           label: item.isAdHoc ? item.label || null : null,

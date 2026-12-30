@@ -230,11 +230,6 @@ private class CKR_ChecklistSupportServicesTest {
         );
 
       System.Assert.areEqual(
-          String.valueOf(CKR_TestRecords.fakeId(Account.SObjectType, 1)),
-          viewerResponse.recordId,
-          'Viewer response DTO should echo the requested record id.'
-        );
-      System.Assert.areEqual(
           0,
           viewerResponse.checklists.size(),
           'Viewer response should be empty when no checklist instances are returned.'

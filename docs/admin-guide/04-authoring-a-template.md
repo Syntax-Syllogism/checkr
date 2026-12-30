@@ -11,14 +11,14 @@ You need `CKR_Admin`. Work in the **CheckR** app.
 
 On **Checklist Templates**, select **New**.
 
-| Field                  | Set it to                                                                                                                          |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Template Name          | The name users see, for example "Account Onboarding".                                                                              |
-| Developer Name         | A stable unique name, for example `Account_Onboarding`.                                                                            |
-| Supported Object       | The supported-object record's developer name, for example `Account`.                                                               |
-| Target Object API Name | The parent object API name, for example `Account`.                                                                                 |
-| Active                 | Checked. Unchecking hides it from **New Checklist**; see [Retire a template](06-publishing-and-new-versions.md#retire-a-template). |
-| Description            | What the checklist is for.                                                                                                         |
+| Field                  | Set it to                                                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Template Name          | The name users see, for example "Account Onboarding".                                                                                                       |
+| Developer Name         | A stable unique name, for example `Account_Onboarding`.                                                                                                     |
+| Supported Object       | The supported-object record's developer name, for example `Account`.                                                                                        |
+| Target Object API Name | The parent object API name, for example `Account`.                                                                                                          |
+| Active                 | Checked. Unchecking hides it from **New Checklist** but does not stop gating; see [Retire a template](06-publishing-and-new-versions.md#retire-a-template). |
+| Description            | What the checklist is for.                                                                                                                                  |
 
 ## 2. Create a Draft version
 

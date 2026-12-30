@@ -26,7 +26,7 @@ the guides below for the details of one area.
 
 ## Development and release
 
-- [Testing, gate, and CI](testing.md): the no-org suite, Code Analyzer (`npm run analyze`), `scripts/gate.mjs`, the CI jobs, commit hooks, toolchain pins, and AER known issues.
+- [Testing, gate, and CI](testing.md): the no-org suite, Code Analyzer (`npm run analyze`), `scripts/gate.mjs`, the CI jobs, the docs site, dependency overrides and their removal conditions, commit hooks, toolchain pins, and AER known issues.
 - Org evidence: explicit real-org validation and latest runs, with scenario prerequisites and assertions.
 - [Packaging](packaging.md): the unlocked `checkr` package, why it has no namespace, version numbering, cutting a beta with `publish sf beta`, the evidence a version needs, and promotion.
 - [Release](release.md): package versions, the public snapshot, and pre-release verification.

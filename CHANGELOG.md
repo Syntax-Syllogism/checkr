@@ -6,6 +6,22 @@ All notable changes to CheckR are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- Promote package version 0.3.0 (`checkr@0.3.0-1`) with subscriber package version `04tfj000000wA5RAAU` and 95% code coverage. Install link: <https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000wA5RAAU> (use `test.salesforce.com` for a sandbox)
+
+### Fixed
+
+- Reject an item save when the item changed after the viewer loaded it, instead of overwriting the newer edit
+- Record ad hoc item details and removal context in the audit history
+- Lock the checklist before reading the sort order for a new ad hoc item
+
+### Removed
+
+- Remove unused fields from the `CKR_ChecklistViewerController` Aura response (`ChecklistViewerResponse.recordId`, `ChecklistSummary.ownerName`, `isComplete`, `percentComplete`, `dueDate`, and `ChecklistItemSummary.assigneeName`). The viewer renders none of them; `CKR_SupportedObject__mdt` keeps the reserved `CKR_HandlerClassName__c` field, and the seeded Account record no longer sets a value for it
+
 ## [0.2.1] - 2026-12-07
 
 ### Added

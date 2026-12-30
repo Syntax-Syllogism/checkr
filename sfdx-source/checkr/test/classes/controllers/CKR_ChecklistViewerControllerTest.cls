@@ -7,6 +7,9 @@ private class CKR_ChecklistViewerControllerTest {
     CKR_TestRecords.fakeId(CKR_ChecklistInstance__c.SObjectType, 1);
   private static final Id ITEM_ID =
     CKR_TestRecords.fakeId(CKR_ChecklistInstanceItem__c.SObjectType, 1);
+  private static final Id ASSIGNEE_ID =
+    CKR_TestRecords.fakeId(User.SObjectType, 1);
+  private static final String ITEM_LAST_MODIFIED = '2026-01-01T12:00:00.000Z';
 
   @IsTest
   static void getRecordChecklists_mapsInstancesItemsAndPermissions() {
@@ -21,8 +24,11 @@ private class CKR_ChecklistViewerControllerTest {
           new List<CKR_ChecklistInstanceItem__c>{ viewerItem() }
         );
     CKR_Mocks.MethodRecorder permissions = allowingPermissions();
+    CKR_Mocks.MethodRecorder itemService =
+      new CKR_Mocks.MethodRecorder().when('canDeleteItems', true);
     install(CKR_IChecklistViewerSelector.class, viewer);
     install(CKR_IChecklistPermissionService.class, permissions);
+    install(CKR_IChecklistItemService.class, itemService);
 
     try {
       Id parentRecordId = CKR_TestRecords.fakeId(Account.SObjectType, 1);
@@ -42,52 +48,298 @@ private class CKR_ChecklistViewerControllerTest {
           Limits.getDmlStatements(),
           'Reading checklists should not perform DML.'
         );
-      System.Assert.areEqual(
-          String.valueOf(parentRecordId),
-          response.recordId,
-          'Viewer responses should echo the requested parent record id.'
+      assertViewerSummary(viewer, response, parentRecordId);
+    } finally {
+      CKR_AppFactory.clearMocks();
+    }
+  }
+
+  private static void assertViewerSummary(
+    CKR_Mocks.MethodRecorder viewer,
+    CKR_ChecklistViewerController.ChecklistViewerResponse response,
+    Id parentRecordId
+  ) {
+    System.Assert.areEqual(
+        String.valueOf(parentRecordId),
+        (String) viewer.lastArguments('selectInstancesByParentRecordId')[0],
+        'The selector should be asked for the requested parent record.'
+      );
+    System.Assert.areEqual(
+        1,
+        response.checklists.size(),
+        'The stub selector should return one visible checklist.'
+      );
+    CKR_ChecklistViewerController.ChecklistSummary summary =
+      response.checklists[0];
+    System.Assert.areEqual(
+        String.valueOf(INSTANCE_ID),
+        summary.checklistInstanceId,
+        'Checklist summaries should carry the instance id.'
+      );
+    System.Assert.areEqual(
+        'Account Launch',
+        summary.name,
+        'Checklist names should prefer the template relationship name.'
+      );
+    System.Assert.isTrue(
+        summary.isOverdue,
+        'Checklist summaries should carry the overdue flag.'
+      );
+    System.Assert.isTrue(
+        summary.canEditItems,
+        'Allowed permission responses should mark checklist items editable.'
+      );
+    System.Assert.isNull(
+        summary.permissionMessage,
+        'Editable checklists should not carry a permission warning.'
+      );
+    System.Assert.areEqual(
+        1,
+        summary.items.size(),
+        'Checklist items should attach to their parent checklist summary.'
+      );
+    CKR_ChecklistViewerController.ChecklistItemSummary item = summary.items[0];
+    System.Assert.areEqual(
+        String.valueOf(ITEM_ID),
+        item.checklistItemId,
+        'Viewer items should carry the checklist item id.'
+      );
+    System.Assert.areEqual(
+        'Confirm billing contact',
+        item.label,
+        'Item labels should map from the selector result.'
+      );
+    System.Assert.isTrue(
+        item.required,
+        'Viewer items should carry the required flag.'
+      );
+    System.Assert.isFalse(
+        item.completed,
+        'Viewer items should carry the completed flag.'
+      );
+    System.Assert.isFalse(
+        item.checkboxValue,
+        'Viewer items should carry the checkbox value.'
+      );
+    System.Assert.areEqual(
+        'Initial note',
+        item.explanation,
+        'Viewer items should carry the explanation.'
+      );
+    System.Assert.areEqual(
+        'Picklist',
+        item.explanationInputType,
+        'Viewer items should normalize their explanation input type.'
+      );
+    System.Assert.areEqual(
+        'Yes;No',
+        item.explanationPicklistValues,
+        'Viewer items should carry picklist explanation values.'
+      );
+    System.Assert.areEqual(
+        String.valueOf(ASSIGNEE_ID),
+        item.assigneeUserId,
+        'Viewer items should carry the assignee user id.'
+      );
+    System.Assert.isTrue(
+        item.canEdit,
+        'Editable checklists should mark their items editable.'
+      );
+    System.Assert.isFalse(
+        item.canDelete,
+        'Template items should not be deletable through the viewer.'
+      );
+    System.Assert.isFalse(
+        item.isAdHoc,
+        'Template items should not be marked as ad hoc.'
+      );
+    System.Assert.isTrue(
+        item.explanationRequired,
+        'Viewer items should carry the explanation required flag.'
+      );
+    System.Assert.areEqual(
+        ITEM_LAST_MODIFIED,
+        item.lastModifiedDate,
+        'Viewer items should carry their modification timestamp for stale-save checks.'
+      );
+    assertRemovedViewerFields(response);
+  }
+
+  private static void assertRemovedViewerFields(
+    CKR_ChecklistViewerController.ChecklistViewerResponse response
+  ) {
+    String serialized = JSON.serialize(response);
+    for (String removedField : new List<String>{
+      'recordId',
+      'ownerName',
+      'isComplete',
+      'percentComplete',
+      'dueDate',
+      'assigneeName'
+    }) {
+      System.Assert.isFalse(
+          serialized.contains('"' + removedField + '"'),
+          'Viewer responses should not expose removed field '
+          + removedField
+          + '.'
         );
-      System.Assert.areEqual(
-          String.valueOf(parentRecordId),
-          (String) viewer.lastArguments('selectInstancesByParentRecordId')[0],
-          'The selector should be asked for the requested parent record.'
+    }
+  }
+
+  @IsTest
+  static void itemTextAndTimestampHelpers_preserveComparisonAndFormatting() {
+    CKR_ChecklistInstanceItem__c item = viewerItem();
+    System.Assert.isTrue(
+        CKR_ChecklistItemText.textChanged(null, 'new'),
+        'Adding text should count as a change.'
+      );
+    System.Assert.isFalse(
+        CKR_ChecklistItemText.textChanged(null, null),
+        'Missing text on both sides should not count as a change.'
+      );
+    System.Assert.isFalse(
+        CKR_ChecklistItemText.textChanged('same', 'same'),
+        'Equal text should not count as a change.'
+      );
+    System.Assert.isTrue(
+        CKR_ChecklistItemText.textChanged('lower', 'Lower'),
+        'Text comparison should remain case-sensitive.'
+      );
+    System.Assert.areEqual(
+        'Picklist',
+        CKR_ChecklistItemText.normalizeExplanationInputType('Picklist'),
+        'Picklist explanation types should be preserved.'
+      );
+    System.Assert.areEqual(
+        'Text',
+        CKR_ChecklistItemText.normalizeExplanationInputType(null),
+        'Missing explanation types should normalize to Text.'
+      );
+    System.Assert.areEqual(
+        'Text',
+        CKR_ChecklistItemText.normalizeExplanationInputType('Unknown'),
+        'Unknown explanation types should normalize to Text.'
+      );
+    System.Assert.isNull(
+        CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(null),
+        'Missing modification times should stay null.'
+      );
+    System.Assert.areEqual(
+        ITEM_LAST_MODIFIED,
+        CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(
+          item.LastModifiedDate
+        ),
+        'Modification times should format as GMT ISO-8601 with milliseconds.'
+      );
+    CKR_ChecklistViewerItemTimestamp.validateLastModifiedDate(
+      item,
+      ITEM_LAST_MODIFIED
+    );
+    Boolean rejected = false;
+    try {
+      CKR_ChecklistViewerItemTimestamp.validateLastModifiedDate(item, 'stale');
+    } catch (AuraHandledException expected) {
+      rejected =
+        expected.getMessage().contains('Refresh the page and try again');
+    }
+    System.Assert.isTrue(
+        rejected,
+        'Mismatched modification times should prompt for a refresh.'
+      );
+  }
+
+  @IsTest
+  static void getRecordChecklists_checksDeletePermissionOnceForAllAdHocItems() {
+    Id adHocAId =
+      CKR_TestRecords.fakeId(CKR_ChecklistInstanceItem__c.SObjectType, 2);
+    Id adHocBId =
+      CKR_TestRecords.fakeId(CKR_ChecklistInstanceItem__c.SObjectType, 3);
+    CKR_Mocks.MethodRecorder viewer =
+      new CKR_Mocks.MethodRecorder()
+        .when(
+          'selectInstancesByParentRecordId',
+          new List<CKR_ChecklistInstance__c>{ viewerInstance() }
+        )
+        .when(
+          'selectItemsByChecklistInstanceIds',
+          new List<CKR_ChecklistInstanceItem__c>{
+            viewerItem(),
+            viewerItemAt(adHocAId, 'AdHoc', 'Ad hoc A'),
+            viewerItemAt(adHocBId, 'AdHoc', 'Ad hoc B')
+          }
         );
+    CKR_Mocks.MethodRecorder itemService =
+      new CKR_Mocks.MethodRecorder().when('canDeleteItems', true);
+    install(CKR_IChecklistViewerSelector.class, viewer);
+    install(CKR_IChecklistPermissionService.class, allowingPermissions());
+    install(CKR_IChecklistItemService.class, itemService);
+
+    try {
+      CKR_ChecklistViewerController.ChecklistViewerResponse response =
+        CKR_ChecklistViewerController.getRecordChecklists(
+          CKR_TestRecords.fakeId(Account.SObjectType, 1)
+        );
+
       System.Assert.areEqual(
           1,
-          response.checklists.size(),
-          'The stub selector should return one visible checklist.'
+          itemService.callCount('canDeleteItems'),
+          'Delete permission should be checked once per viewer response.'
         );
-      System.Assert.areEqual(
-          'Account Launch',
-          response.checklists[0].name,
-          'Checklist names should prefer the template relationship name.'
-        );
-      System.Assert.areEqual(
-          'Unassigned',
-          response.checklists[0].ownerName,
-          'Checklist owner names should fall back when no owner relationship is present.'
+      List<CKR_ChecklistViewerController.ChecklistItemSummary> items =
+        response.checklists[0].items;
+      System.Assert.isFalse(
+          items[0].canDelete,
+          'Template items should never be deletable from the viewer.'
         );
       System.Assert.isTrue(
-          response.checklists[0].canEditItems,
-          'Allowed permission responses should mark checklist items editable.'
+          items[1].canDelete,
+          'Ad hoc items should be deletable when the permission check allows it.'
         );
-      System.Assert.isNull(
-          response.checklists[0].permissionMessage,
-          'Editable checklists should not carry a permission warning.'
+      System.Assert.isTrue(
+          items[2].canDelete,
+          'Every ad hoc item should receive the shared delete permission result.'
         );
+    } finally {
+      CKR_AppFactory.clearMocks();
+    }
+  }
+
+  @IsTest
+  static void getRecordChecklists_hidesDeleteWhenPermissionIsDenied() {
+    Id adHocId =
+      CKR_TestRecords.fakeId(CKR_ChecklistInstanceItem__c.SObjectType, 2);
+    CKR_Mocks.MethodRecorder viewer =
+      new CKR_Mocks.MethodRecorder()
+        .when(
+          'selectInstancesByParentRecordId',
+          new List<CKR_ChecklistInstance__c>{ viewerInstance() }
+        )
+        .when(
+          'selectItemsByChecklistInstanceIds',
+          new List<CKR_ChecklistInstanceItem__c>{
+            viewerItemAt(adHocId, 'AdHoc', 'Ad hoc A')
+          }
+        );
+    CKR_Mocks.MethodRecorder itemService =
+      new CKR_Mocks.MethodRecorder().when('canDeleteItems', false);
+    install(CKR_IChecklistViewerSelector.class, viewer);
+    install(CKR_IChecklistPermissionService.class, allowingPermissions());
+    install(CKR_IChecklistItemService.class, itemService);
+
+    try {
+      CKR_ChecklistViewerController.ChecklistViewerResponse response =
+        CKR_ChecklistViewerController.getRecordChecklists(
+          CKR_TestRecords.fakeId(Account.SObjectType, 1)
+        );
+
       System.Assert.areEqual(
           1,
-          response.checklists[0].items.size(),
-          'Checklist items should attach to their parent checklist summary.'
-        );
-      System.Assert.areEqual(
-          'Confirm billing contact',
-          response.checklists[0].items[0].label,
-          'Item labels should map from the selector result.'
+          itemService.callCount('canDeleteItems'),
+          'Delete permission should be checked once per viewer response.'
         );
       System.Assert.isFalse(
-          response.checklists[0].items[0].isAdHoc,
-          'Template items should not be marked as ad hoc.'
+          response.checklists[0].items[0].canDelete,
+          'Ad hoc items should not be deletable without the maintenance permission.'
         );
     } finally {
       CKR_AppFactory.clearMocks();
@@ -99,10 +351,6 @@ private class CKR_ChecklistViewerControllerTest {
     CKR_ChecklistViewerController.ChecklistViewerResponse response =
       CKR_ChecklistViewerController.getRecordChecklists(null);
 
-    System.Assert.isNull(
-        response.recordId,
-        'Null record requests should return a null record id.'
-      );
     System.Assert.areEqual(
         0,
         response.checklists.size(),
@@ -123,6 +371,7 @@ private class CKR_ChecklistViewerControllerTest {
       CKR_ChecklistItemUpdateRequest actionRequest =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest.checklistItemId = ITEM_ID;
+      actionRequest.lastModifiedDate = ITEM_LAST_MODIFIED;
       actionRequest.checkboxValue = true;
       actionRequest.explanation = '';
       actionRequest.explanationRequired = false;
@@ -186,6 +435,7 @@ private class CKR_ChecklistViewerControllerTest {
       CKR_ChecklistItemUpdateRequest actionRequest2 =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest2.checklistItemId = ITEM_ID;
+      actionRequest2.lastModifiedDate = ITEM_LAST_MODIFIED;
       actionRequest2.checkboxValue = true;
       actionRequest2.explanation = 'Approved';
       actionRequest2.explanationRequired = false;
@@ -247,6 +497,7 @@ private class CKR_ChecklistViewerControllerTest {
       CKR_ChecklistItemUpdateRequest actionRequest4 =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest4.checklistItemId = ITEM_ID;
+      actionRequest4.lastModifiedDate = ITEM_LAST_MODIFIED;
       actionRequest4.checkboxValue = true;
       actionRequest4.explanationRequired = false;
       CKR_ChecklistViewerController.updateChecklistItem(actionRequest4);
@@ -411,6 +662,7 @@ private class CKR_ChecklistViewerControllerTest {
       CKR_ChecklistItemUpdateRequest actionRequest7 =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest7.checklistItemId = ITEM_ID;
+      actionRequest7.lastModifiedDate = ITEM_LAST_MODIFIED;
       actionRequest7.checkboxValue = false;
       actionRequest7.explanation = 'No';
       actionRequest7.assigneeUserId =
@@ -448,7 +700,11 @@ private class CKR_ChecklistViewerControllerTest {
             'ItemUncompleted',
             'AnswerChanged',
             'ExplanationChanged',
-            'AssigneeChanged'
+            'AssigneeChanged',
+            'AdHocItemLabelChanged',
+            'AdHocItemExplanationRequiredChanged',
+            'AdHocItemExplanationInputTypeChanged',
+            'AdHocItemExplanationPicklistValuesChanged'
           },
           auditEventTypes(audit),
           'Reopening preserves the complete change history.'
@@ -469,6 +725,7 @@ private class CKR_ChecklistViewerControllerTest {
       CKR_ChecklistItemUpdateRequest actionRequest8 =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest8.checklistItemId = ITEM_ID;
+      actionRequest8.lastModifiedDate = ITEM_LAST_MODIFIED;
       actionRequest8.checkboxValue = false;
       actionRequest8.label = ' ';
       actionRequest8.explanationInputType = 'Text';
@@ -546,25 +803,37 @@ private class CKR_ChecklistViewerControllerTest {
         'Id' => INSTANCE_ID,
         'Name' => 'Fallback Name',
         'CKR_ChecklistTemplate__r.Name' => 'Account Launch',
-        'CKR_IsComplete__c' => false,
-        'CKR_Overdue__c' => true,
-        'CKR_PercentComplete__c' => 50,
-        'CKR_DueDate__c' => Date.today().addDays(-1)
+        'CKR_Overdue__c' => true
       }
     );
   }
 
   private static CKR_ChecklistInstanceItem__c viewerItem() {
-    return new CKR_ChecklistInstanceItem__c(
-      Id = ITEM_ID,
-      CKR_ChecklistInstance__c = INSTANCE_ID,
-      CKR_Label__c = 'Confirm billing contact',
-      CKR_SourceType__c = 'Template',
-      CKR_Required__c = true,
-      CKR_ExplanationRequired__c = false,
-      CKR_ExplanationInputType__c = 'Text',
-      CKR_CheckboxValue__c = false,
-      CKR_Completed__c = false
+    return viewerItemAt(ITEM_ID, 'Template', 'Confirm billing contact');
+  }
+
+  private static CKR_ChecklistInstanceItem__c viewerItemAt(
+    Id itemId,
+    String sourceType,
+    String label
+  ) {
+    return (CKR_ChecklistInstanceItem__c) CKR_TestRecords.build(
+      CKR_ChecklistInstanceItem__c.SObjectType,
+      new Map<String, Object>{
+        'Id' => itemId,
+        'CKR_ChecklistInstance__c' => INSTANCE_ID,
+        'CKR_Label__c' => label,
+        'CKR_SourceType__c' => sourceType,
+        'CKR_Required__c' => true,
+        'CKR_ExplanationRequired__c' => true,
+        'CKR_ExplanationInputType__c' => 'Picklist',
+        'CKR_ExplanationPicklistValues__c' => 'Yes;No',
+        'CKR_Explanation__c' => 'Initial note',
+        'CKR_AssigneeUser__c' => ASSIGNEE_ID,
+        'CKR_CheckboxValue__c' => false,
+        'CKR_Completed__c' => false,
+        'LastModifiedDate' => Datetime.newInstanceGmt(2026, 1, 1, 12, 0, 0)
+      }
     );
   }
 
@@ -591,7 +860,8 @@ private class CKR_ChecklistViewerControllerTest {
         'CKR_ExplanationRequired__c' => false,
         'CKR_ExplanationInputType__c' => 'Text',
         'CKR_CheckboxValue__c' => false,
-        'CKR_Completed__c' => false
+        'CKR_Completed__c' => false,
+        'LastModifiedDate' => Datetime.newInstanceGmt(2026, 1, 1, 12, 0, 0)
       }
     );
   }

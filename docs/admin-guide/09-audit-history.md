@@ -5,13 +5,16 @@ description: "The checklist audit trail and gate bypass events CheckR records, a
 
 CheckR keeps two kinds of history.
 
-| Object                | Written when                                                                                                    | Where to see it                                                                                                     |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Checklist Audit Event | A user completes or uncompletes an item, changes an explanation or assignee, or adds or removes an ad hoc item. | The audit report. Add the **Checklist Audit Events** related list to the instance layout to see them per checklist. |
-| Gate Bypass Event     | A bypass lets through a save that a gate would have blocked.                                                    | The bypass report, or a SOQL query on `CKR_GateBypassEvent__c` ([gate bypass operations](../gate-bypass.md)).       |
+| Object                | Written when                                                                                                                                                        | Where to see it                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Checklist Audit Event | A user completes or uncompletes an item, changes an answer, explanation, assignee, or ad hoc item label or explanation settings, or adds or removes an ad hoc item. | The audit report. Add the **Checklist Audit Events** related list to the instance layout to see them per checklist. |
+| Gate Bypass Event     | A bypass lets through a save that a gate would have blocked.                                                                                                        | The bypass report, or a SOQL query on `CKR_GateBypassEvent__c` ([gate bypass operations](../gate-bypass.md)).       |
 
 Each audit event has the actor, time, event type, item, and old and new
-values. Blocked saves that were not bypassed are **not** recorded anywhere.
+values. Ad hoc removal events retain the removed item's label in the old value,
+its final answer in the new value, and its original item Id in details after
+the item lookup is cleared. Blocked saves that were not bypassed are **not**
+recorded anywhere.
 
 ## Append-only
 

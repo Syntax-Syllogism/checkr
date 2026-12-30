@@ -1,31 +1,49 @@
 name: CI
 
 on:
-  push:
-    branches: [master, main]
   pull_request:
     branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  choose-runner:
+    uses: Syntax-Syllogism/workflows/.github/workflows/choose-runner.yml@3c1bca650526784ca0c938acd132c75cc89bdeb5 # workflows/v2
+    secrets:
+      RUNNER_CHECK_TOKEN: ${{ secrets.RUNNER_CHECK_TOKEN }}
+
   lint-and-test:
-    runs-on: ubuntu-latest
+    needs: choose-runner
+    runs-on: ${{ fromJSON(needs.choose-runner.outputs.runs-on) }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-          cache: "npm"
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
 
       - name: Install Dependencies
         run: npm ci
 
-      - name: Install afmt 1.0.0
+      - name: Install afmt
+        env:
+          AFMT_VERSION: v1.0.0
+          AFMT_SHA256: e24c7010fa0ce398190121aa6b0fc080fd6143fa068edd58156fa69c2672e0a0
         run: |
-          curl --fail --location --retry 3 https://github.com/xixiaofinland/afmt/releases/download/v1.0.0/afmt-v1.0.0-linux-x86_64.tar.gz -o /tmp/afmt.tar.gz
+          curl --fail --location --retry 3 "https://github.com/xixiaofinland/afmt/releases/download/${AFMT_VERSION}/afmt-${AFMT_VERSION}-linux-x86_64.tar.gz" -o /tmp/afmt.tar.gz
+          printf '%s  %s\n' "$AFMT_SHA256" /tmp/afmt.tar.gz | sha256sum --check
           mkdir -p /tmp/afmt-bin
           tar -xzf /tmp/afmt.tar.gz -C /tmp/afmt-bin
           echo /tmp/afmt-bin >> "$GITHUB_PATH"
@@ -34,20 +52,23 @@ jobs:
         run: npm test
 
   code-analyzer:
-    runs-on: ubuntu-latest
+    needs: choose-runner
+    runs-on: ${{ fromJSON(needs.choose-runner.outputs.runs-on) }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-          cache: "npm"
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
 
       - name: Setup Java for PMD and CPD
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"

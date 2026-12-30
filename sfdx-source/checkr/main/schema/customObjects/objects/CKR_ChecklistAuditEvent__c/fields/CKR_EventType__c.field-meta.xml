@@ -45,6 +45,26 @@
                 <default>false</default>
                 <label>Ad Hoc Item Removed</label>
             </value>
+            <value>
+                <fullName>AdHocItemLabelChanged</fullName>
+                <default>false</default>
+                <label>Ad Hoc Item Label Changed</label>
+            </value>
+            <value>
+                <fullName>AdHocItemExplanationRequiredChanged</fullName>
+                <default>false</default>
+                <label>Ad Hoc Item Explanation Required Changed</label>
+            </value>
+            <value>
+                <fullName>AdHocItemExplanationInputTypeChanged</fullName>
+                <default>false</default>
+                <label>Ad Hoc Item Explanation Input Type Changed</label>
+            </value>
+            <value>
+                <fullName>AdHocItemExplanationPicklistValuesChanged</fullName>
+                <default>false</default>
+                <label>Ad Hoc Item Explanation Picklist Values Changed</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

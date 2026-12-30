@@ -57,10 +57,12 @@ Points worth noting:
   type, active support for the object, and the caller's edit access to the
   parent record. Only that service can insert instances. Triggers freeze the
   template, version, parent and unique key after creation.
-- The viewer applies completion access checks, audit history and rollups for
-  item answers and assignments. Item triggers enforce this path for updates
-  and protect template snapshot fields. The unique key and derived progress
-  fields are read-only for `CKR_User`.
+- The checklist item service applies completion access checks, stale-save
+  checks, audit history and rollups for item updates, and handles ad hoc
+  additions and removals under the same permission rules. Item triggers consult
+  the service's transaction-scoped authorization flags and protect template
+  snapshot fields. The unique key and derived progress fields are read-only for
+  `CKR_User`.
 - `CKR_ReadOnly` has View All on every CheckR object it covers. Assign it only
   to users who may see all checklists and audit history.
 - `CKR_ReadOnly` deliberately grants no Apex class access, so a user who holds

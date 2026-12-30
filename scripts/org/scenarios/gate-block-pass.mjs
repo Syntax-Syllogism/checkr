@@ -70,8 +70,10 @@ export default {
       request.parentRecordId=${ctx.lib.soqlLiteral(account.Id)}; request.parentObjectApiName='Account'; request.templateId=template.Id;
       CKR_ChecklistInstanceCreateResult created=((CKR_IChecklistInstanceService)CKR_AppFactory.getInstance(CKR_IChecklistInstanceService.class)).createFromTemplate(request);
       System.Assert.isTrue(created.success, String.join(created.messages,'; '));
-      CKR_ChecklistInstanceItem__c item=[SELECT Id FROM CKR_ChecklistInstanceItem__c WHERE CKR_ChecklistInstance__c=:created.checklistInstanceId LIMIT 1];
-      CKR_ChecklistItemUpdateRequest itemUpdate=new CKR_ChecklistItemUpdateRequest(); itemUpdate.checklistItemId=item.Id; itemUpdate.checkboxValue=true; CKR_ChecklistViewerController.updateChecklistItem(itemUpdate);
+      CKR_ChecklistInstanceItem__c item=[SELECT Id, LastModifiedDate FROM CKR_ChecklistInstanceItem__c WHERE CKR_ChecklistInstance__c=:created.checklistInstanceId LIMIT 1];
+      // install-upgrade runs this against the previous release too, so avoid compile-time references to newer members. Older versions ignore the extra key.
+      Map<String,Object> itemValues=new Map<String,Object>{'checklistItemId'=>item.Id, 'checkboxValue'=>true, 'lastModifiedDate'=>item.LastModifiedDate.formatGmt('yyyy-MM-dd\\'T\\'HH:mm:ss.SSS\\'Z\\'')};
+      CKR_ChecklistViewerController.updateChecklistItem((CKR_ChecklistItemUpdateRequest)JSON.deserialize(JSON.serialize(itemValues), CKR_ChecklistItemUpdateRequest.class));
       CKR_ChecklistInstance__c instance=[SELECT CKR_IsComplete__c FROM CKR_ChecklistInstance__c WHERE Id=:created.checklistInstanceId];
       System.Assert.isTrue(instance.CKR_IsComplete__c, 'Completion must reach the gate');
     `);

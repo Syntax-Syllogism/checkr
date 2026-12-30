@@ -199,12 +199,14 @@ public class CKR_TestDataFactory {
   public static void insertItemFixtures(
     List<CKR_ChecklistInstanceItem__c> items
   ) {
-    CKR_DefaultChecklistInstanceService.snapshotItemParentId =
-      items[0].CKR_ChecklistInstance__c;
+    Id previousItemParentId =
+      CKR_ItemWriteContext.setSnapshotItemInsert(
+        items[0].CKR_ChecklistInstance__c
+      );
     try {
       insert items;
     } finally {
-      CKR_DefaultChecklistInstanceService.snapshotItemParentId = null;
+      CKR_ItemWriteContext.clearSnapshotItemInsert(previousItemParentId);
     }
   }
 }

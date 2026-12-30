@@ -106,6 +106,15 @@ private class CKR_ChecklistViewerSelectorTest {
       CKR_ChecklistItemUpdateRequest completion =
         new CKR_ChecklistItemUpdateRequest();
       completion.checklistItemId = first.Id;
+      completion.lastModifiedDate =
+        CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(
+          [
+            SELECT LastModifiedDate
+            FROM CKR_ChecklistInstanceItem__c
+            WHERE Id = :first.Id
+          ]
+            .LastModifiedDate
+        );
       completion.checkboxValue = true;
       completion.explanation = 'Done';
       completion.explanationRequired = false;

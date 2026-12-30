@@ -40,10 +40,11 @@ events before deleting otherwise deletable configuration. Rules without bypass
 history retain their existing lifecycle deletion behavior.
 Directly deleting any checklist item requires `CKR_Audit_Maintenance` and
 item delete access, including untouched template items. The viewer offers
-ad hoc removal to maintainers who can edit the checklist. Salesforce retains
-the audit event and clears its item lookup on deletion. Export the item and
-linked history first. Instance cascades follow the instance deletion rule
-above.
+ad hoc removal to maintainers who can edit the checklist. Salesforce clears
+the audit event's item lookup on deletion, so the `AdHocItemRemoved` event
+retains the removed item's label, final answer, and original item Id in its
+own fields. Export the item and linked history first. Instance cascades follow
+the instance deletion rule above.
 
 Instance and item deletion behaviors are verified by the five passing Apex methods in the
 2026-10-20 Salesforce evidence run.

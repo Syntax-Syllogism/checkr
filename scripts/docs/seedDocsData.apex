@@ -195,7 +195,7 @@ Map<Id, Map<String, String>> answersByInstanceId =
     instanceIdByAccountId.get(accounts[1].Id) => bluebirdAnswers
   };
 for (CKR_ChecklistInstanceItem__c item : [
-  SELECT Id, CKR_ChecklistInstance__c, CKR_Label__c
+  SELECT Id, CKR_ChecklistInstance__c, CKR_Label__c, LastModifiedDate
   FROM CKR_ChecklistInstanceItem__c
   WHERE CKR_ChecklistInstance__c IN :answersByInstanceId.keySet()
 ]) {
@@ -206,6 +206,10 @@ for (CKR_ChecklistInstanceItem__c item : [
     CKR_ChecklistItemUpdateRequest request =
       new CKR_ChecklistItemUpdateRequest();
     request.checklistItemId = item.Id;
+    request.lastModifiedDate =
+      CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(
+        item.LastModifiedDate
+      );
     request.checkboxValue = true;
     request.explanation = answer;
     CKR_ChecklistViewerController.updateChecklistItem(request);

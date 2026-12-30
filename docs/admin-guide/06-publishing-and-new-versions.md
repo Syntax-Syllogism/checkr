@@ -53,16 +53,25 @@ checklist cannot also get a v2 one. If a record must move to v2, an admin with
 
 ## Retire a template
 
-Unchecking a template's **Active** box hides it from **New Checklist**. It does
-not stop its gates: the Published version's rules still apply to records with
-no checklist, and existing checklists are still judged by their own version's
-rules.
+Unchecking a template's **Active** box only hides it from **New Checklist**. It
+does not stop its gates: the Published version's rules still apply to records
+with no checklist, and existing checklists are still judged by their own
+version's rules. A record without a checklist therefore stays blocked with no
+attachable checklist to satisfy the gate. Users cannot attach an inactive
+template.
 
-To stop a template gating records, publish a new version with at least one item
-and no gate rules, then uncheck Active. Records with no checklist are then not
-gated by the template. A record with an incomplete checklist from an older
-version is still judged by that version's rules until the checklist is completed
-or, after an export, removed (see [Audit history](09-audit-history.md)).
+There are two remedies:
+
+- **Publish a placeholder version before unchecking Active.** Publish a new
+  version with at least one item and no gate rules, then uncheck Active.
+  Records with no checklist are then not gated by the template. Existing
+  incomplete checklists remain judged by their own version's rules until
+  completed or, after an export, removed (see
+  [Audit history](09-audit-history.md)).
+- **Use an audited bypass** for affected saves. An operator can temporarily
+  grant `CKR_BypassGate`, or enable the CheckR Settings hierarchy switch; see
+  [Gate bypass operations](../gate-bypass.md). Bypassed saves are recorded,
+  and the retired template's rules still apply once the bypass is removed.
 
 The [template version publishing](../template-version-publishing.md) reference
 and the [architecture notes](../architecture.md#template-version-lifecycle-and-gate-evaluation)

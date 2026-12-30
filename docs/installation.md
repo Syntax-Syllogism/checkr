@@ -22,7 +22,7 @@ For how versions are built, see [packaging](packaging.md).
 ## Install
 
 Every version has a subscriber package version ID (`04t…`). The current
-version is 0.2.1, `04tfj000000qEV7AAM`. Each ID is recorded in
+version is 0.3.0, `04tfj000000wA5RAAU`. Each ID is recorded in
 `docs/evidence/releases/<version>/version.json` and in the
 [changelog](../CHANGELOG.md).
 
@@ -30,7 +30,7 @@ version is 0.2.1, `04tfj000000qEV7AAM`. Each ID is recorded in
 Admins Only**:
 
 ```text
-https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000qEV7AAM
+https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000wA5RAAU
 ```
 
 Use `login.salesforce.com` for production and Developer Edition orgs and
@@ -264,16 +264,16 @@ blocks a step, Setup lists the blocking components; remove them and retry.
 
 ## Troubleshooting
 
-| Symptom                                               | Cause and fix                                                                                                                                                                            |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Templates and gate rules exist but nothing is blocked | The object has no trigger shim, its supported-object record is inactive, or `CKR_SupportsGates__c` is off.                                                                               |
-| System Administrators' saves are never blocked        | The install granted their profile `CKR_BypassGate`. Remove it; see [the post-install step](#remove-the-admin-profiles-bypass-and-audit-maintenance).                                     |
-| A retired (inactive) template still blocks saves      | Unchecking Active hides a template from **New Checklist** only. Publish a version with no rules; see the [admin guide](admin-guide/06-publishing-and-new-versions.md#retire-a-template). |
-| Users can't save a record                             | A gate is doing its job, or a rule is wrong. Follow the [gate-blocking-saves runbook](runbooks/gate-blocking-saves.md).                                                                  |
-| The viewer shows nothing or an access error           | The user lacks `CKR_User`, or cannot see the parent record. `CKR_Admin` and `CKR_ReadOnly` do not grant the viewer's Apex classes.                                                       |
-| Deploying a shim fails on coverage                    | Deploy the shim with its test class and run that test.                                                                                                                                   |
-| Uninstall is blocked                                  | Your metadata still references the package. Follow the [uninstall](#uninstall) order; Setup lists the blocking components.                                                               |
-| Upgrade fails with a component error                  | Read the error in `sf package install report --request-id <0Hf> --json`. Your metadata may reference a component the version removed.                                                    |
+| Symptom                                               | Cause and fix                                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Templates and gate rules exist but nothing is blocked | The object has no trigger shim, its supported-object record is inactive, or `CKR_SupportsGates__c` is off.                                                                                                                                                                    |
+| System Administrators' saves are never blocked        | The install granted their profile `CKR_BypassGate`. Remove it; see [the post-install step](#remove-the-admin-profiles-bypass-and-audit-maintenance).                                                                                                                          |
+| A retired (inactive) template still blocks saves      | Unchecking Active hides a template from **New Checklist** only; it does not stop gating. Publish a placeholder version with at least one item and no rules, or use an audited bypass; see the [admin guide](admin-guide/06-publishing-and-new-versions.md#retire-a-template). |
+| Users can't save a record                             | A gate is doing its job, or a rule is wrong. Follow the [gate-blocking-saves runbook](runbooks/gate-blocking-saves.md).                                                                                                                                                       |
+| The viewer shows nothing or an access error           | The user lacks `CKR_User`, or cannot see the parent record. `CKR_Admin` and `CKR_ReadOnly` do not grant the viewer's Apex classes.                                                                                                                                            |
+| Deploying a shim fails on coverage                    | Deploy the shim with its test class and run that test.                                                                                                                                                                                                                        |
+| Uninstall is blocked                                  | Your metadata still references the package. Follow the [uninstall](#uninstall) order; Setup lists the blocking components.                                                                                                                                                    |
+| Upgrade fails with a component error                  | Read the error in `sf package install report --request-id <0Hf> --json`. Your metadata may reference a component the version removed.                                                                                                                                         |
 
 See the admin guide [troubleshooting chapter](admin-guide/11-troubleshooting.md)
 for more.

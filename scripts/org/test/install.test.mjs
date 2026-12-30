@@ -127,7 +127,10 @@ function fakeOrg({
       return installed;
     }
   };
-  return Object.assign(ctx, checkrContext(ctx));
+  return Object.assign(
+    ctx,
+    checkrContext(ctx, { config, cliVersion: config.evidenceCli })
+  );
 }
 
 test("install-smoke installs only the package, checks metadata, deploys the shim, then proves the gate", async () => {
@@ -294,4 +297,24 @@ test("reset callback skips deployment when the subscriber shim is absent", async
   const ctx = fakeOrg();
   await smoke.deploy(ctx);
   assert.ok(!ctx.calls.some(([kind]) => kind === "project"));
+});
+
+test("context hook requires the pinned evidence CLI and its lib helpers", () => {
+  const ctx = fakeOrg();
+  const hook = { config, cliVersion: config.evidenceCli };
+  assert.equal(typeof checkrContext(ctx, hook).deployPackage, "function");
+  assert.throws(
+    () => checkrContext(ctx, { ...hook, cliVersion: "0.2.2" }),
+    /Evidence CLI 0\.4\.0 is required, found 0\.2\.2/
+  );
+  assert.throws(
+    () => checkrContext(ctx, { config }),
+    /Evidence CLI 0\.4\.0 is required, found an older version/
+  );
+  const missing = { ...ctx, lib: { ...ctx.lib } };
+  delete missing.lib.resetInstallOrg;
+  assert.throws(
+    () => checkrContext(missing, hook),
+    /ctx\.lib\.resetInstallOrg is missing/
+  );
 });

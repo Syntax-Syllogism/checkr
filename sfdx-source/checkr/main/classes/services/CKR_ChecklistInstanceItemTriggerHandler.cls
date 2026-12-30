@@ -17,10 +17,10 @@ public with sharing class CKR_ChecklistInstanceItemTriggerHandler {
       when BEFORE_INSERT {
         for (CKR_ChecklistInstanceItem__c item : newRecords) {
           if (
-            !CKR_DefaultChecklistInstanceService.isSnapshotItemInsert(
+            !CKR_ItemWriteContext.isSnapshotItemInsert(
               item.CKR_ChecklistInstance__c
             )
-            && !CKR_ChecklistViewerController.isAdHocItemInsert(
+            && !CKR_ItemWriteContext.isAdHocItemInsert(
               item.CKR_ChecklistInstance__c
             )
           ) {
@@ -55,7 +55,7 @@ public with sharing class CKR_ChecklistInstanceItemTriggerHandler {
       return;
     }
     if (
-      !CKR_ChecklistViewerController.isItemEditorWrite(item.Id)
+      !CKR_ItemWriteContext.isItemEditorWrite(item.Id)
       && (metadataChanged || answerFieldsChanged(item, previous))
     ) {
       item.addError('Edit checklist items through the CheckR viewer.');
@@ -65,7 +65,7 @@ public with sharing class CKR_ChecklistInstanceItemTriggerHandler {
     CKR_ChecklistInstanceItem__c item,
     CKR_ChecklistInstanceItem__c previous
   ) {
-    return CKR_ChecklistItemMutation.textChanged(
+    return CKR_ChecklistItemText.textChanged(
         previous.CKR_SourceType__c,
         item.CKR_SourceType__c
       )
@@ -81,16 +81,16 @@ public with sharing class CKR_ChecklistInstanceItemTriggerHandler {
     CKR_ChecklistInstanceItem__c item,
     CKR_ChecklistInstanceItem__c previous
   ) {
-    return CKR_ChecklistItemMutation.textChanged(
+    return CKR_ChecklistItemText.textChanged(
         previous.CKR_Label__c,
         item.CKR_Label__c
       )
       || item.CKR_ExplanationRequired__c != previous.CKR_ExplanationRequired__c
-      || CKR_ChecklistItemMutation.textChanged(
+      || CKR_ChecklistItemText.textChanged(
         previous.CKR_ExplanationInputType__c,
         item.CKR_ExplanationInputType__c
       )
-      || CKR_ChecklistItemMutation.textChanged(
+      || CKR_ChecklistItemText.textChanged(
         previous.CKR_ExplanationPicklistValues__c,
         item.CKR_ExplanationPicklistValues__c
       );
@@ -101,7 +101,7 @@ public with sharing class CKR_ChecklistInstanceItemTriggerHandler {
     CKR_ChecklistInstanceItem__c previous
   ) {
     return item.CKR_CheckboxValue__c != previous.CKR_CheckboxValue__c
-      || CKR_ChecklistItemMutation.textChanged(
+      || CKR_ChecklistItemText.textChanged(
         previous.CKR_Explanation__c,
         item.CKR_Explanation__c
       )

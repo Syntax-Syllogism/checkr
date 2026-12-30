@@ -11,7 +11,7 @@ The public repository is
 
 ## Status
 
-CheckR 0.2.1 is a released package version and installs in production,
+CheckR 0.3.0 is a released package version and installs in production,
 sandboxes, and scratch orgs. Until 1.0, the data model and Apex APIs may still
 change between minor versions; the [changelog](CHANGELOG.md) lists each version
 and its changes. Feedback is welcome; see [Feedback](#feedback).
@@ -64,12 +64,12 @@ in the [object model](docs/object-model.md).
 ## Install
 
 CheckR installs as the unlocked package `checkr`, with no namespace. The
-current version is 0.2.1 (`04tfj000000qEV7AAM`); each version's `04t` ID is in
+current version is 0.3.0 (`04tfj000000wA5RAAU`); each version's `04t` ID is in
 the [changelog](CHANGELOG.md). Open the install link while logged in to the
 target org:
 
 ```text
-https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000qEV7AAM
+https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000wA5RAAU
 ```
 
 For a sandbox, use `test.salesforce.com` in place of `login.salesforce.com`.
@@ -77,7 +77,7 @@ For a sandbox, use `test.salesforce.com` in place of `login.salesforce.com`.
 or install with the CLI:
 
 ```bash
-sf package install --package 04tfj000000qEV7AAM --target-org <your-org-alias> --security-type AdminsOnly --wait 20 --json
+sf package install --package 04tfj000000wA5RAAU --target-org <your-org-alias> --security-type AdminsOnly --wait 20 --json
 ```
 
 Installing for admins grants the System Administrator profile gate bypass and
@@ -162,13 +162,16 @@ sf project deploy start --target-org <alias> --source-dir sfdx-source/checkr --s
 ```
 
 [Testing, gate, and CI](docs/testing.md) describes each command, the hooks, and
-the toolchain pins. The local AER preview runs as `CKR_Admin` against an empty
-database. Viewer fixture data lives in the Jest tests, not in a component mode;
+the toolchain pins. CI runs `npm test` and static analysis but no Apex compile
+or test check while `CHECKR_ORG_VALIDATION` is unset, so run `node scripts/gate.mjs`
+or `npm run test:apex` locally before opening a pull request. The local AER
+preview runs as `CKR_Admin` against an empty database. Viewer fixture data lives
+in the Jest tests, not in a component mode;
 `useMockData` and `showMockDataToggle` are deprecated and ignored. For
 record-page and quick-action checks, use Live Preview against an org with
 `npm run dev:lwc:checkr -- --target-org <alias>`; the scratch definition in
 `config/project-scratch-def.json` enables it. See
-[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue.
 
 ## Documentation
 

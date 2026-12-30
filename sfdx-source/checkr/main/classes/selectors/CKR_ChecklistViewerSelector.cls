@@ -17,7 +17,7 @@ public with sharing class CKR_ChecklistViewerSelector
     'SELECT Id, CKR_ChecklistInstance__c, CKR_Label__c, CKR_SourceType__c, '
     + 'CKR_Required__c, CKR_ExplanationRequired__c, CKR_ExplanationInputType__c, '
     + 'CKR_ExplanationPicklistValues__c, CKR_AssigneeUser__c, CKR_Completed__c, '
-    + 'CKR_CheckboxValue__c, CKR_Explanation__c '
+    + 'CKR_CheckboxValue__c, CKR_Explanation__c, LastModifiedDate '
     + 'FROM CKR_ChecklistInstanceItem__c '
     + 'WHERE CKR_ChecklistInstance__c IN :checklistInstanceIds '
     + 'ORDER BY CKR_SortOrder__c ASC NULLS LAST, CreatedDate ASC, Id ASC';

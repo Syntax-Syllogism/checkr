@@ -131,6 +131,32 @@ test("object-model.md matches object and field metadata", () => {
   assert.deepEqual(compare(doc, metadata), []);
 });
 
+test("Account supported-object metadata keeps the reserved handler field without a seeded value", () => {
+  const fieldPath = path.join(
+    root,
+    "sfdx-source/checkr/main/schema/customMetadataTypes/objects/CKR_SupportedObject__mdt/fields/CKR_HandlerClassName__c.field-meta.xml"
+  );
+  assert.ok(
+    existsSync(fieldPath),
+    "CKR_HandlerClassName__c field metadata missing"
+  );
+
+  const recordPath = path.join(
+    root,
+    "sfdx-source/checkr/main/schema/customMetadata/CKR_SupportedObject.Account.md-meta.xml"
+  );
+  const record = parser.parse(read(recordPath)).CustomMetadata;
+  const values = Array.isArray(record.values) ? record.values : [record.values];
+  const handlerValue = values.find(
+    (value) => value.field === "CKR_HandlerClassName__c"
+  );
+  assert.equal(
+    handlerValue,
+    undefined,
+    "Account supported-object metadata should not seed CKR_HandlerClassName__c"
+  );
+});
+
 test("an undocumented metadata field is reported", () => {
   const extra = structuredClone(metadata);
   extra

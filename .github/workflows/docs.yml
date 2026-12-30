@@ -12,9 +12,10 @@ jobs:
     # mirror, and this workflow also fires on master. Only the mirror's release
     # branch may publish the docs site.
     if: github.repository == 'Syntax-Syllogism/checkr' && github.ref == 'refs/heads/release'
-    uses: Syntax-Syllogism/workflows/.github/workflows/docs-publish.yml@workflows/v1
+    uses: Syntax-Syllogism/workflows/.github/workflows/docs-publish.yml@382d2a8c2e012e3e52984b6469d4393a503aa8a6 # replace docs subtree
     with:
       tool_slug: "checkr"
       public_repo: "Syntax-Syllogism/checkr"
       site_repo: "Syntax-Syllogism/Syntax-Syllogism.github.io"
-    secrets: inherit
+    secrets:
+      SITE_PAGES_TOKEN: ${{ secrets.SITE_PAGES_TOKEN }}

@@ -1,5 +1,6 @@
 export default {
   project: "checkr",
+  evidenceCli: "0.4.0",
   orgDefault: "require-choice",
   protectedOrgs: {
     aliases: ["checkr-evidence"],

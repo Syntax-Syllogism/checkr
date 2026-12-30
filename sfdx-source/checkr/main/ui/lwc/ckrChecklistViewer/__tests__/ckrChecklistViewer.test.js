@@ -70,9 +70,7 @@ function checklist(overrides = {}) {
   return {
     checklistInstanceId: "a02000000000001AAA",
     name: "Account Launch",
-    ownerName: "Launch Queue",
-    percentComplete: 0,
-    isComplete: false,
+    isOverdue: false,
     canEditItems: true,
     items: [],
     ...overrides
@@ -97,7 +95,7 @@ function item(overrides = {}) {
     explanationInputType: "Text",
     explanationPicklistValues: null,
     assigneeUserId: null,
-    assigneeName: null,
+    lastModifiedDate: "2026-01-01T12:00:00.000Z",
     ...overrides
   };
 }
@@ -238,6 +236,9 @@ describe("c-ckr-checklist-viewer", () => {
     expect(updateChecklistItem.mock.calls[0][0].request.checkboxValue).toBe(
       true
     );
+    expect(updateChecklistItem.mock.calls[0][0].request.lastModifiedDate).toBe(
+      "2026-01-01T12:00:00.000Z"
+    );
   });
 
   it("counts server-completed items and prompts for missing explanations", async () => {
@@ -297,7 +298,7 @@ describe("c-ckr-checklist-viewer", () => {
     const element = createElement("c-ckr-checklist-viewer", {
       is: CkrChecklistViewer
     });
-    element.recordId = smokeFixture.recordId;
+    element.recordId = "001CKR000000001AAA";
     element.useMockData = true;
     element.showMockDataToggle = true;
     element.mockDataEnabled = true;
@@ -379,6 +380,105 @@ describe("c-ckr-checklist-viewer", () => {
       expect(findOne(element, "lightning-record-edit-form")).toBeNull();
     }
   );
+
+  it("keeps the item details dialog's opening timestamp after a wire refresh", async () => {
+    updateChecklistItem.mockResolvedValue({});
+    const openingTimestamp = "2026-01-01T12:00:00.000Z";
+    const element = renderViewer({
+      recordId: "001000000000001AAA",
+      checklists: [
+        checklist({
+          items: [item({ lastModifiedDate: openingTimestamp })]
+        })
+      ]
+    });
+
+    await flushPromises();
+    findButtonByLabel(element, "Confirm billing contact").click();
+    await flushPromises();
+
+    getRecordChecklists.emit({
+      recordId: "001000000000001AAA",
+      checklists: [
+        checklist({
+          items: [
+            item({
+              lastModifiedDate: "2026-01-01T12:05:00.000Z",
+              explanation: "Saved elsewhere"
+            })
+          ]
+        })
+      ]
+    });
+    await flushPromises();
+
+    const detailsCheckbox = findOne(element, ".details-checkbox");
+    detailsCheckbox.checked = true;
+    detailsCheckbox.dispatchEvent(new CustomEvent("change"));
+    await flushPromises();
+    findButtonByLabel(element, "Save").click();
+    await flushPromises();
+    await flushPromises();
+
+    expect(updateChecklistItem).toHaveBeenCalledWith({
+      request: expect.objectContaining({
+        checklistItemId: "a03000000000001AAA",
+        lastModifiedDate: openingTimestamp,
+        checkboxValue: true
+      })
+    });
+  });
+
+  async function attemptCompleteAndCaptureToast(itemOverrides = {}) {
+    const element = renderViewer({
+      recordId: "001000000000001AAA",
+      checklists: [
+        checklist({
+          items: [item(itemOverrides)]
+        })
+      ]
+    });
+    const toastHandler = jest.fn();
+    element.addEventListener("lightning__showtoast", toastHandler);
+
+    await flushPromises();
+
+    const checkbox = Array.from(findAll(element, "lightning-input")).find(
+      (input) => input.label === "Complete"
+    );
+    checkbox.checked = true;
+    checkbox.dispatchEvent(
+      new CustomEvent("change", {
+        detail: { checked: true },
+        target: {
+          dataset: { itemId: "a03000000000001AAA" },
+          checked: true
+        }
+      })
+    );
+
+    await flushPromises();
+    return { checkbox, toastHandler };
+  }
+
+  it("reverts the checkbox and prompts to refresh when a save is stale", async () => {
+    updateChecklistItem.mockRejectedValue({
+      body: {
+        message:
+          "This item changed since you opened it. Refresh the page and try again."
+      }
+    });
+    const { checkbox, toastHandler } = await attemptCompleteAndCaptureToast({
+      lastModifiedDate: "2026-01-01T12:00:00.000Z"
+    });
+
+    expect(toastHandler).toHaveBeenCalled();
+    expect(toastHandler.mock.calls[0][0].detail.message).toContain(
+      "Refresh the page and try again."
+    );
+    await flushPromises();
+    expect(checkbox.checked).toBe(false);
+  });
 
   it("uses a single-line text explanation input", async () => {
     updateChecklistItem.mockResolvedValue({});
@@ -651,34 +751,7 @@ describe("c-ckr-checklist-viewer", () => {
 
   it("shows an error toast when saving an item fails", async () => {
     updateChecklistItem.mockRejectedValue(new Error("Save failed."));
-    const element = renderViewer({
-      recordId: "001000000000001AAA",
-      checklists: [
-        checklist({
-          items: [item()]
-        })
-      ]
-    });
-    const toastHandler = jest.fn();
-    element.addEventListener("lightning__showtoast", toastHandler);
-
-    await flushPromises();
-
-    const checkbox = Array.from(findAll(element, "lightning-input")).find(
-      (input) => input.label === "Complete"
-    );
-    checkbox.checked = true;
-    checkbox.dispatchEvent(
-      new CustomEvent("change", {
-        detail: { checked: true },
-        target: {
-          dataset: { itemId: "a03000000000001AAA" },
-          checked: true
-        }
-      })
-    );
-
-    await flushPromises();
+    const { checkbox, toastHandler } = await attemptCompleteAndCaptureToast();
 
     expect(toastHandler).toHaveBeenCalled();
     expect(toastHandler.mock.calls[0][0].detail.title).toBe(

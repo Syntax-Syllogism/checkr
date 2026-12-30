@@ -8,7 +8,11 @@ public inherited sharing class CKR_ChecklistItemAuditBuilder {
       'ItemUncompleted' => 'Completion status changed',
       'AnswerChanged' => 'Checkbox answer changed',
       'ExplanationChanged' => 'Explanation changed',
-      'AssigneeChanged' => 'Item assignee changed'
+      'AssigneeChanged' => 'Item assignee changed',
+      'AdHocItemLabelChanged' => 'Ad hoc item label changed',
+      'AdHocItemExplanationRequiredChanged' => 'Ad hoc item explanation requirement changed',
+      'AdHocItemExplanationInputTypeChanged' => 'Ad hoc item explanation input type changed',
+      'AdHocItemExplanationPicklistValuesChanged' => 'Ad hoc item explanation picklist values changed'
     };
 
   /**
@@ -27,6 +31,21 @@ public inherited sharing class CKR_ChecklistItemAuditBuilder {
       return auditEvents;
     }
 
+    addCoreItemEvents(oldItemRecord, newItemRecord, auditEvents);
+
+    if (newItemRecord.CKR_SourceType__c == 'AdHoc') {
+      addAdHocMetadataEvents(oldItemRecord, newItemRecord, auditEvents);
+    }
+
+    attachItemContext(auditEvents, newItemRecord);
+    return auditEvents;
+  }
+
+  private static void addCoreItemEvents(
+    CKR_ChecklistInstanceItem__c oldItemRecord,
+    CKR_ChecklistInstanceItem__c newItemRecord,
+    List<CKR_ChecklistAuditEvent__c> auditEvents
+  ) {
     if (oldItemRecord.CKR_Completed__c != newItemRecord.CKR_Completed__c) {
       auditEvents.add(
         buildAuditEvent(
@@ -50,7 +69,7 @@ public inherited sharing class CKR_ChecklistItemAuditBuilder {
     }
 
     if (
-      CKR_ChecklistItemMutation.textChanged(
+      CKR_ChecklistItemText.textChanged(
         oldItemRecord.CKR_Explanation__c,
         newItemRecord.CKR_Explanation__c
       )
@@ -75,12 +94,80 @@ public inherited sharing class CKR_ChecklistItemAuditBuilder {
         )
       );
     }
+  }
 
+  private static void attachItemContext(
+    List<CKR_ChecklistAuditEvent__c> auditEvents,
+    CKR_ChecklistInstanceItem__c newItemRecord
+  ) {
     for (CKR_ChecklistAuditEvent__c event : auditEvents) {
       event.CKR_ChecklistInstance__c = newItemRecord.CKR_ChecklistInstance__c;
       event.CKR_ChecklistInstanceItem__c = newItemRecord.Id;
     }
-    return auditEvents;
+  }
+
+  private static void addAdHocMetadataEvents(
+    CKR_ChecklistInstanceItem__c oldItemRecord,
+    CKR_ChecklistInstanceItem__c newItemRecord,
+    List<CKR_ChecklistAuditEvent__c> auditEvents
+  ) {
+    if (
+      CKR_ChecklistItemText.textChanged(
+        oldItemRecord.CKR_Label__c,
+        newItemRecord.CKR_Label__c
+      )
+    ) {
+      auditEvents.add(
+        buildAuditEvent(
+          'AdHocItemLabelChanged',
+          oldItemRecord.CKR_Label__c,
+          newItemRecord.CKR_Label__c
+        )
+      );
+    }
+
+    if (
+      oldItemRecord.CKR_ExplanationRequired__c
+      != newItemRecord.CKR_ExplanationRequired__c
+    ) {
+      auditEvents.add(
+        buildAuditEvent(
+          'AdHocItemExplanationRequiredChanged',
+          String.valueOf(oldItemRecord.CKR_ExplanationRequired__c),
+          String.valueOf(newItemRecord.CKR_ExplanationRequired__c)
+        )
+      );
+    }
+
+    if (
+      CKR_ChecklistItemText.textChanged(
+        oldItemRecord.CKR_ExplanationInputType__c,
+        newItemRecord.CKR_ExplanationInputType__c
+      )
+    ) {
+      auditEvents.add(
+        buildAuditEvent(
+          'AdHocItemExplanationInputTypeChanged',
+          oldItemRecord.CKR_ExplanationInputType__c,
+          newItemRecord.CKR_ExplanationInputType__c
+        )
+      );
+    }
+
+    if (
+      CKR_ChecklistItemText.textChanged(
+        oldItemRecord.CKR_ExplanationPicklistValues__c,
+        newItemRecord.CKR_ExplanationPicklistValues__c
+      )
+    ) {
+      auditEvents.add(
+        buildAuditEvent(
+          'AdHocItemExplanationPicklistValuesChanged',
+          oldItemRecord.CKR_ExplanationPicklistValues__c,
+          newItemRecord.CKR_ExplanationPicklistValues__c
+        )
+      );
+    }
   }
 
   private static CKR_ChecklistAuditEvent__c buildAuditEvent(

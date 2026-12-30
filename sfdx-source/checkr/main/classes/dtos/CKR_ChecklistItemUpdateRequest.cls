@@ -10,6 +10,11 @@ public class CKR_ChecklistItemUpdateRequest {
   @AuraEnabled
   public Id checklistItemId { get; set; }
   /**
+   * Carries the item's modification time when the editor opened it.
+   */
+  @AuraEnabled
+  public String lastModifiedDate { get; set; }
+  /**
    * Carries the updated checked state.
    */
   @AuraEnabled

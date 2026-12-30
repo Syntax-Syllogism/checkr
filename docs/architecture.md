@@ -34,7 +34,7 @@ those DTOs under the `request` argument. Their members are `{ get; set; }`
 properties because Aura binds properties when deserializing LWC arguments.
 `npm run test:aura-dtos` enforces this.
 
-The viewer's item order is set in the query, not in the LWC: `CKR_ChecklistViewerSelector` orders items by `CKR_SortOrder__c` (nulls last), then `CreatedDate` and `Id`, and `ckrChecklistViewer` does not re-sort them. Required status does not affect order. An ad hoc item takes the instance's maximum sort order plus one (`CKR_DefaultChecklistMutationSelector.selectNextAdHocSortOrder`), so it appears after template items.
+The viewer's item order is set in the query, not in the LWC: `CKR_ChecklistViewerSelector` orders items by `CKR_SortOrder__c` (nulls last), then `CreatedDate` and `Id`, and `ckrChecklistViewer` does not re-sort them. Required status does not affect order. An ad hoc item takes the instance's maximum sort order plus one after the mutation selector locks the checklist instance `FOR UPDATE` (`CKR_DefaultChecklistMutationSelector.selectChecklistInstanceById`), so it appears after template items and concurrent additions serialize to distinct increasing sort orders.
 
 The instance, instance-item, and template-version triggers pass
 `Trigger.operationType` to `CKR_ChecklistInstanceTriggerHandler`,
@@ -45,6 +45,32 @@ rejects later changes to the template, version, parent, and unique key, and
 runs the audit guard (`CKR_AuditRecordGuard.validateInstanceDeletes`) before
 deletes. The handlers route save and delete operations to lifecycle checks and
 audit retention guards.
+
+### Checklist item writes
+
+`CKR_ChecklistViewerController` keeps the viewer's `@AuraEnabled` read and write
+signatures and maps records to summaries. Item updates, ad hoc additions, ad
+hoc removals, and rollup writes delegate to `CKR_IChecklistItemService`,
+implemented by `CKR_DefaultChecklistItemService`. `CKR_ChecklistItemMutation`
+maps viewer requests to item changes and applies completion rules.
+`CKR_ItemWriteContext` holds the transaction-scoped snapshot-item-insert, ad
+hoc-insert, and editor-write authorization flags; the item trigger handler and
+services check, set, and clear that context directly. The item service
+enforces the checklist edit permission itself, and `CKR_ChecklistItemText` and
+`CKR_ChecklistViewerItemTimestamp` hold the shared text/explanation and
+timestamp/stale-check helpers.
+
+Before an item update writes anything, the service loads the item `FOR UPDATE`,
+enforces the checklist edit permission, and requires the request's GMT ISO-8601
+millisecond `lastModifiedDate` to match the stored `LastModifiedDate`. Adding an
+ad hoc item also locks its checklist instance `FOR UPDATE` before computing the
+next sort order. A missing or stale timestamp fails with a refresh prompt
+before the savepoint, DML, audit or rollup. A successful update writes changed
+user fields in user mode and completion state in system mode, records audit
+events through `CKR_ChecklistItemAuditBuilder` (including ad hoc metadata
+changes), and recalculates the instance rollup. Ad hoc removal requires
+`CKR_Audit_Maintenance` plus item delete access and audits the item's label,
+final answer, and original Id before deleting it.
 
 ### User-mode updates
 
@@ -57,9 +83,9 @@ Everything else runs in user mode. The exceptions fall into five categories, all
 1. **Gate evaluation** (`CKR_ChecklistGateSelector`, `CKR_DefaultSupportedObjectSelector`, `CKR_DefaultChecklistGateService`, `CKR_ChecklistTriggerGateway`). All are `inherited sharing`. The gate is a control on the _parent_ object's save, so it must fire for every user, including one who has no CheckR permission set. If the gate read in user mode, a user without access to gate rules would silently bypass the gate. The supported-object read is system mode because it is non-sensitive configuration metadata.
 2. **Audit writes** go through `CKR_ISystemDmlGateway` (`CKR_SystemModeDmlGateway`). Users have no create permission on `CKR_ChecklistAuditEvent__c`, so they cannot forge audit events; the application writes them on the user's behalf. Gate bypass audits on `CKR_GateBypassEvent__c` also use this gateway from `CKR_DefaultChecklistGateService`, with all-or-none insertion. `CKR_Admin` can read all bypass events; the dedicated bypass permission set grants read-only object access.
 
-3. **Snapshot creation and derived progress** go through `CKR_ISystemDmlGateway`. `CKR_DefaultChecklistInstanceService.insertSnapshot` inserts the instance and its template items atomically after checking create permission and parent edit access. A transaction-scoped authorization allows the insert and the instance guard freezes the template, version, parent and unique key. `CKR_ChecklistViewerController.updateChecklistInstanceRollup` updates read-only progress fields, including `CKR_IsComplete__c`, which feeds the gate.
+3. **Snapshot creation and derived progress** go through `CKR_ISystemDmlGateway`. `CKR_DefaultChecklistInstanceService.insertSnapshot` inserts the instance and its template items atomically after checking create permission and parent edit access. A transaction-scoped authorization (`CKR_ItemWriteContext` for the snapshot items and the instance service's snapshot key for the instance) allows the insert and the instance guard freezes the template, version, parent and unique key. `CKR_DefaultChecklistItemService.updateChecklistInstanceRollup` updates read-only progress fields, including `CKR_IsComplete__c`, which feeds the gate.
 
-4. **Gate-driving item fields** (`CKR_Required__c`, `CKR_Completed__c`, `CKR_CompletedBy__c`, `CKR_CompletedOn__c`) are read-only for `CKR_User`. The application writes them in system mode through `CKR_ISystemDmlGateway`: template item inserts in `CKR_DefaultChecklistInstanceService.insertSnapshot` and completion state on `updateChecklistItem`. Universally required fields (for example `CKR_SourceType__c`) cannot carry field permissions in Salesforce; they are always accessible to users with object access.
+4. **Gate-driving item fields** (`CKR_Required__c`, `CKR_Completed__c`, `CKR_CompletedBy__c`, `CKR_CompletedOn__c`) are read-only for `CKR_User`. The application writes them in system mode through `CKR_ISystemDmlGateway`: template item inserts in `CKR_DefaultChecklistInstanceService.insertSnapshot` and completion state on `CKR_DefaultChecklistItemService.updateChecklistItem`. Universally required fields (for example `CKR_SourceType__c`) cannot carry field permissions in Salesforce; they are always accessible to users with object access.
 
 5. **Audit retention reads** (`CKR_AuditRetentionSelector`, `without sharing`): a system-mode aggregate query detects all audit children before instance deletion, regardless of the actor's visibility. This prevents master-detail cascade from silently erasing hidden history. `CKR_AuditRecordGuard` exempts only `CKR_Audit_Maintenance` for audited instance deletion. Direct item deletion requires the same permission for every item. The same selector checks bypass-referenced rules before template/version cascades; those parents stay protected for maintainers too, matching the bypass rule lookup Restrict constraint. Export and explicitly remove linked bypass events before deleting configuration; see [retention](records-and-retention.md).
 
@@ -73,7 +99,7 @@ Each row is a class under `sfdx-source/checkr/main/classes` that uses a system-m
 | `CKR_DefaultSupportedObjectSelector`  | `selectActiveByObjectApiName`                                                                       | 1. Non-sensitive configuration metadata that drives the gate.                          | `CKR_ChecklistSupportServicesTest`        |
 | `CKR_DefaultChecklistGateService`     | `applyBypass`                                                                                       | 2. Users cannot create `CKR_GateBypassEvent__c`; the bypass audit is written for them. | `CKR_DefaultChecklistGateServiceTest`     |
 | `CKR_DefaultChecklistAuditService`    | `record`                                                                                            | 2. Users cannot create `CKR_ChecklistAuditEvent__c`, so they cannot forge audits.      | `CKR_ChecklistSupportServicesTest`        |
-| `CKR_ChecklistViewerController`       | `persistItemUpdate`, `updateChecklistInstanceRollup`                                                | 3 and 4. Completion state and `CKR_IsComplete__c` feed the gate.                       | `CKR_ChecklistViewerControllerTest`       |
+| `CKR_DefaultChecklistItemService`     | `persistItemUpdate`, `updateChecklistInstanceRollup`                                                | 3 and 4. Completion state and `CKR_IsComplete__c` feed the gate.                       | `CKR_DefaultChecklistItemServiceTest`     |
 | `CKR_DefaultChecklistInstanceService` | `insertSnapshot`                                                                                    | 3 and 4. Snapshots carry protected identity, item configuration and derived progress.  | `CKR_DefaultChecklistInstanceServiceTest` |
 | `CKR_AuditRetentionSelector`          | `selectBypassReferencedTemplateIds`, `selectBypassReferencedVersionIds`, `selectAuditedInstanceIds` | 5. `without sharing`: deletion guards must see audit children the actor cannot.        | `CKR_AuditRecordGuardTest`                |
 | `CKR_SelectorBase`                    | `querySystemModeWithBinds`                                                                          | Seam: the only system-mode query helper, used by the selectors above.                  | The selector tests above                  |
@@ -115,7 +141,7 @@ Assert.areEqual(1, dml.callCount('doUpdate'));
 List<SObject> sent = (List<SObject>) dml.argumentsAt('doUpdate', 0)[0];
 ```
 
-Recorder methods: `when`, `whenSequence` (ordered responses, last repeats), `whenThrow`, `whenThrowOnCall` (fails one numbered call, for rollback tests), `assignsIds` (gives Id-less records a fake Id, as a real insert would), `performsRealUpdates` (explicit integration tests only), `callCount`, `lastArguments`, `argumentsAt`.
+Recorder methods: `when`, `whenSequence` (ordered responses, last repeats), `whenThrow`, `whenThrowOnCall` (fails one numbered call, for rollback tests), `assignsIds` (gives Id-less records a fake Id, as a real insert would), `performsRealUpdates` (explicit integration tests only), `callCount`, `lastArguments`, `argumentsAt`. `MethodRecorder` and `handleMethodCall` are `virtual`, so a test can subclass the recorder to observe state during a DML call, as the item write-authorization tests do.
 
 `Database.SaveResult` has no public constructor. Build one by JSON-deserializing `{"success":true,"id":"..."}`. A stub that returns the wrong type for a method fails at the call site with a type error, so give every stubbed method a response of the right type.
 

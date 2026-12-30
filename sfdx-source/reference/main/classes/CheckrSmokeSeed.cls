@@ -513,7 +513,7 @@ public inherited sharing class CheckrSmokeSeed {
     String explanation
   ) {
     List<CKR_ChecklistInstanceItem__c> itemRecords = [
-      SELECT Id, CKR_AssigneeUser__c
+      SELECT Id, CKR_AssigneeUser__c, LastModifiedDate
       FROM CKR_ChecklistInstanceItem__c
       WHERE CKR_ChecklistInstance__c = :instanceId AND CKR_Label__c = :label
       LIMIT 1
@@ -526,6 +526,10 @@ public inherited sharing class CheckrSmokeSeed {
     CKR_ChecklistItemUpdateRequest request =
       new CKR_ChecklistItemUpdateRequest();
     request.checklistItemId = item.Id;
+    request.lastModifiedDate =
+      CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(
+        item.LastModifiedDate
+      );
     request.checkboxValue = checkboxValue;
     request.explanation = explanation;
     request.assigneeUserId = item.CKR_AssigneeUser__c;
@@ -550,7 +554,7 @@ public inherited sharing class CheckrSmokeSeed {
     CKR_ChecklistViewerController.addAdHocItem(request);
     if (completed) {
       CKR_ChecklistInstanceItem__c item = [
-        SELECT Id
+        SELECT Id, LastModifiedDate
         FROM CKR_ChecklistInstanceItem__c
         WHERE CKR_ChecklistInstance__c = :instanceId AND CKR_Label__c = :label
         LIMIT 1
@@ -558,6 +562,10 @@ public inherited sharing class CheckrSmokeSeed {
       CKR_ChecklistItemUpdateRequest answer =
         new CKR_ChecklistItemUpdateRequest();
       answer.checklistItemId = item.Id;
+      answer.lastModifiedDate =
+        CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(
+          item.LastModifiedDate
+        );
       answer.checkboxValue = true;
       answer.explanation = explanation;
       answer.explanationInputType = explanationInputType;

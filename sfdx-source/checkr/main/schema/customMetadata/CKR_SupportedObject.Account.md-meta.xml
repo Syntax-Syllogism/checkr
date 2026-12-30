@@ -17,10 +17,6 @@
     >Default supported object record for Account in the CheckR scaffold.</value>
     </values>
     <values>
-        <field>CKR_HandlerClassName__c</field>
-        <value xsi:type="xsd:string">AccountTriggerHandler</value>
-    </values>
-    <values>
         <field>CKR_ObjectApiName__c</field>
         <value xsi:type="xsd:string">Account</value>
     </values>

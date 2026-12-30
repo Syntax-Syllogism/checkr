@@ -5,8 +5,6 @@ public with sharing class CKR_DefaultChecklistInstanceService
   extends CKR_ServiceBase implements CKR_IChecklistInstanceService {
   @TestVisible
   private static String snapshotKey;
-  @TestVisible
-  private static Id snapshotItemParentId;
 
   /**
    * Checks whether the creation service is currently inserting this snapshot.
@@ -15,15 +13,6 @@ public with sharing class CKR_DefaultChecklistInstanceService
    */
   public static Boolean isSnapshotInsert(CKR_ChecklistInstance__c record) {
     return snapshotKey != null && snapshotKey.equals(record.CKR_UniqueKey__c);
-  }
-
-  /**
-   * Identifies items being copied to the new snapshot.
-   * @param instanceId item parent
-   * @return true while the service is inserting items for this instance
-   */
-  public static Boolean isSnapshotItemInsert(Id instanceId) {
-    return snapshotItemParentId != null && snapshotItemParentId == instanceId;
   }
 
   /**
@@ -148,7 +137,6 @@ public with sharing class CKR_DefaultChecklistInstanceService
 
     Savepoint checkpoint = Database.setSavepoint();
     String previousKey = snapshotKey;
-    Id previousItemParentId = snapshotItemParentId;
     try {
       snapshotKey = instanceRecord.CKR_UniqueKey__c;
       systemDmlGateway()
@@ -156,18 +144,30 @@ public with sharing class CKR_DefaultChecklistInstanceService
       snapshotKey = previousKey;
       List<CKR_ChecklistInstanceItem__c> instanceItems =
         buildInstanceItems(instanceRecord.Id, templateItems);
-      if (!instanceItems.isEmpty()) {
-        snapshotItemParentId = instanceRecord.Id;
-        systemDmlGateway()
-          .doInsert(asSObjects(instanceItems), CKR_DmlMode.ALL_OR_NONE);
-      }
+      insertSnapshotItems(instanceRecord.Id, instanceItems);
     } catch (Exception failure) {
       Database.rollback(checkpoint);
       throw failure;
     } finally {
       Database.releaseSavepoint(checkpoint);
       snapshotKey = previousKey;
-      snapshotItemParentId = previousItemParentId;
+    }
+  }
+
+  private void insertSnapshotItems(
+    Id instanceId,
+    List<CKR_ChecklistInstanceItem__c> instanceItems
+  ) {
+    if (instanceItems.isEmpty()) {
+      return;
+    }
+    Id previousItemParentId =
+      CKR_ItemWriteContext.setSnapshotItemInsert(instanceId);
+    try {
+      systemDmlGateway()
+        .doInsert(asSObjects(instanceItems), CKR_DmlMode.ALL_OR_NONE);
+    } finally {
+      CKR_ItemWriteContext.clearSnapshotItemInsert(previousItemParentId);
     }
   }
 
@@ -264,7 +264,7 @@ public with sharing class CKR_DefaultChecklistInstanceService
           CKR_Required__c = templateItem.CKR_Required__c,
           CKR_ExplanationRequired__c = templateItem.CKR_ExplanationRequired__c,
           CKR_ExplanationInputType__c =
-            CKR_ChecklistItemMutation.normalizeExplanationInputType(
+            CKR_ChecklistItemText.normalizeExplanationInputType(
               templateItem.CKR_ExplanationInputType__c
             ),
           CKR_ExplanationPicklistValues__c =

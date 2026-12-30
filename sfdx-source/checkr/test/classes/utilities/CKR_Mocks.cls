@@ -13,7 +13,7 @@ public class CKR_Mocks {
   /**
    * Provides method recorder behavior for the checkr application.
    */
-  public class MethodRecorder implements System.StubProvider {
+  public virtual class MethodRecorder implements System.StubProvider {
     private Map<String, Object> responses = new Map<String, Object>();
     private Map<String, Integer> failureCallNumbers =
       new Map<String, Integer>();
@@ -114,7 +114,7 @@ public class CKR_Mocks {
      */
     // Signature fixed by System.StubProvider.
     @SuppressWarnings('PMD.ExcessiveParameterList')
-    public Object handleMethodCall(
+    public virtual Object handleMethodCall(
       Object stubbedObject,
       String stubbedMethodName,
       Type returnType,

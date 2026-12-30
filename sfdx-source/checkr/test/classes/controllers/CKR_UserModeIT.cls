@@ -48,6 +48,18 @@ private class CKR_UserModeIT {
     return itemRecord;
   }
 
+  private static String itemTimestamp(Id itemId) {
+    return CKR_ChecklistViewerItemTimestamp.formatLastModifiedDate(
+      [
+        SELECT LastModifiedDate
+        FROM CKR_ChecklistInstanceItem__c
+        WHERE Id = :itemId
+        LIMIT 1
+      ]
+        .LastModifiedDate
+    );
+  }
+
   @IsTest
   static void ckrUser_completesItem_integrationHappyPath() {
     CKR_TestDataFactory.ChecklistInstanceSpec instanceSpec =
@@ -70,6 +82,7 @@ private class CKR_UserModeIT {
       CKR_ChecklistItemUpdateRequest actionRequest =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest.checklistItemId = itemRecord.Id;
+      actionRequest.lastModifiedDate = itemTimestamp(itemRecord.Id);
       actionRequest.checkboxValue = true;
       actionRequest.explanation = 'Signed';
       actionRequest.explanationRequired = false;
@@ -115,6 +128,7 @@ private class CKR_UserModeIT {
         CKR_ChecklistItemUpdateRequest actionRequest2 =
           new CKR_ChecklistItemUpdateRequest();
         actionRequest2.checklistItemId = itemRecord.Id;
+        actionRequest2.lastModifiedDate = itemTimestamp(itemRecord.Id);
         actionRequest2.checkboxValue = true;
         actionRequest2.explanation = 'Signed';
         actionRequest2.explanationRequired = false;
@@ -251,6 +265,7 @@ private class CKR_UserModeIT {
       CKR_ChecklistItemUpdateRequest actionRequest5 =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest5.checklistItemId = adHoc.Id;
+      actionRequest5.lastModifiedDate = itemTimestamp(adHoc.Id);
       actionRequest5.checkboxValue = false;
       actionRequest5.label = 'Renamed step';
       actionRequest5.explanationInputType = 'Text';
@@ -336,6 +351,7 @@ private class CKR_UserModeIT {
       CKR_ChecklistItemUpdateRequest actionRequest6 =
         new CKR_ChecklistItemUpdateRequest();
       actionRequest6.checklistItemId = itemRecord.Id;
+      actionRequest6.lastModifiedDate = itemTimestamp(itemRecord.Id);
       actionRequest6.checkboxValue = true;
       actionRequest6.explanation = 'Signed';
       actionRequest6.explanationRequired = false;
@@ -589,6 +605,7 @@ private class CKR_UserModeIT {
     request.checkboxValue = true;
     request.explanation = 'Original';
     System.runAs(new User(Id = UserInfo.getUserId())) {
+      request.lastModifiedDate = itemTimestamp(item.Id);
       CKR_ChecklistViewerController.updateChecklistItem(request);
     }
     CKR_ChecklistInstanceItem__c initial = [
@@ -604,6 +621,7 @@ private class CKR_UserModeIT {
 
     System.runAs(runner) {
       request.explanation = 'original';
+      request.lastModifiedDate = itemTimestamp(item.Id);
       CKR_ChecklistViewerController.updateChecklistItem(request);
       CKR_ChecklistInstanceItem__c edited = [
         SELECT CKR_CompletedBy__c, CKR_CompletedOn__c, CKR_Explanation__c
@@ -631,6 +649,7 @@ private class CKR_UserModeIT {
         );
 
       request.checkboxValue = false;
+      request.lastModifiedDate = itemTimestamp(item.Id);
       CKR_ChecklistViewerController.updateChecklistItem(request);
       CKR_ChecklistInstanceItem__c reopened = [
         SELECT CKR_CompletedBy__c, CKR_CompletedOn__c, CKR_Completed__c

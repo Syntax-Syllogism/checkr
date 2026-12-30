@@ -42,4 +42,10 @@ public abstract with sharing class CKR_ServiceBase implements CKR_IService {
       CKR_IChecklistAuditService.class
     );
   }
+
+  protected CKR_IChecklistPermissionService permissionService() {
+    return (CKR_IChecklistPermissionService) CKR_AppFactory.getInstance(
+      CKR_IChecklistPermissionService.class
+    );
+  }
 }

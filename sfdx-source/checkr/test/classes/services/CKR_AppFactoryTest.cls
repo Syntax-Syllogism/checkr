@@ -16,6 +16,7 @@ private class CKR_AppFactoryTest {
       CKR_IChecklistGateService.class,
       CKR_IGateBypass.class,
       CKR_IChecklistInstanceService.class,
+      CKR_IChecklistItemService.class,
       CKR_IChecklistPermissionService.class,
       CKR_IChecklistAuditService.class
     };
